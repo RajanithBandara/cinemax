@@ -1,2 +1,2 @@
-npx run build
+npx run test
 
