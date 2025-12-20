@@ -1,2 +1,2 @@
-npx run test
+npm run test
 
