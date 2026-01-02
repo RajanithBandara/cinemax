@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Logs
 logs
 *.log
@@ -253,4 +252,3 @@ Thumbs.db
 *.tmp
 *.temp
 .cache/
->>>>>>> master
