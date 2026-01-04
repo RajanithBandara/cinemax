@@ -1,0 +1,25 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: hall_mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - hall_mongo_data:/data/db
+
+  hall-service:
+    build: .
+    container_name: hall_management_service
+    restart: always
+    ports:
+      - "3003:3003"
+    environment:
+      - PORT=3003
+      - MONGO_URI=mongodb://mongo:27017/hall_management_db
+      - NODE_ENV=production
+    depends_on:
+      - mongo
+
+volumes:
+  hall_mongo_data:
