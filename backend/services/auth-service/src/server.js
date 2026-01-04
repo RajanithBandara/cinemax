@@ -1,3 +1,4 @@
+import cors from 'cors';
 import express from 'express';
 import mongoose from 'mongoose';
 import userRouter from './routes/userRoutes.js';
@@ -12,8 +13,8 @@ mongoose.connect('mongodb+srv://authadmin:authadmin@cluster0.kjgtwn5.mongodb.net
 )
 
 const app = express();
+app.use(cors());
 app.use(express.json());
-
 
 app.use((req, res, next) => {
   const authorizationHeader = req.headers['authorization'];
