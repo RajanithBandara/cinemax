@@ -1,0 +1,72 @@
+"use client";
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { ImageSlider } from "@/components/ui/image-slider";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import axios, { AxiosError } from "axios";
+import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
+
+export default function SignUpPage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    firstName: "", lastName: "", email: "", password: "", confirmPassword: "", role: "user"
+  });
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const res = await axios.post("http://localhost:5000/users/register", formData);
+      toast.success(res.data.message || "Registration successful!");
+      router.push("/signin");
+    } catch (error: unknown) {
+      const err = error as AxiosError<{ error: string }>;
+      toast.error(err.response?.data?.error || "Registration failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const images = [
+    "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1754051486494-cfdbf29a589c?w=900&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1504051771394-dd2e66b2e08f?w=900&auto=format&fit=crop&q=60",
+  ];
+
+  return (
+    <div className="w-full h-screen min-h-[700px] flex items-center justify-center bg-background p-4">
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="w-full max-w-5xl h-[700px] grid grid-cols-1 lg:grid-cols-2 rounded-2xl overflow-hidden shadow-2xl border"
+      >
+        <div className="hidden lg:block">
+          <ImageSlider images={images} interval={4000} />
+        </div>
+        <div className="w-full h-full bg-card flex flex-col items-center justify-center p-8 md:p-12 overflow-y-auto">
+          <div className="w-full max-w-sm">
+            <h1 className="text-3xl font-bold mb-2">Create an Account</h1>
+            <form onSubmit={handleRegister} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <Input id="firstName" placeholder="First Name" onChange={(e)=>setFormData({...formData, firstName: e.target.value})} required />
+                <Input id="lastName" placeholder="Last Name" onChange={(e)=>setFormData({...formData, lastName: e.target.value})} required />
+              </div>
+              <Input id="email" type="email" placeholder="Email" onChange={(e)=>setFormData({...formData, email: e.target.value})} required />
+              <Input id="password" type="password" placeholder="Password" onChange={(e)=>setFormData({...formData, password: e.target.value})} required />
+              <Input id="confirmPassword" type="password" placeholder="Confirm Password" onChange={(e)=>setFormData({...formData, confirmPassword: e.target.value})} required />
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? "Registering..." : "Sign Up"}
+              </Button>
+            </form>
+            <p className="text-center text-sm text-muted-foreground mt-8">
+              Already have an account? <button type="button" onClick={() => router.push("/signin")} className="font-medium text-primary hover:underline">Sign In</button>
+            </p>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
