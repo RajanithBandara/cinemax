@@ -42,9 +42,11 @@ export default function SignInPage() {
   };
 
   const images = [
-    "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900&auto=format&fit=crop&q=60",
-    "https://images.unsplash.com/photo-1754051486494-cfdbf29a589c?w=900&auto=format&fit=crop&q=60",
-    "https://images.unsplash.com/photo-1504051771394-dd2e66b2e08f?w=900&auto=format&fit=crop&q=60",
+
+    "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=900&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1542204165-65bf26472b9b?w=900&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1572177191856-3cde618dee1f?w=900&auto=format&fit=crop&q=60"
+
   ];
 
   return (

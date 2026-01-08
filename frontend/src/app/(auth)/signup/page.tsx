@@ -31,9 +31,10 @@ export default function SignUpPage() {
   };
 
   const images = [
-    "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900&auto=format&fit=crop&q=60",
-    "https://images.unsplash.com/photo-1754051486494-cfdbf29a589c?w=900&auto=format&fit=crop&q=60",
-    "https://images.unsplash.com/photo-1504051771394-dd2e66b2e08f?w=900&auto=format&fit=crop&q=60",
+        "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=900&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1542204165-65bf26472b9b?w=900&auto=format&fit=crop&q=60",
+    "https://images.unsplash.com/photo-1572177191856-3cde618dee1f?w=900&auto=format&fit=crop&q=60"
+
   ];
 
   return (
@@ -49,6 +50,7 @@ export default function SignUpPage() {
         <div className="w-full h-full bg-card flex flex-col items-center justify-center p-8 md:p-12 overflow-y-auto">
           <div className="w-full max-w-sm">
             <h1 className="text-3xl font-bold mb-2">Create an Account</h1>
+            <p className="text-muted-foreground mb-8">Enter your credentials to sign up.</p>
             <form onSubmit={handleRegister} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <Input id="firstName" placeholder="First Name" onChange={(e)=>setFormData({...formData, firstName: e.target.value})} required />
