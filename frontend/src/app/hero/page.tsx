@@ -1,7 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/button";
 
-// --- Interfaces ---
 interface Hero7Props {
   heading?: string;
   description?: string;
@@ -11,7 +10,6 @@ interface Hero7Props {
   };
 }
 
-// --- Component: Hero7 ---
 const Hero7 = ({
   heading = "A Collection of Components Built With Shadcn & Tailwind",
   description = "Finely crafted components built with React, Tailwind and Shadcn UI. Developers can copy and paste these blocks directly into their project.",
@@ -43,7 +41,6 @@ const Hero7 = ({
   );
 };
 
-// --- Main Page Component: Hero7Demo ---
 export default function Hero7Demo() {
   const demoData = {
     heading: "A Collection of Components Built With Shadcn & Tailwind",

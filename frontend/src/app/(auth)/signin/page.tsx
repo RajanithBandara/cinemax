@@ -22,13 +22,11 @@ export default function SignInPage() {
       const res = await axios.post("http://localhost:5000/users/login", { email, password });
       const { token, role } = res.data;
 
-      // ✅ ඉතා වැදගත්: Role එක localStorage හි save කළ යුතුමයි
       localStorage.setItem("token", token);
       localStorage.setItem("role", role); 
       
       toast.success("Welcome Back");
 
-      // Role එක අනුව අදාළ පිටුවට Redirect කිරීම
       if (role === "admin") {
         router.push("/addmanager");
       } else {
