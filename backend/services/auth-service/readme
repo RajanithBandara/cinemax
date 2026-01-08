@@ -1,0 +1,7 @@
+All Functions are working fine on PORT 5000 
+
+admin@gmail.com - admin (password)
+cinemamanager@gmail.com - cinemamanager (password)
+seminaadithya@gmail.com - adithya (user)
+
+Admins can only add cinemamanager. (tested working fine)
