@@ -1,0 +1,228 @@
+// src/controllers/movie.controller.js
+const movieService = require('../services/movie.service');
+const { MovieResponseDTO, MovieListResponseDTO } = require('../dtos/movie.dto');
+
+class MovieController {
+  async createMovie(req, res) {
+    try {
+      const movie = await movieService.createMovie(req.body);
+      const response = new MovieResponseDTO(movie);
+      
+      res.status(201).json({
+        success: true,
+        message: 'Movie created successfully',
+        data: response
+      });
+    } catch (error) {
+      res.status(400).json({
+        success: false,
+        message: error.message || 'Failed to create movie',
+        error: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  }
+
+  async getAllMovies(req, res) {
+    try {
+      const { status, genre, language, page, limit } = req.query;
+      
+      const result = await movieService.getAllMovies({}, {
+        status,
+        genre,
+        language,
+        page,
+        limit
+      });
+      
+      const movies = MovieListResponseDTO.fromArray(result.movies);
+      
+      res.status(200).json({
+        success: true,
+        message: 'Movies retrieved successfully',
+        data: movies,
+        pagination: result.pagination
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: error.message || 'Failed to retrieve movies',
+        error: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  }
+
+  async getMovieById(req, res) {
+    try {
+      const movie = await movieService.getMovieById(req.params.id);
+      const response = new MovieResponseDTO(movie);
+      
+      res.status(200).json({
+        success: true,
+        message: 'Movie retrieved successfully',
+        data: response
+      });
+    } catch (error) {
+      const statusCode = error.message === 'Movie not found' ? 404 : 500;
+      res.status(statusCode).json({
+        success: false,
+        message: error.message || 'Failed to retrieve movie',
+        error: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  }
+
+  async updateMovie(req, res) {
+    try {
+      const movie = await movieService.updateMovie(req.params.id, req.body);
+      const response = new MovieResponseDTO(movie);
+      
+      res.status(200).json({
+        success: true,
+        message: 'Movie updated successfully',
+        data: response
+      });
+    } catch (error) {
+      const statusCode = error.message === 'Movie not found' ? 404 : 400;
+      res.status(statusCode).json({
+        success: false,
+        message: error.message || 'Failed to update movie',
+        error: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  }
+
+  async deleteMovie(req, res) {
+    try {
+      await movieService.deleteMovie(req.params.id);
+      
+      res.status(200).json({
+        success: true,
+        message: 'Movie deleted successfully'
+      });
+    } catch (error) {
+      const statusCode = error.message === 'Movie not found' ? 404 : 500;
+      res.status(statusCode).json({
+        success: false,
+        message: error.message || 'Failed to delete movie',
+        error: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  }
+
+  async addImage(req, res) {
+    try {
+      const movie = await movieService.addImage(req.params.id, req.body);
+      const response = new MovieResponseDTO(movie);
+      
+      res.status(200).json({
+        success: true,
+        message: 'Image added successfully',
+        data: response
+      });
+    } catch (error) {
+      const statusCode = error.message === 'Movie not found' ? 404 : 400;
+      res.status(statusCode).json({
+        success: false,
+        message: error.message || 'Failed to add image',
+        error: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  }
+
+  async deleteImage(req, res) {
+    try {
+      const movie = await movieService.deleteImage(
+        req.params.id,
+        req.params.imageId
+      );
+      const response = new MovieResponseDTO(movie);
+      
+      res.status(200).json({
+        success: true,
+        message: 'Image deleted successfully',
+        data: response
+      });
+    } catch (error) {
+      const statusCode = error.message.includes('not found') ? 404 : 400;
+      res.status(statusCode).json({
+        success: false,
+        message: error.message || 'Failed to delete image',
+        error: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  }
+
+  async addVideo(req, res) {
+    try {
+      const movie = await movieService.addVideo(req.params.id, req.body);
+      const response = new MovieResponseDTO(movie);
+      
+      res.status(200).json({
+        success: true,
+        message: 'Video added successfully',
+        data: response
+      });
+    } catch (error) {
+      const statusCode = error.message === 'Movie not found' ? 404 : 400;
+      res.status(statusCode).json({
+        success: false,
+        message: error.message || 'Failed to add video',
+        error: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  }
+
+  async deleteVideo(req, res) {
+    try {
+      const movie = await movieService.deleteVideo(
+        req.params.id,
+        req.params.videoId
+      );
+      const response = new MovieResponseDTO(movie);
+      
+      res.status(200).json({
+        success: true,
+        message: 'Video deleted successfully',
+        data: response
+      });
+    } catch (error) {
+      const statusCode = error.message.includes('not found') ? 404 : 400;
+      res.status(statusCode).json({
+        success: false,
+        message: error.message || 'Failed to delete video',
+        error: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  }
+
+  async searchMovies(req, res) {
+    try {
+      const { q } = req.query;
+      
+      if (!q) {
+        return res.status(400).json({
+          success: false,
+          message: 'Search query parameter "q" is required'
+        });
+      }
+      
+      const movies = await movieService.searchMovies(q);
+      const response = MovieListResponseDTO.fromArray(movies);
+      
+      res.status(200).json({
+        success: true,
+        message: 'Search completed successfully',
+        data: response,
+        count: movies.length
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: error.message || 'Search failed',
+        error: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  }
+}
+
+module.exports = new MovieController();
