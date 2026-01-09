@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+
+  payment-service:
+    build: .
+    container_name: cinemax-payment-container
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    depends_on:
+      - mongodb
+    
+

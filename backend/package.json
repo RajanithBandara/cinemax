@@ -1,14 +1,10 @@
 {
-  "name": "backend",
+  "name": "hall-management-system",
   "version": "1.0.0",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "author": "",
-  "license": "ISC",
-  "description": "",
-  "dependencies": {
-    "express": "^5.2.1"
+    "install-all": "npm install && cd backend/services/hall-management-service && npm install && cd ../../../frontend && npm install",
+    "hall-service": "cd backend/services/hall-management-service && npm run dev",
+    "frontend": "cd frontend && npm run dev",
+    "dev": "concurrently --kill-others-on-fail \"npm run hall-service\" \"npm run frontend\""
   }
 }

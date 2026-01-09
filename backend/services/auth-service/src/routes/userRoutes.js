@@ -1,17 +1,28 @@
 import express from 'express';
-import { AddCinemaManager, loginUser, RegisterUser} from '../controller/userController.js';
+import { 
+    AddCinemaManager, getCinemaManagers, 
+    loginUser, RegisterUser, isAdmin, verifyToken, 
+    getAllUsers,
+    toggleBlockUser,
+    getBlockedUsers,
+    deleteUser
+} from '../controller/userController.js';
 
 const userRouter = express.Router();
 
-const protect = (req, res, next) => {
-    if (!req.user) {
-        return res.status(401).json({ error: "Access denied. Token required." });
-    }
-    next();
-};
-
-userRouter.post('/', RegisterUser);
+userRouter.post('/register', RegisterUser);
 userRouter.post('/login', loginUser);
-userRouter.post('/addmanager', protect, AddCinemaManager);
+
+// Admin Protected Routes
+userRouter.post('/addmanager', AddCinemaManager);
+
+userRouter.get('/managers', verifyToken, isAdmin, getCinemaManagers);
+userRouter.get('/all-users', verifyToken, isAdmin, getAllUsers);
+userRouter.get('/blocked-users', verifyToken, isAdmin, getBlockedUsers);
+
+userRouter.put('/block/:id', verifyToken, isAdmin, toggleBlockUser);
+
+userRouter.delete('/:id', verifyToken, isAdmin, deleteUser);
+
 
 export default userRouter;
