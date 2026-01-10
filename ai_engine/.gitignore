@@ -1,0 +1,41 @@
+# --- General ---
+.DS_Store
+*.log
+
+# --- Python (Backend: ai_engine) ---
+# Compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+venv/
+.venv/
+env/
+myenv/
+
+# Environment Variables (සිකියුරිටි එකට මේවා යවන්න එපා)
+.env
+.env.local
+*.env
+
+# --- Node.js / Next.js (Frontend) ---
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+build/
+dist/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- IDE Settings (VS Code) ---
+.vscode/
+.idea/
+*.swp
