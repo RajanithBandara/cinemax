@@ -5,7 +5,8 @@
   "scripts": {
     "hall-service": "cd backend/services/hall-management-service && npm run dev",
     "frontend": "cd frontend && npm run dev",
-    "dev": "concurrently --kill-others-on-fail \"npm run hall-service\" \"npm run frontend\""
+    "dev": "concurrently --kill-others-on-fail \"npm run hall-service\" \"npm run frontend\"",
+    "test": "cd frontend && npm run build"
   },
   "author": "",
   "license": "ISC",
