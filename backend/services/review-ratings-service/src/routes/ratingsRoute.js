@@ -1,13 +1,25 @@
-// javascript
 const express = require('express');
-const { createRating, getRatingsByMovie } = require('../controllers/ratingsController');
-
 const router = express.Router();
 
-// POST /ratings
+const {
+    createRating,
+    getRatingsByMovie,
+    deleteUserRating,
+    deleteAllRatingsByMovie,
+} = require('../controllers/ratingsController');
+
 router.post('/ratings', createRating);
 
-// GET /ratings/:movieId
-router.get('/ratings/:movieId', getRatingsByMovie);
+router.get('/ratings/movie/:movieId', getRatingsByMovie);
+
+router.delete(
+    '/ratings/movie/:movieId/user/:userId',
+    deleteUserRating
+);
+
+router.delete(
+    '/ratings/movie/:movieId',
+    deleteAllRatingsByMovie
+);
 
 module.exports = router;

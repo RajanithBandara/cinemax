@@ -1,6 +1,3 @@
-// javascript
-// `backend/services/review-ratings-service/server.js`
-
 const express = require('express');
 const bodyParser = require('body-parser');
 const dotenv = require('dotenv');
@@ -24,7 +21,6 @@ app.use(bodyParser.json());
 app.use('/', ratingsRoute);
 app.use('/', reviewsRoute);
 
-// Health check
 app.get('/health', (req, res) => {
     res.json({ status: 'ok' });
 });
