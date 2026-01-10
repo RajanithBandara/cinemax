@@ -2,7 +2,7 @@ const http = require("http");
 const app = require("./app");
 
 function startServer() {
-  const PORT = process.env.PORT || 3003;
+  const PORT = process.env.PORT || 4003;
 
   const server = http.createServer(app);
 

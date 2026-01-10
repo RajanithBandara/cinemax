@@ -15,5 +15,5 @@ app.use(cors());
 app.use('/api/payments', paymentRoutes);
 app.use('/api/invoices', invoiceRoutes);
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 4006;
 app.listen(PORT, () => console.log(`CinemaX Server running on port ${PORT}`));
