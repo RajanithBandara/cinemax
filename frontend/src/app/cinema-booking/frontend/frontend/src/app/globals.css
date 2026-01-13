@@ -1,0 +1,95 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Light Theme Only Setup */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  
+  /* Standard Shadcn Colors */
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  
+  /* Custom Status Colors for Tables */
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-danger-bg: var(--danger-bg);
+  
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+}
+
+:root {
+  --radius: 0.625rem;
+
+  /* Main Background: Slate-50 (#f8fafc) */
+  --background: oklch(0.984 0.006 247.858);
+  
+  /* Main Text: Slate-900 (#0f172a) */
+  --foreground: oklch(0.208 0.042 265.755);
+
+  /* Card: White */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.208 0.042 265.755);
+
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.208 0.042 265.755);
+
+  /* Primary Button/Text: Slate-900 */
+  --primary: oklch(0.208 0.042 265.755);
+  --primary-foreground: oklch(0.985 0 0);
+
+  /* Secondary: Slate-100 */
+  --secondary: oklch(0.967 0.009 247.858);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+
+  --muted: oklch(0.967 0.009 247.858);
+  --muted-foreground: oklch(0.556 0 0);
+
+  --accent: oklch(0.967 0.009 247.858);
+  --accent-foreground: oklch(0.208 0.042 265.755);
+
+  /* Destructive: Red-600 */
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.208 0.042 265.755);
+
+  /* Custom Status Colors */
+  --success: oklch(0.627 0.194 149.214); /* Green-600 */
+  --success-bg: oklch(0.982 0.018 152.073); /* Green-50 */
+  --danger-bg: oklch(0.975 0.015 20.038); /* Red-50 */
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
