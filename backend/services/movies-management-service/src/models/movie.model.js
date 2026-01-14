@@ -125,6 +125,10 @@ const movieSchema = new mongoose.Schema({
     enum: ['upcoming', 'now-showing', 'ended'],
     default: 'upcoming'
   },
+  hallcode:{
+    type: String,
+    required: true,
+  },
   isActive: {
     type: Boolean,
     default: true

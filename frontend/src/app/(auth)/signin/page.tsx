@@ -19,7 +19,7 @@ export default function SignInPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await axios.post("http://localhost:5000/users/login", { email, password });
+      const res = await axios.post(`${process.env.NEXT_PUBLIC_AUTH_URL}/users/login`, { email, password });
       const { token, role } = res.data;
 
       localStorage.setItem("token", token);
@@ -28,7 +28,9 @@ export default function SignInPage() {
       toast.success("Welcome Back");
 
       if (role === "admin") {
-        router.push("/addmanager");
+        router.push("/admindashboard");
+      } else if (role === "cinemamanager") {
+        router.push("/hero");
       } else {
         router.push("/hero");
       }
@@ -50,11 +52,11 @@ export default function SignInPage() {
   ];
 
   return (
-    <div className="w-full h-screen min-h-[700px] flex items-center justify-center bg-background p-4">
+    <div className="w-full h-screen min-h-175 flex items-center justify-center bg-background p-4">
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-5xl h-[700px] grid grid-cols-1 lg:grid-cols-2 rounded-2xl overflow-hidden shadow-2xl border"
+        className="w-full max-w-5xl h-175 grid grid-cols-1 lg:grid-cols-2 rounded-2xl overflow-hidden shadow-2xl border"
       >
         <div className="hidden lg:block">
           <ImageSlider images={images} interval={4000} />

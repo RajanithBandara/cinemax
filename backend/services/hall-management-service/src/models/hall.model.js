@@ -72,7 +72,6 @@ const HallSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Unique hallNumber per cinema (common real-world rule)
 HallSchema.index({ cinemaId: 1, hallNumber: 1 }, { unique: true });
 
 module.exports = mongoose.model("Hall", HallSchema);

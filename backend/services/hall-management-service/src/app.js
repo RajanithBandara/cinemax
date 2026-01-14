@@ -10,6 +10,7 @@ const { connectDB } = require("./config/database");
 const hallRoutes = require("./routes/hall.routes");
 
 const app = express();
+const port = process.env.PORT || 4003;
 
 // Connect DB once on startup
 connectDB();
@@ -31,13 +32,12 @@ app.use("/api/halls", hallRoutes);
 app.get("/", (req, res) => {
   res.json({
     message: "Hall Management Service is running",
-    port: 3003
+    port: port
   });
 });
 
-
 // 404
-app.use((req, res) => {
+app.use((req, res, next) => {
   res.status(404).json({ message: "Route not found" });
 });
 
@@ -45,7 +45,7 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
   console.error(err);
 
-  const status = err.statusCode || 500;
+  const status = err.status || err.statusCode || 500;
   res.status(status).json({
     message: err.message || "Internal Server Error",
     details: err.details || undefined
