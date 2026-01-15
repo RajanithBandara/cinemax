@@ -212,11 +212,8 @@ function CheckoutPage() {
         // Store for payment processing
         localStorage.setItem('confirmedBooking', JSON.stringify(bookingPayload));
 
-        // TODO: Navigate to payment gateway or booking confirmation
         alert(`Booking confirmed!\n\nUser: ${userName}\nSeats: ${bookingData.selectedSeats.join(', ')}\nTotal: ${bookingData.currency} ${bookingData.pricing?.total.toFixed(2)}`);
 
-        // For now, redirect to movies page
-        // In production, this would go to payment gateway
         router.push('/movies');
     };
 
