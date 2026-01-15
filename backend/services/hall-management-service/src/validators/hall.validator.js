@@ -17,7 +17,7 @@ const seatLayoutSchema = Joi.object({
 });
 
 const createHallSchema = Joi.object({
-  cinemaId: objectIdLike.required(),
+  hallId: objectIdLike.required(),
 
   hallNumber: Joi.number().integer().min(1).required(),
   hallName: Joi.string().min(1).required(),
@@ -46,7 +46,7 @@ const updateHallSchema = Joi.object({
 }).min(1);
 
 const listQuerySchema = Joi.object({
-  cinemaId: objectIdLike,
+  hallId: objectIdLike,
   isAvailable: Joi.boolean(),
   operationalStatus: Joi.string().valid("OPERATIONAL", "UNDER_MAINTENANCE", "CLOSED"),
   page: Joi.number().integer().min(1).default(1),

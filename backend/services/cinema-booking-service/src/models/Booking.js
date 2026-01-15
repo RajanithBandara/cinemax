@@ -133,6 +133,6 @@ bookingSchema.index({ bookingNumber: 1 });
 bookingSchema.index({ userId: 1, bookingDate: -1 });
 bookingSchema.index({ showId: 1, bookingStatus: 1 });
 bookingSchema.index({ 'showDetails.showDate': 1 });
-bookingSchema.index({ userEmail: 1 });
+bookingSchema.index({ bookingNumber: 1 });
 
 module.exports = mongoose.model('Booking', bookingSchema);

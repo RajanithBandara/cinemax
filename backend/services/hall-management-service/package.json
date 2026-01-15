@@ -2,11 +2,11 @@
   "name": "hall-management-service",
   "version": "1.0.0",
   "description": "Hall Management microservice for cinema booking system",
-  "main": "index.js",
+  "main": "server.js",
   "type": "commonjs",
   "scripts": {
-    "dev": "nodemon index.js",
-    "start": "node index.js",
+    "dev": "nodemon server.js",
+    "start": "node server.js",
     "lint": "echo \"(optional) add eslint\"",
     "docker:up": "docker compose up --build",
     "docker:down": "docker compose down"
