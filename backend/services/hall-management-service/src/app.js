@@ -8,6 +8,7 @@ dotenv.config();
 
 const { connectDB } = require("./config/database");
 const hallRoutes = require("./routes/hall.routes");
+const hallCommunicateRoutes = require("./routes/hall.communicate");
 
 const app = express();
 const port = process.env.PORT || 4003;
@@ -28,6 +29,7 @@ app.get("/health", (req, res) => {
 
 // Routes
 app.use("/api/halls", hallRoutes);
+app.use("/api/communicate", hallCommunicateRoutes);
 
 app.get("/", (req, res) => {
   res.json({

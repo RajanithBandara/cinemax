@@ -40,7 +40,7 @@ const HallBlockSchema = new mongoose.Schema(
 
 const HallSchema = new mongoose.Schema(
   {
-    cinemaId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true },
+    hallId: { type: String, required: true, index: true },
 
     hallNumber: { type: Number, required: true, min: 1 },
     hallName: { type: String, required: true, trim: true },
@@ -72,6 +72,6 @@ const HallSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-HallSchema.index({ cinemaId: 1, hallNumber: 1 }, { unique: true });
+HallSchema.index({ hallId: 1, hallNumber: 1 }, { unique: true });
 
 module.exports = mongoose.model("Hall", HallSchema);

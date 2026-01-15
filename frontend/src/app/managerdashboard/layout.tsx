@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 const sidebarItems = [
-    { label: "Home", href: "/admindashboard", icon: Users },
-    { label: "Add Managers", href: "/admindashboard/addmanagers", icon: Users },
+    { label: "Home", href: "/managerdashboard", icon: Users },
+    { label: "Add CinemaHall", href: "/managerdashboard/addCinemahall", icon: Users },
+    { label: "Add Cinemas", href: "/managerdashboard/AddCinema", icon: Users },
 ];
 
 export default function AdminLayout({

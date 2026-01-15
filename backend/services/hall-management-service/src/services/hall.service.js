@@ -29,10 +29,10 @@ async function getHallById(id) {
 }
 
 async function listHalls(query) {
-  const { cinemaId, isAvailable, operationalStatus, page, limit } = query;
+  const { hallId, isAvailable, operationalStatus, page, limit } = query;
 
   const filter = {};
-  if (cinemaId) filter.cinemaId = cinemaId;
+  if (hallId) filter.hallId = hallId;
   if (typeof isAvailable === "boolean") filter.isAvailable = isAvailable;
   if (operationalStatus) filter.operationalStatus = operationalStatus;
 

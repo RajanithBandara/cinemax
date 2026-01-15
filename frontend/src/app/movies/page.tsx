@@ -1,9 +1,11 @@
 'use client';
 
+import MoviesListing from "@/legacy-pages/MoviesPage";
+
 function MoviesPage(){
     return(
         <>
-            <p>Movies Page</p>
+            <MoviesListing/>
         </>
     )
 }

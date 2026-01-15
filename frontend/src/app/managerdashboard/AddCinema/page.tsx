@@ -1,9 +1,11 @@
 'use client';
 
+import AddCinema from "@/components/cinemahallpage-components/AddCinema";
+
 function AddCinemaPage() {
     return (
         <>
-            <p>Add cinema</p>
+            <AddCinema/>
         </>
     )
 }
