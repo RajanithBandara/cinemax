@@ -15,11 +15,13 @@ export default function SignUpPage() {
     firstName: "", lastName: "", email: "", password: "", confirmPassword: "", role: "user"
   });
 
+  const AuthURL = process.env.NEXT_PUBLIC_AUTH_URL;
+
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await axios.post("http://localhost:5000/users/register", formData);
+      const res = await axios.post(`${AuthURL}/users/register`, formData);
       toast.success(res.data.message || "Registration successful!");
       router.push("/signin");
     } catch (error: unknown) {

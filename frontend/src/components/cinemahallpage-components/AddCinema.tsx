@@ -1,0 +1,589 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import axios from "axios";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+
+const MOVIES_BASE =
+    process.env.NEXT_PUBLIC_MOVIES_SERVICE_URL || "http://localhost:4004";
+
+// your mount path
+const MOVIES_PATH = "/api/v1/movies";
+
+// from your cinema-hall service
+const HALL_CODES_URL = "http://localhost:4003/api/communicate/hallcodes";
+
+type MovieStatus = "upcoming" | "now-showing" | "ended";
+
+type Movie = {
+    _id?: string;
+    id?: string;
+
+    title: string;
+    description: string;
+    duration: number;
+    genre: string[];
+    language: string;
+    releaseDate: string;
+    rating?: number;
+    director: string;
+    cast: string[];
+    status: MovieStatus;
+    hallcode: string;
+    isActive?: boolean;
+};
+
+type MovieForm = {
+    title: string;
+    description: string;
+    duration: number;
+    genreCsv: string;
+    language: string;
+    releaseDate: string;
+    rating: number;
+    director: string;
+    castCsv: string;
+    status: MovieStatus;
+    hallcode: string;
+};
+
+async function api(path: string, options: { method?: string; body?: string; headers?: Record<string, string> } = {}) {
+    try {
+        const response = await axios({
+            url: `${MOVIES_BASE}${path}`,
+            method: options.method || "GET",
+            data: options.body ? JSON.parse(options.body) : undefined,
+            headers: {
+                "Content-Type": "application/json",
+                ...(options.headers || {}),
+            },
+        });
+
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error)) {
+            const msg =
+                error.response?.data?.message ||
+                error.response?.data?.error ||
+                error.message ||
+                "Request failed";
+            throw new Error(msg);
+        }
+        throw error;
+    }
+}
+
+function isRecord(x: unknown): x is Record<string, unknown> {
+    return typeof x === "object" && x !== null;
+}
+function getString(o: Record<string, unknown>, k: string) {
+    return typeof o[k] === "string" ? (o[k] as string) : "";
+}
+function getNumber(o: Record<string, unknown>, k: string) {
+    const v = o[k];
+    const n = typeof v === "number" ? v : Number(v);
+    return Number.isFinite(n) ? n : undefined;
+}
+function getStringArray(o: Record<string, unknown>, k: string) {
+    const v = o[k];
+    return Array.isArray(v) ? (v.filter((x) => typeof x === "string") as string[]) : undefined;
+}
+
+function pickMovie(u: unknown): Movie | null {
+    if (!isRecord(u)) return null;
+
+    const _id = getString(u, "_id");
+    const id = getString(u, "id");
+
+    const title = getString(u, "title");
+    const description = getString(u, "description");
+    const duration = getNumber(u, "duration") ?? 0;
+    const genre = getStringArray(u, "genre") ?? [];
+    const language = getString(u, "language");
+    const releaseDate = getString(u, "releaseDate");
+    const director = getString(u, "director");
+    const cast = getStringArray(u, "cast") ?? [];
+    const statusRaw = getString(u, "status");
+    const status: MovieStatus =
+        statusRaw === "upcoming" || statusRaw === "now-showing" || statusRaw === "ended"
+            ? statusRaw
+            : "upcoming";
+    const hallcode = getString(u, "hallcode");
+    const rating = getNumber(u, "rating");
+    const isActive = typeof u["isActive"] === "boolean" ? (u["isActive"] as boolean) : undefined;
+
+    // schema-required fields check :contentReference[oaicite:3]{index=3}
+    if (!title || !description || !language || !director || !hallcode) return null;
+    if (duration < 1) return null;
+    if (genre.length === 0) return null;
+    if (cast.length === 0) return null;
+    if (!releaseDate) return null;
+
+    return {
+        _id: _id || undefined,
+        id: id || undefined,
+        title,
+        description,
+        duration,
+        genre,
+        language,
+        releaseDate,
+        rating: rating ?? undefined,
+        director,
+        cast,
+        status,
+        hallcode,
+        isActive,
+    };
+}
+
+function normalizeCsv(csv: string) {
+    return csv
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+}
+
+// Parse list response: controller returns { success, message, data } :contentReference[oaicite:4]{index=4}
+function extractMoviesFromResponse(result: unknown): Movie[] {
+    if (!isRecord(result)) return [];
+
+    const data = result["data"];
+    if (!Array.isArray(data)) return [];
+
+    return data.map(pickMovie).filter(Boolean) as Movie[];
+}
+
+function extractHallcodes(result: unknown): string[] {
+    if (Array.isArray(result)) {
+        return result.filter((x) => typeof x === "string") as string[];
+    }
+    if (!isRecord(result)) return [];
+    const d = result["data"];
+    if (Array.isArray(d)) return d.filter((x) => typeof x === "string") as string[];
+    const hc = result["hallcodes"];
+    if (Array.isArray(hc)) return hc.filter((x) => typeof x === "string") as string[];
+    return [];
+}
+
+export default function MovieManagerLight() {
+    const [items, setItems] = useState<Movie[]>([]);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+    const [hallCodes, setHallCodes] = useState<string[]>([]);
+
+    const [editingId, setEditingId] = useState<string | null>(null);
+
+    const [form, setForm] = useState<MovieForm>({
+        title: "",
+        description: "",
+        duration: 120,
+        genreCsv: "Action",
+        language: "English",
+        releaseDate: "",
+        rating: 0,
+        director: "",
+        castCsv: "",
+        status: "upcoming",
+        hallcode: "",
+    });
+
+    const isEditing = Boolean(editingId);
+
+    async function loadHallCodes() {
+        try {
+            const response = await axios.get(HALL_CODES_URL);
+            setHallCodes(extractHallcodes(response.data));
+        } catch {
+            setHallCodes([]);
+        }
+    }
+
+    async function loadMovies() {
+        setLoading(true);
+        setError("");
+        try {
+            const result = await api(`${MOVIES_PATH}`);
+            setItems(extractMoviesFromResponse(result));
+        } catch (e) {
+            setError(e instanceof Error ? e.message : "Failed to load movies");
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    useEffect(() => {
+        loadMovies();
+        loadHallCodes();
+    }, []);
+
+    function clearForm() {
+        setEditingId(null);
+        setError("");
+        setForm({
+            title: "",
+            description: "",
+            duration: 120,
+            genreCsv: "Action",
+            language: "English",
+            releaseDate: "",
+            rating: 0,
+            director: "",
+            castCsv: "",
+            status: "upcoming",
+            hallcode: "",
+        });
+    }
+
+    function startEdit(m: Movie) {
+        const id = m.id || m._id || null;
+        if (!id) return;
+
+        setEditingId(id);
+        setForm({
+            title: m.title,
+            description: m.description,
+            duration: m.duration,
+            genreCsv: m.genre.join(", "),
+            language: m.language,
+            releaseDate: (m.releaseDate || "").slice(0, 10),
+            rating: m.rating ?? 0,
+            director: m.director,
+            castCsv: m.cast.join(", "),
+            status: m.status,
+            hallcode: m.hallcode,
+        });
+    }
+
+    function buildPayload(f: MovieForm) {
+        return {
+            title: f.title.trim(),
+            description: f.description.trim(),
+            duration: Number(f.duration),
+            genre: normalizeCsv(f.genreCsv),
+            language: f.language.trim(),
+            releaseDate: f.releaseDate,
+            rating: Number(f.rating) || 0,
+            director: f.director.trim(),
+            cast: normalizeCsv(f.castCsv),
+            status: f.status,
+            hallcode: f.hallcode.trim(),
+        };
+    }
+
+    async function submit() {
+        setError("");
+        try {
+            const payload = buildPayload(form);
+
+            if (editingId) {
+                await api(`${MOVIES_PATH}/${editingId}`, {
+                    method: "PUT",
+                    body: JSON.stringify(payload),
+                });
+            } else {
+                await api(`${MOVIES_PATH}`, {
+                    method: "POST",
+                    body: JSON.stringify(payload),
+                });
+            }
+
+            clearForm();
+            await loadMovies();
+        } catch (e) {
+            setError(e instanceof Error ? e.message : "Request failed");
+        }
+    }
+
+    async function removeMovie(id: string) {
+        setError("");
+        try {
+            await api(`${MOVIES_PATH}/${id}`, { method: "DELETE" });
+            await loadMovies();
+        } catch (e) {
+            setError(e instanceof Error ? e.message : "Delete failed");
+        }
+    }
+
+    const canSubmit = useMemo(() => {
+        const payload = buildPayload(form);
+        return (
+            payload.title &&
+            payload.description &&
+            payload.duration > 0 &&
+            payload.genre.length > 0 &&
+            payload.language &&
+            payload.releaseDate &&
+            payload.director &&
+            payload.cast.length > 0 &&
+            payload.hallcode
+        );
+    }, [form]);
+
+    return (
+        <div className="min-h-screen bg-background text-foreground">
+            <div className="mx-auto max-w-6xl p-6 space-y-6">
+                <div className="space-y-1">
+                    <h1 className="text-2xl font-semibold">Movies</h1>
+                    <p className="text-sm text-muted-foreground">
+                        Add / edit / remove movies • Service:{" "}
+                        <span className="font-medium text-foreground">{MOVIES_BASE}</span>
+                    </p>
+                </div>
+
+                {error && (
+                    <Card className="border-destructive/30">
+                        <CardContent className="pt-6 text-sm text-destructive">
+                            <b>Error:</b> {error}
+                        </CardContent>
+                    </Card>
+                )}
+
+                <Card>
+                    <CardHeader className="pb-3">
+                        <CardTitle className="text-base flex items-center gap-2">
+                            {isEditing ? "Edit Movie" : "Add Movie"}
+                            {isEditing && <Badge variant="secondary">Editing</Badge>}
+                        </CardTitle>
+                    </CardHeader>
+
+                    <CardContent className="space-y-4">
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <Field label="Title">
+                                <Input
+                                    value={form.title}
+                                    onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
+                                    placeholder="Movie title"
+                                />
+                            </Field>
+
+                            <Field label="Director">
+                                <Input
+                                    value={form.director}
+                                    onChange={(e) => setForm((p) => ({ ...p, director: e.target.value }))}
+                                    placeholder="Director name"
+                                />
+                            </Field>
+
+                            <Field label="Language">
+                                <Input
+                                    value={form.language}
+                                    onChange={(e) => setForm((p) => ({ ...p, language: e.target.value }))}
+                                    placeholder="English"
+                                />
+                            </Field>
+
+                            <Field label="Hall Code">
+                                {/* keep as native select (simple + no shadcn dependency) */}
+                                <select
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                    value={form.hallcode}
+                                    onChange={(e) => setForm((p) => ({ ...p, hallcode: e.target.value }))}
+                                >
+                                    <option value="" disabled>
+                                        {hallCodes.length === 0 ? "No hall codes available" : "Select hall code"}
+                                    </option>
+                                    {hallCodes.map((code) => (
+                                        <option key={code} value={code}>
+                                            {code}
+                                        </option>
+                                    ))}
+                                </select>
+                            </Field>
+
+                            <Field label="Duration (minutes)">
+                                <Input
+                                    type="number"
+                                    min={1}
+                                    value={form.duration}
+                                    onChange={(e) => setForm((p) => ({ ...p, duration: Number(e.target.value) }))}
+                                />
+                            </Field>
+
+                            <Field label="Rating (0-10)">
+                                <Input
+                                    type="number"
+                                    min={0}
+                                    max={10}
+                                    step="0.1"
+                                    value={form.rating}
+                                    onChange={(e) => setForm((p) => ({ ...p, rating: Number(e.target.value) }))}
+                                />
+                            </Field>
+
+                            <Field label="Release Date" full>
+                                <Input
+                                    type="date"
+                                    value={form.releaseDate}
+                                    onChange={(e) => setForm((p) => ({ ...p, releaseDate: e.target.value }))}
+                                />
+                            </Field>
+
+                            <Field label="Status" full>
+                                <Select
+                                    value={form.status}
+                                    onValueChange={(v) => setForm((p) => ({ ...p, status: v as MovieStatus }))}
+                                >
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select status" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="upcoming">upcoming</SelectItem>
+                                        <SelectItem value="now-showing">now-showing</SelectItem>
+                                        <SelectItem value="ended">ended</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </Field>
+
+                            <Field label="Genre (comma separated)" full>
+                                <Input
+                                    value={form.genreCsv}
+                                    onChange={(e) => setForm((p) => ({ ...p, genreCsv: e.target.value }))}
+                                    placeholder="Action, Drama"
+                                />
+                            </Field>
+
+                            <Field label="Cast (comma separated)" full>
+                                <Input
+                                    value={form.castCsv}
+                                    onChange={(e) => setForm((p) => ({ ...p, castCsv: e.target.value }))}
+                                    placeholder="Actor 1, Actor 2"
+                                />
+                            </Field>
+
+                            <Field label="Description" full>
+                                <Input
+                                    value={form.description}
+                                    onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
+                                    placeholder="Short description"
+                                />
+                            </Field>
+                        </div>
+
+                        <div className="flex gap-2">
+                            <Button onClick={submit} disabled={!canSubmit}>
+                                {isEditing ? "Save" : "Create"}
+                            </Button>
+                            <Button variant="secondary" onClick={clearForm}>
+                                Clear
+                            </Button>
+                            <Button variant="outline" onClick={() => { loadMovies(); loadHallCodes(); }}>
+                                Refresh
+                            </Button>
+                        </div>
+
+                        <Separator />
+
+                        <p className="text-xs text-muted-foreground">
+                            Required fields are enforced by your schema: title, description, duration, genre, language,
+                            releaseDate, director, cast, hallcode. :contentReference[oaicite:5]
+                        </p>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader className="pb-3">
+                        <CardTitle className="text-base">Movie List</CardTitle>
+                        <div className="text-xs text-muted-foreground">
+                            {loading ? "Loading..." : `${items.length} movies`}
+                        </div>
+                    </CardHeader>
+
+                    <CardContent className="space-y-3">
+                        <div className="rounded-md border overflow-hidden">
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Title</TableHead>
+                                        <TableHead>Status</TableHead>
+                                        <TableHead>Language</TableHead>
+                                        <TableHead>Hall</TableHead>
+                                        <TableHead>Release</TableHead>
+                                        <TableHead className="text-right">Actions</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+
+                                <TableBody>
+                                    {items.length === 0 ? (
+                                        <TableRow>
+                                            <TableCell colSpan={6} className="text-muted-foreground">
+                                                No movies found.
+                                            </TableCell>
+                                        </TableRow>
+                                    ) : (
+                                        items.map((m) => {
+                                            const id = m.id || m._id || "";
+                                            return (
+                                                <TableRow key={id}>
+                                                    <TableCell>
+                                                        <div className="font-medium">{m.title}</div>
+                                                        <div className="text-xs text-muted-foreground">
+                                                            {m.genre.join(", ")} • {m.duration} min
+                                                        </div>
+                                                    </TableCell>
+                                                    <TableCell className="text-sm">{m.status}</TableCell>
+                                                    <TableCell className="text-sm">{m.language}</TableCell>
+                                                    <TableCell className="text-sm">{m.hallcode}</TableCell>
+                                                    <TableCell className="text-sm">
+                                                        {(m.releaseDate || "").slice(0, 10)}
+                                                    </TableCell>
+                                                    <TableCell className="text-right">
+                                                        <div className="inline-flex gap-2">
+                                                            <Button size="sm" variant="secondary" onClick={() => startEdit(m)}>
+                                                                Edit
+                                                            </Button>
+                                                            <Button size="sm" variant="destructive" onClick={() => removeMovie(id)}>
+                                                                Delete
+                                                            </Button>
+                                                        </div>
+                                                    </TableCell>
+                                                </TableRow>
+                                            );
+                                        })
+                                    )}
+                                </TableBody>
+                            </Table>
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+        </div>
+    );
+}
+
+function Field({
+                   label,
+                   full,
+                   children,
+               }: {
+    label: string;
+    full?: boolean;
+    children: React.ReactNode;
+}) {
+    return (
+        <div className={full ? "md:col-span-2 space-y-2" : "space-y-2"}>
+            <Label>{label}</Label>
+            {children}
+        </div>
+    );
+}
