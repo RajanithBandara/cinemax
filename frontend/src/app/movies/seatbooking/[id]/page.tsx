@@ -1,11 +1,13 @@
 'use client';
 
-function SeatBookingPage(){
+import SeatBookingPage from "@/legacy-pages/SeatBookingPage";
+
+function SeatBookingPageLoad(){
     return(
-        <div>
-            <p>Seat booking page</p>
-        </div>
+        <>
+            <SeatBookingPage/>
+        </>
     )
 }
 
-export default SeatBookingPage;
+export default SeatBookingPageLoad;

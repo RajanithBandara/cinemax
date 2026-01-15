@@ -35,6 +35,20 @@ const HALL_CODES_URL = "http://localhost:4003/api/communicate/hallcodes";
 
 type MovieStatus = "upcoming" | "now-showing" | "ended";
 
+type SeatCategoryPrice = {
+    category: "REGULAR" | "VIP" | "PREMIUM" | "ACCESSIBLE";
+    price: number;
+};
+
+type Pricing = {
+    currency: string;
+    basePricing: SeatCategoryPrice[];
+    timeSlotPricing: unknown[];
+    hallOverrides: unknown[];
+    convenienceFee: number;
+    tax: number;
+};
+
 type Movie = {
     _id?: string;
     id?: string;
@@ -51,6 +65,7 @@ type Movie = {
     status: MovieStatus;
     hallcode: string;
     isActive?: boolean;
+    pricing?: Pricing;
 };
 
 type MovieForm = {
@@ -65,6 +80,14 @@ type MovieForm = {
     castCsv: string;
     status: MovieStatus;
     hallcode: string;
+    // Pricing fields
+    currency: string;
+    regularPrice: number;
+    vipPrice: number;
+    premiumPrice: number;
+    accessiblePrice: number;
+    convenienceFee: number;
+    tax: number;
 };
 
 async function api(path: string, options: { method?: string; body?: string; headers?: Record<string, string> } = {}) {
@@ -206,6 +229,13 @@ export default function MovieManagerLight() {
         castCsv: "",
         status: "upcoming",
         hallcode: "",
+        currency: "LKR",
+        regularPrice: 500,
+        vipPrice: 1000,
+        premiumPrice: 1500,
+        accessiblePrice: 500,
+        convenienceFee: 50,
+        tax: 10,
     });
 
     const isEditing = Boolean(editingId);
@@ -252,6 +282,13 @@ export default function MovieManagerLight() {
             castCsv: "",
             status: "upcoming",
             hallcode: "",
+            currency: "LKR",
+            regularPrice: 500,
+            vipPrice: 1000,
+            premiumPrice: 1500,
+            accessiblePrice: 500,
+            convenienceFee: 50,
+            tax: 10,
         });
     }
 
@@ -260,6 +297,23 @@ export default function MovieManagerLight() {
         if (!id) return;
 
         setEditingId(id);
+
+        // Extract pricing data from the movie's pricing object
+        const pricing = m.pricing || {
+            currency: 'LKR',
+            basePricing: [],
+            timeSlotPricing: [],
+            hallOverrides: [],
+            convenienceFee: 50,
+            tax: 10
+        };
+        const basePricing = pricing.basePricing || [];
+
+        const regularPrice = basePricing.find((p) => p.category === 'REGULAR')?.price || 500;
+        const vipPrice = basePricing.find((p) => p.category === 'VIP')?.price || 1000;
+        const premiumPrice = basePricing.find((p) => p.category === 'PREMIUM')?.price || 1500;
+        const accessiblePrice = basePricing.find((p) => p.category === 'ACCESSIBLE')?.price || 500;
+
         setForm({
             title: m.title,
             description: m.description,
@@ -272,6 +326,13 @@ export default function MovieManagerLight() {
             castCsv: m.cast.join(", "),
             status: m.status,
             hallcode: m.hallcode,
+            currency: pricing.currency || 'LKR',
+            regularPrice,
+            vipPrice,
+            premiumPrice,
+            accessiblePrice,
+            convenienceFee: pricing.convenienceFee || 50,
+            tax: pricing.tax || 10,
         });
     }
 
@@ -288,6 +349,19 @@ export default function MovieManagerLight() {
             cast: normalizeCsv(f.castCsv),
             status: f.status,
             hallcode: f.hallcode.trim(),
+            pricing: {
+                currency: f.currency.trim().toUpperCase(),
+                basePricing: [
+                    { category: 'REGULAR', price: Number(f.regularPrice) },
+                    { category: 'VIP', price: Number(f.vipPrice) },
+                    { category: 'PREMIUM', price: Number(f.premiumPrice) },
+                    { category: 'ACCESSIBLE', price: Number(f.accessiblePrice) }
+                ],
+                timeSlotPricing: [],
+                hallOverrides: [],
+                convenienceFee: Number(f.convenienceFee),
+                tax: Number(f.tax)
+            }
         };
     }
 
@@ -478,6 +552,88 @@ export default function MovieManagerLight() {
                                     placeholder="Short description"
                                 />
                             </Field>
+                        </div>
+
+                        <Separator />
+
+                        {/* Pricing Section */}
+                        <div className="space-y-3">
+                            <div className="space-y-1">
+                                <h3 className="text-sm font-medium">Pricing Configuration</h3>
+                                <p className="text-xs text-muted-foreground">Set base prices for different seat categories</p>
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                <Field label="Currency">
+                                    <Input
+                                        value={form.currency}
+                                        onChange={(e) => setForm((p) => ({ ...p, currency: e.target.value }))}
+                                        placeholder="LKR"
+                                        maxLength={3}
+                                    />
+                                </Field>
+
+                                <Field label="Regular Seat Price">
+                                    <Input
+                                        type="number"
+                                        min={0}
+                                        step="0.01"
+                                        value={form.regularPrice}
+                                        onChange={(e) => setForm((p) => ({ ...p, regularPrice: Number(e.target.value) }))}
+                                    />
+                                </Field>
+
+                                <Field label="VIP Seat Price">
+                                    <Input
+                                        type="number"
+                                        min={0}
+                                        step="0.01"
+                                        value={form.vipPrice}
+                                        onChange={(e) => setForm((p) => ({ ...p, vipPrice: Number(e.target.value) }))}
+                                    />
+                                </Field>
+
+                                <Field label="Premium Seat Price">
+                                    <Input
+                                        type="number"
+                                        min={0}
+                                        step="0.01"
+                                        value={form.premiumPrice}
+                                        onChange={(e) => setForm((p) => ({ ...p, premiumPrice: Number(e.target.value) }))}
+                                    />
+                                </Field>
+
+                                <Field label="Accessible Seat Price">
+                                    <Input
+                                        type="number"
+                                        min={0}
+                                        step="0.01"
+                                        value={form.accessiblePrice}
+                                        onChange={(e) => setForm((p) => ({ ...p, accessiblePrice: Number(e.target.value) }))}
+                                    />
+                                </Field>
+
+                                <Field label="Convenience Fee">
+                                    <Input
+                                        type="number"
+                                        min={0}
+                                        step="0.01"
+                                        value={form.convenienceFee}
+                                        onChange={(e) => setForm((p) => ({ ...p, convenienceFee: Number(e.target.value) }))}
+                                    />
+                                </Field>
+
+                                <Field label="Tax (%)">
+                                    <Input
+                                        type="number"
+                                        min={0}
+                                        max={100}
+                                        step="0.01"
+                                        value={form.tax}
+                                        onChange={(e) => setForm((p) => ({ ...p, tax: Number(e.target.value) }))}
+                                    />
+                                </Field>
+                            </div>
                         </div>
 
                         <div className="flex gap-2">
