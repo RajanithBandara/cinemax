@@ -10,6 +10,11 @@ async function createHall(payload) {
     payload.seatLayout.seats = generateDefaultSeats(payload.seatLayout.rows, payload.seatLayout.cols);
   }
 
+  // Auto-calculate capacity if not provided
+  if (!payload.capacity || payload.capacity === 0) {
+    payload.capacity = payload.seatLayout.seats.length;
+  }
+
   // Ensure capacity matches seats length (common rule)
   if (payload.capacity !== payload.seatLayout.seats.length) {
     throw {
@@ -56,6 +61,11 @@ async function updateHall(id, payload) {
   // If seatLayout provided but seats empty, regenerate
   if (payload.seatLayout && (!payload.seatLayout.seats || payload.seatLayout.seats.length === 0)) {
     payload.seatLayout.seats = generateDefaultSeats(payload.seatLayout.rows, payload.seatLayout.cols);
+  }
+
+  // Auto-calculate capacity if seatLayout is provided
+  if (payload.seatLayout && payload.seatLayout.seats && (!payload.capacity || payload.capacity === 0)) {
+    payload.capacity = payload.seatLayout.seats.length;
   }
 
   const hall = await Hall.findById(id);

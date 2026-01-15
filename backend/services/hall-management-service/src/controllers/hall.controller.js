@@ -88,6 +88,9 @@ async function createHall(req, res, next) {
     payload.seatLayout = generatedSeatLayout;
     payload.capacity = payload.capacity || generatedSeatLayout.seats.length;
 
+    // Remove hallId from payload - let it be auto-generated
+    delete payload.hallId;
+
     const hall = await hallService.createHall(payload);
     res.status(201).json(toHallResponse(hall));
   } catch (err) {
@@ -118,7 +121,16 @@ async function listHalls(req, res, next) {
 
 async function updateHall(req, res, next) {
   try {
-    const hall = await hallService.updateHall(req.params.id, req.body);
+    const payload = { ...req.body };
+
+    // If seatLayout is being updated with rows/cols, regenerate seats
+    if (payload.seatLayout && payload.seatLayout.rows && payload.seatLayout.cols) {
+      const generatedSeatLayout = buildSeatsFromLayout(payload.seatLayout);
+      payload.seatLayout = generatedSeatLayout;
+      payload.capacity = payload.capacity || generatedSeatLayout.seats.length;
+    }
+
+    const hall = await hallService.updateHall(req.params.id, payload);
     res.json(toHallResponse(hall));
   } catch (err) {
     next(err);
