@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
+    "test": "echo \"No tests yet\" && exit 0",
     "lint": "echo \"(optional) add eslint\"",
     "docker:up": "docker compose up --build",
     "docker:down": "docker compose down"
