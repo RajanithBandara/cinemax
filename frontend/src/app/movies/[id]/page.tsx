@@ -14,6 +14,30 @@ const MOVIES_PATH = "/api/v1/movies";
 
 type MovieStatus = "upcoming" | "now-showing" | "ended";
 
+type SeatCategoryPricing = {
+    category: string;
+    price: number;
+};
+
+type TimeSlotPricing = {
+    slotType: string;
+    multiplier: number;
+};
+
+type HallOverride = {
+    hallId: string;
+    categoryPricing: SeatCategoryPricing[];
+};
+
+type Pricing = {
+    currency?: string;
+    basePricing?: SeatCategoryPricing[];
+    timeSlotPricing?: TimeSlotPricing[];
+    hallOverrides?: HallOverride[];
+    convenienceFee?: number;
+    tax?: number;
+};
+
 type Movie = {
     id?: string;
     _id?: string;
@@ -28,6 +52,7 @@ type Movie = {
     director?: string;
     cast?: string[];
     hallcode?: string;
+    pricing?: Pricing;
     isActive?: boolean;
     createdAt?: string;
 };
@@ -36,6 +61,10 @@ function statusBadgeVariant(s?: MovieStatus): "default" | "secondary" | "outline
     if (s === "now-showing") return "default";
     if (s === "upcoming") return "secondary";
     return "outline";
+}
+
+function formatCurrency(amount: number, currency: string = "LKR"): string {
+    return `${currency} ${amount.toFixed(2)}`;
 }
 
 function SingleMoviePage() {
@@ -112,6 +141,8 @@ function SingleMoviePage() {
             </div>
         );
     }
+
+    const currency = movie.pricing?.currency || "LKR";
 
     return (
         <div className="min-h-screen bg-background text-foreground">
@@ -191,6 +222,91 @@ function SingleMoviePage() {
                         </div>
 
                         <Separator />
+
+                        {/* Pricing Section */}
+                        {movie.pricing?.basePricing && movie.pricing.basePricing.length > 0 && (
+                            <>
+                                <div>
+                                    <h3 className="font-semibold mb-3">Ticket Pricing</h3>
+                                    <div className="space-y-2">
+                                        {movie.pricing.basePricing.map((item, idx) => (
+                                            <div
+                                                key={idx}
+                                                className="flex items-center justify-between p-3 bg-muted/50 rounded-lg"
+                                            >
+                                                <span className="text-sm font-medium">{item.category}</span>
+                                                <span className="text-sm font-semibold">
+                                                    {formatCurrency(item.price, currency)}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    {/* Additional Charges */}
+                                    {(movie.pricing.convenienceFee || movie.pricing.tax) && (
+                                        <div className="mt-3 space-y-1 text-xs text-muted-foreground">
+                                            {movie.pricing.convenienceFee && movie.pricing.convenienceFee > 0 && (
+                                                <div>+ Convenience Fee: {formatCurrency(movie.pricing.convenienceFee, currency)}</div>
+                                            )}
+                                            {movie.pricing.tax && movie.pricing.tax > 0 && (
+                                                <div>+ Tax: {movie.pricing.tax}%</div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Time Slot Pricing */}
+                                {movie.pricing.timeSlotPricing && movie.pricing.timeSlotPricing.length > 0 && (
+                                    <div>
+                                        <h4 className="text-sm font-semibold mb-2">Time Slot Multipliers</h4>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            {movie.pricing.timeSlotPricing.map((slot, idx) => (
+                                                <div
+                                                    key={idx}
+                                                    className="flex items-center justify-between p-2 bg-muted/30 rounded text-xs"
+                                                >
+                                                    <span className="text-muted-foreground">
+                                                        {slot.slotType.replace(/_/g, ' ')}
+                                                    </span>
+                                                    <span className="font-medium">×{slot.multiplier}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Hall Overrides */}
+                                {movie.pricing.hallOverrides && movie.pricing.hallOverrides.length > 0 && (
+                                    <div>
+                                        <h4 className="text-sm font-semibold mb-2">Hall-Specific Pricing</h4>
+                                        <div className="space-y-2">
+                                            {movie.pricing.hallOverrides.map((override, idx) => (
+                                                <div key={idx} className="p-3 bg-muted/30 rounded-lg">
+                                                    <div className="text-xs font-medium text-muted-foreground mb-2">
+                                                        Hall: {override.hallId}
+                                                    </div>
+                                                    <div className="space-y-1">
+                                                        {override.categoryPricing.map((cat, catIdx) => (
+                                                            <div
+                                                                key={catIdx}
+                                                                className="flex items-center justify-between text-xs"
+                                                            >
+                                                                <span>{cat.category}</span>
+                                                                <span className="font-semibold">
+                                                                    {formatCurrency(cat.price, currency)}
+                                                                </span>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                <Separator />
+                            </>
+                        )}
 
                         <div className="text-sm text-muted-foreground">
                             <span>Release Date: </span>

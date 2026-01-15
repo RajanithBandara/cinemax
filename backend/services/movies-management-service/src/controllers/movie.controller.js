@@ -1,6 +1,6 @@
 // src/controllers/movie.controller.js
 const movieService = require('../services/movie.service');
-const { MovieResponseDTO, MovieListResponseDTO } = require('../dtos/movie.dto');
+const { MovieResponseDTO, MovieListResponseDTO, PriceCalculationResponseDTO } = require('../dtos/movie.dto');
 
 class MovieController {
   async createMovie(req, res) {
@@ -104,6 +104,97 @@ class MovieController {
       res.status(statusCode).json({
         success: false,
         message: error.message || 'Failed to delete movie',
+        error: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  }
+
+  async updatePricing(req, res) {
+    try {
+      const movie = await movieService.updatePricing(req.params.id, req.body.pricing);
+      const response = new MovieResponseDTO(movie);
+      
+      res.status(200).json({
+        success: true,
+        message: 'Pricing updated successfully',
+        data: response
+      });
+    } catch (error) {
+      const statusCode = error.message === 'Movie not found' ? 404 : 400;
+      res.status(statusCode).json({
+        success: false,
+        message: error.message || 'Failed to update pricing',
+        error: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  }
+
+  async addHallPricingOverride(req, res) {
+    try {
+      const movie = await movieService.addHallPricingOverride(req.params.id, req.body);
+      const response = new MovieResponseDTO(movie);
+      
+      res.status(200).json({
+        success: true,
+        message: 'Hall pricing override added successfully',
+        data: response
+      });
+    } catch (error) {
+      const statusCode = error.message === 'Movie not found' ? 404 : 400;
+      res.status(statusCode).json({
+        success: false,
+        message: error.message || 'Failed to add hall pricing override',
+        error: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  }
+
+  async removeHallPricingOverride(req, res) {
+    try {
+      const movie = await movieService.removeHallPricingOverride(
+        req.params.id,
+        req.params.hallId
+      );
+      const response = new MovieResponseDTO(movie);
+      
+      res.status(200).json({
+        success: true,
+        message: 'Hall pricing override removed successfully',
+        data: response
+      });
+    } catch (error) {
+      const statusCode = error.message.includes('not found') ? 404 : 400;
+      res.status(statusCode).json({
+        success: false,
+        message: error.message || 'Failed to remove hall pricing override',
+        error: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  }
+
+  async calculatePrice(req, res) {
+    try {
+      const { seatCategory, hallId, timeSlot } = req.query;
+      
+      const result = await movieService.calculatePrice(
+        req.params.id,
+        seatCategory,
+        hallId,
+        timeSlot
+      );
+      
+      const response = new PriceCalculationResponseDTO(result);
+      
+      res.status(200).json({
+        success: true,
+        message: 'Price calculated successfully',
+        data: response
+      });
+    } catch (error) {
+      const statusCode = error.message === 'Movie not found' ? 404 : 400;
+      res.status(statusCode).json({
+        success: false,
+        message: error.message || 'Failed to calculate price',
         error: process.env.NODE_ENV === 'development' ? error.stack : undefined
       });
     }

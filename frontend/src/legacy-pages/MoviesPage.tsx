@@ -14,6 +14,16 @@ const MOVIES_PATH = "/api/v1/movies";
 
 type MovieStatus = "upcoming" | "now-showing" | "ended";
 
+type SeatCategoryPricing = {
+    category: string;
+    price: number;
+};
+
+type Pricing = {
+    currency?: string;
+    basePricing?: SeatCategoryPricing[];
+};
+
 type Movie = {
     id?: string;
     _id?: string;
@@ -31,6 +41,7 @@ type Movie = {
     director?: string;
     cast?: string[];
     hallcode?: string;
+    pricing?: Pricing;
     isActive?: boolean;
     createdAt?: string;
 };
@@ -62,6 +73,23 @@ function asNumber(v: unknown): number | undefined {
 
 function asStringArray(v: unknown): string[] | undefined {
     return Array.isArray(v) ? (v.filter((x) => typeof x === "string") as string[]) : undefined;
+}
+
+function asPricing(v: unknown): Pricing | undefined {
+    if (!isRecord(v)) return undefined;
+    
+    const currency = asString(v.currency);
+    const basePricing = Array.isArray(v.basePricing)
+        ? v.basePricing
+            .filter(isRecord)
+            .map((item) => ({
+                category: asString(item.category) ?? "",
+                price: asNumber(item.price) ?? 0,
+            }))
+            .filter((item) => item.category && item.price > 0)
+        : undefined;
+
+    return { currency, basePricing };
 }
 
 function pickMovie(u: unknown): Movie | null {
@@ -96,6 +124,7 @@ function pickMovie(u: unknown): Movie | null {
         director: asString(u.director),
         cast: asStringArray(u.cast),
         hallcode: asString(u.hallcode),
+        pricing: asPricing(u.pricing),
         isActive: typeof u.isActive === "boolean" ? (u.isActive as boolean) : undefined,
         createdAt: asString(u.createdAt),
     };
@@ -105,6 +134,15 @@ function statusBadgeVariant(s?: MovieStatus): "default" | "secondary" | "outline
     if (s === "now-showing") return "default";
     if (s === "upcoming") return "secondary";
     return "outline";
+}
+
+function getLowestPrice(pricing?: Pricing): string | null {
+    if (!pricing?.basePricing || pricing.basePricing.length === 0) return null;
+    
+    const lowest = Math.min(...pricing.basePricing.map((p) => p.price));
+    const currency = pricing.currency || "LKR";
+    
+    return `From ${currency} ${lowest}`;
 }
 
 export default function MoviesListing() {
@@ -207,6 +245,8 @@ export default function MoviesListing() {
                             <div className="grid grid-cols-1 gap-3">
                                 {movies.map((m) => {
                                     const key = m.id || m._id || `${m.title}-${m.releaseDate}`;
+                                    const lowestPrice = getLowestPrice(m.pricing);
+                                    
                                     return (
                                         <Card
                                             key={key}
@@ -215,13 +255,18 @@ export default function MoviesListing() {
                                         >
                                             <CardContent className="pt-5 space-y-2">
                                                 <div className="flex items-start justify-between gap-3">
-                                                    <div>
+                                                    <div className="flex-1">
                                                         <div className="text-lg font-semibold">{m.title}</div>
                                                         <div className="text-xs text-muted-foreground">
                                                             {m.language} • {m.duration} min
                                                             {m.hallcode ? ` • Hall: ${m.hallcode}` : ""}
                                                             {typeof m.rating === "number" ? ` • Rating: ${m.rating}` : ""}
                                                         </div>
+                                                        {lowestPrice && (
+                                                            <div className="text-sm font-medium text-primary mt-1">
+                                                                {lowestPrice}
+                                                            </div>
+                                                        )}
                                                     </div>
 
                                                     <Badge variant={statusBadgeVariant(m.status)}>

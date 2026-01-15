@@ -15,6 +15,8 @@ class MovieResponseDTO {
     this.images = movie.images;
     this.videos = movie.videos;
     this.status = movie.status;
+    this.hallcode = movie.hallcode;
+    this.pricing = movie.pricing;
     this.isActive = movie.isActive;
     this.createdAt = movie.createdAt;
     this.updatedAt = movie.updatedAt;
@@ -36,8 +38,12 @@ class MovieListResponseDTO {
     this.releaseDate = movie.releaseDate;
     this.rating = movie.rating;
     this.status = movie.status;
+    this.hallcode = movie.hallcode;
     this.primaryPoster = movie.primaryPoster;
     this.createdAt = movie.createdAt;
+    // Include base pricing summary for list view
+    this.basePricing = movie.pricing?.basePricing || [];
+    this.currency = movie.pricing?.currency || 'LKR';
   }
 
   static fromArray(movies) {
@@ -45,7 +51,19 @@ class MovieListResponseDTO {
   }
 }
 
+class PriceCalculationResponseDTO {
+  constructor(data) {
+    this.movieId = data.movieId;
+    this.movieTitle = data.movieTitle;
+    this.seatCategory = data.seatCategory;
+    this.hallId = data.hallId;
+    this.timeSlot = data.timeSlot;
+    this.priceBreakdown = data.priceBreakdown;
+  }
+}
+
 module.exports = {
   MovieResponseDTO,
-  MovieListResponseDTO
+  MovieListResponseDTO,
+  PriceCalculationResponseDTO
 };
