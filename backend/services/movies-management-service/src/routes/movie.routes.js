@@ -5,12 +5,14 @@ const movieController = require('../controllers/movie.controller');
 const {
   createMovieValidator,
   updateMovieValidator,
+  updatePricingValidator,
   addImageValidator,
   addVideoValidator,
   deleteImageValidator,
   deleteVideoValidator,
   mongoIdValidator,
-  queryValidator
+  queryValidator,
+  calculatePriceValidator
 } = require('../validators/movie.validator');
 
 // Movie CRUD routes
@@ -20,6 +22,12 @@ router.get('/search', movieController.searchMovies);
 router.get('/:id', mongoIdValidator, movieController.getMovieById);
 router.put('/:id', updateMovieValidator, movieController.updateMovie);
 router.delete('/:id', mongoIdValidator, movieController.deleteMovie);
+
+// Pricing routes
+router.put('/:id/pricing', updatePricingValidator, movieController.updatePricing);
+router.post('/:id/pricing/hall-override', mongoIdValidator, movieController.addHallPricingOverride);
+router.delete('/:id/pricing/hall-override/:hallId', mongoIdValidator, movieController.removeHallPricingOverride);
+router.get('/:id/pricing/calculate', calculatePriceValidator, movieController.calculatePrice);
 
 // Image management routes
 router.post('/:id/images', addImageValidator, movieController.addImage);

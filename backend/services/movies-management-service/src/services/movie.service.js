@@ -71,6 +71,83 @@ class MovieService {
     return movie;
   }
 
+  async updatePricing(id, pricingData) {
+    const movie = await Movie.findOne({ _id: id, isActive: true });
+    
+    if (!movie) {
+      throw new Error('Movie not found');
+    }
+
+    movie.pricing = pricingData;
+    await movie.save();
+    
+    return movie;
+  }
+
+  async addHallPricingOverride(id, hallOverrideData) {
+    const movie = await Movie.findOne({ _id: id, isActive: true });
+    
+    if (!movie) {
+      throw new Error('Movie not found');
+    }
+
+    // Check if hall override already exists
+    const existingIndex = movie.pricing.hallOverrides.findIndex(
+      h => h.hallId === hallOverrideData.hallId
+    );
+
+    if (existingIndex !== -1) {
+      // Update existing override
+      movie.pricing.hallOverrides[existingIndex] = hallOverrideData;
+    } else {
+      // Add new override
+      movie.pricing.hallOverrides.push(hallOverrideData);
+    }
+
+    await movie.save();
+    return movie;
+  }
+
+  async removeHallPricingOverride(id, hallId) {
+    const movie = await Movie.findOne({ _id: id, isActive: true });
+    
+    if (!movie) {
+      throw new Error('Movie not found');
+    }
+
+    const overrideIndex = movie.pricing.hallOverrides.findIndex(
+      h => h.hallId === hallId
+    );
+
+    if (overrideIndex === -1) {
+      throw new Error('Hall pricing override not found');
+    }
+
+    movie.pricing.hallOverrides.splice(overrideIndex, 1);
+    await movie.save();
+    
+    return movie;
+  }
+
+  async calculatePrice(id, seatCategory, hallId = null, timeSlot = null) {
+    const movie = await Movie.findOne({ _id: id, isActive: true });
+    
+    if (!movie) {
+      throw new Error('Movie not found');
+    }
+
+    const priceBreakdown = movie.getPriceForSeat(seatCategory, hallId, timeSlot);
+    
+    return {
+      movieId: movie._id,
+      movieTitle: movie.title,
+      seatCategory,
+      hallId,
+      timeSlot,
+      priceBreakdown
+    };
+  }
+
   async addImage(id, imageData) {
     const movie = await Movie.findOne({ _id: id, isActive: true });
     
