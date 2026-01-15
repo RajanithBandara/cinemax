@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import axios from "axios";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -51,7 +52,6 @@ type Hall = {
 };
 
 type HallForm = {
-    hallId: string;
     hallNumber: number;
     hallName: string;
     screenType: ScreenType;
@@ -76,27 +76,29 @@ function normalizeSeatLabels(input: string) {
         .filter(Boolean);
 }
 
-async function api(path: string, options: RequestInit = {}) {
-    const res = await fetch(`${API_BASE}${path}`, {
-        headers: {
-            "Content-Type": "application/json",
-            ...(options.headers || {}),
-        },
-        ...options,
-    });
-
-    const ct = res.headers.get("content-type") || "";
-    const data = ct.includes("application/json") ? await res.json() : await res.text();
-
-    if (!res.ok) {
-        const msg =
-            typeof data === "string"
-                ? data
-                : data?.message || data?.error || (Array.isArray(data?.details) ? data.details.join(", ") : "Request failed");
-        throw new Error(msg);
+async function api(path: string, options: { method?: string; data?: unknown } = {}) {
+    try {
+        const response = await axios({
+            url: `${API_BASE}${path}`,
+            method: options.method || "GET",
+            data: options.data,
+            headers: {
+                "Content-Type": "application/json",
+            },
+        });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error)) {
+            const msg =
+                error.response?.data?.message ||
+                error.response?.data?.error ||
+                (Array.isArray(error.response?.data?.details)
+                    ? error.response.data.details.join(", ")
+                    : error.message || "Request failed");
+            throw new Error(msg);
+        }
+        throw error;
     }
-
-    return data;
 }
 
 // --------- unknown-safe parsing ----------
@@ -157,7 +159,6 @@ export default function HallManagerBW() {
     const [editingId, setEditingId] = useState<string | null>(null);
 
     const [form, setForm] = useState<HallForm>({
-        hallId: "",
         hallNumber: 1,
         hallName: "",
         screenType: "STANDARD",
@@ -200,7 +201,6 @@ export default function HallManagerBW() {
         const capacity = toInt(f.capacity, 0) || rows * cols;
 
         return {
-            hallId: f.hallId,
             hallNumber: toInt(f.hallNumber, 1),
             hallName: f.hallName,
             screenType: f.screenType,
@@ -228,7 +228,7 @@ export default function HallManagerBW() {
             const method = editingId ? "PUT" : "POST";
             const url = editingId ? `${HALLS_PATH}/${editingId}` : HALLS_PATH;
 
-            await api(url, { method, body: JSON.stringify(buildPayload(form)) });
+            await api(url, { method, data: buildPayload(form) });
 
             setEditingId(null);
             setForm((p) => ({ ...p, hallName: "", capacity: 0 })); // keep other values
@@ -245,7 +245,6 @@ export default function HallManagerBW() {
         setEditingId(id);
         setForm((p) => ({
             ...p,
-            hallId: h.hallId,
             hallNumber: h.hallNumber,
             hallName: h.hallName,
             screenType: (h.screenType || "STANDARD") as ScreenType,
@@ -278,46 +277,37 @@ export default function HallManagerBW() {
     const isEditing = Boolean(editingId);
 
     return (
-        <div className="min-h-screen bg-black text-white">
-            <div className="mx-auto max-w-5xl p-6 space-y-6">
-                <div className="space-y-1">
-                    <h1 className="text-2xl font-semibold">Hall Manager</h1>
-                    <p className="text-sm text-zinc-300">
-                        Black & white UI • Create halls with VIP/PREMIUM/REGULAR zones.
-                    </p>
+        <div className="min-h-screen bg-gray-50">
+            <div className="mx-auto max-w-7xl p-6 space-y-6">
+                {/* === HEADER === */}
+                <div className="space-y-2">
+                    <h1 className="text-3xl font-bold text-gray-900">Cinema Hall Manager</h1>
+                    <p className="text-gray-600">Create and manage cinema halls with ease</p>
                 </div>
 
                 {error && (
-                    <Card className="border-zinc-800 bg-zinc-950">
-                        <CardContent className="pt-6 text-sm text-red-300">
-                            <b className="text-red-200">Error:</b> {error}
+                    <Card className="border-red-200 bg-red-50">
+                        <CardContent className="pt-6 text-sm text-red-700">
+                            <b>Error:</b> {error}
                         </CardContent>
                     </Card>
                 )}
 
-                {/* FORM */}
-                <Card className="border-zinc-800 bg-zinc-950">
-                    <CardHeader className="pb-3">
-                        <CardTitle className="text-base">
-                            {isEditing ? "Edit Hall" : "Add Hall"}
-                            {isEditing && <Badge className="ml-3 bg-white text-black">Editing</Badge>}
+                {/* === ADD/EDIT FORM === */}
+                <Card className="shadow-sm border-gray-200 bg-white">
+                    <CardHeader className="border-b border-gray-100">
+                        <CardTitle className="text-xl text-gray-900">
+                            {isEditing ? "Edit Hall" : "Add New Hall"}
+                            {isEditing && <Badge className="ml-3 bg-blue-100 text-blue-700 hover:bg-blue-100">Editing</Badge>}
                         </CardTitle>
                     </CardHeader>
 
                     <CardContent className="space-y-4">
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                            <Field label="Cinema ID">
-                                <Input
-                                    className="bg-black border-zinc-800 text-white"
-                                    value={form.hallId}
-                                    onChange={(e) => setForm((p) => ({ ...p, hallId: e.target.value }))}
-                                    placeholder="ObjectId"
-                                />
-                            </Field>
 
                             <Field label="Hall Number">
                                 <Input
-                                    className="bg-black border-zinc-800 text-white"
+                                    className="bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500"
                                     type="number"
                                     min={1}
                                     value={form.hallNumber}
@@ -327,7 +317,7 @@ export default function HallManagerBW() {
 
                             <Field label="Hall Name">
                                 <Input
-                                    className="bg-black border-zinc-800 text-white"
+                                    className="bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500"
                                     value={form.hallName}
                                     onChange={(e) => setForm((p) => ({ ...p, hallName: e.target.value }))}
                                     placeholder="Hall A"
@@ -336,7 +326,7 @@ export default function HallManagerBW() {
 
                             <Field label="Capacity (optional)">
                                 <Input
-                                    className="bg-black border-zinc-800 text-white"
+                                    className="bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500"
                                     type="number"
                                     min={0}
                                     value={form.capacity}
@@ -347,7 +337,7 @@ export default function HallManagerBW() {
 
                             <Field label="Rows">
                                 <Input
-                                    className="bg-black border-zinc-800 text-white"
+                                    className="bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500"
                                     type="number"
                                     min={1}
                                     value={form.rows}
@@ -357,7 +347,7 @@ export default function HallManagerBW() {
 
                             <Field label="Cols">
                                 <Input
-                                    className="bg-black border-zinc-800 text-white"
+                                    className="bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500"
                                     type="number"
                                     min={1}
                                     value={form.cols}
@@ -367,12 +357,12 @@ export default function HallManagerBW() {
 
                             <Field label="Screen Type">
                                 <Select value={form.screenType} onValueChange={(v) => setForm((p) => ({ ...p, screenType: v as ScreenType }))}>
-                                    <SelectTrigger className="bg-black border-zinc-800 text-white">
+                                    <SelectTrigger className="bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500">
                                         <SelectValue placeholder="Select" />
                                     </SelectTrigger>
-                                    <SelectContent className="bg-black border-zinc-800 text-white">
+                                    <SelectContent className="bg-white border-gray-200 text-gray-900">
                                         {["STANDARD", "IMAX", "DOLBY", "THREE_D", "FOUR_D"].map((x) => (
-                                            <SelectItem key={x} value={x} className="focus:bg-zinc-900">
+                                            <SelectItem key={x} value={x} className="focus:bg-blue-50">
                                                 {x}
                                             </SelectItem>
                                         ))}
@@ -382,12 +372,12 @@ export default function HallManagerBW() {
 
                             <Field label="Audio System">
                                 <Select value={form.audioSystem} onValueChange={(v) => setForm((p) => ({ ...p, audioSystem: v as AudioSystem }))}>
-                                    <SelectTrigger className="bg-black border-zinc-800 text-white">
+                                    <SelectTrigger className="bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500">
                                         <SelectValue placeholder="Select" />
                                     </SelectTrigger>
-                                    <SelectContent className="bg-black border-zinc-800 text-white">
+                                    <SelectContent className="bg-white border-gray-200 text-gray-900">
                                         {["STANDARD", "DOLBY_ATMOS", "DTS_X"].map((x) => (
-                                            <SelectItem key={x} value={x} className="focus:bg-zinc-900">
+                                            <SelectItem key={x} value={x} className="focus:bg-blue-50">
                                                 {x}
                                             </SelectItem>
                                         ))}
@@ -400,12 +390,12 @@ export default function HallManagerBW() {
                                     value={form.defaultCategory}
                                     onValueChange={(v) => setForm((p) => ({ ...p, defaultCategory: v as SeatCategory }))}
                                 >
-                                    <SelectTrigger className="bg-black border-zinc-800 text-white">
+                                    <SelectTrigger className="bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500">
                                         <SelectValue placeholder="Select" />
                                     </SelectTrigger>
-                                    <SelectContent className="bg-black border-zinc-800 text-white">
+                                    <SelectContent className="bg-white border-gray-200 text-gray-900">
                                         {["REGULAR", "PREMIUM", "VIP"].map((x) => (
-                                            <SelectItem key={x} value={x} className="focus:bg-zinc-900">
+                                            <SelectItem key={x} value={x} className="focus:bg-blue-50">
                                                 {x}
                                             </SelectItem>
                                         ))}
@@ -415,7 +405,7 @@ export default function HallManagerBW() {
 
                             <Field label="Accessible Seats (A1,A2,...)" full>
                                 <Input
-                                    className="bg-black border-zinc-800 text-white"
+                                    className="bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500"
                                     value={form.accessibleSeats}
                                     onChange={(e) => setForm((p) => ({ ...p, accessibleSeats: e.target.value }))}
                                     placeholder="A1,A2"
@@ -423,27 +413,27 @@ export default function HallManagerBW() {
                             </Field>
                         </div>
 
-                        <Separator className="bg-zinc-800" />
+                        <Separator className="bg-gray-200" />
 
                         {/* RULES */}
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <div className="font-medium">Category Rules</div>
-                                    <div className="text-xs text-zinc-400">First matching rule wins.</div>
+                                    <div className="font-semibold text-gray-900">Category Rules</div>
+                                    <div className="text-sm text-gray-600">First matching rule wins.</div>
                                 </div>
                                 <div className="flex gap-2">
                                     <Button
-                                        variant="secondary"
-                                        className="bg-white text-black hover:bg-zinc-200"
+                                        variant="default"
+                                        className="bg-blue-600 text-white hover:bg-blue-700"
                                         type="button"
                                         onClick={() => setForm((p) => ({ ...p, categoryRules: [...p.categoryRules, emptyRule("VIP", p.rows, p.cols)] }))}
                                     >
                                         + VIP
                                     </Button>
                                     <Button
-                                        variant="secondary"
-                                        className="bg-white text-black hover:bg-zinc-200"
+                                        variant="default"
+                                        className="bg-green-600 text-white hover:bg-green-700"
                                         type="button"
                                         onClick={() =>
                                             setForm((p) => ({ ...p, categoryRules: [...p.categoryRules, emptyRule("PREMIUM", p.rows, p.cols)] }))
@@ -456,7 +446,7 @@ export default function HallManagerBW() {
 
                             <div className="space-y-2">
                                 {form.categoryRules.map((r, idx) => (
-                                    <Card key={idx} className="border-zinc-800 bg-black">
+                                    <Card key={idx} className="border-gray-200 bg-gray-50">
                                         <CardContent className="pt-4 space-y-3">
                                             <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
                                                 <MiniSelect
@@ -504,7 +494,8 @@ export default function HallManagerBW() {
                                                 <div className="flex items-end">
                                                     <Button
                                                         type="button"
-                                                        className="w-full bg-zinc-900 text-white hover:bg-zinc-800 border border-zinc-800"
+                                                        variant="destructive"
+                                                        className="w-full bg-red-500 text-white hover:bg-red-600"
                                                         onClick={() => setForm((p) => ({ ...p, categoryRules: p.categoryRules.filter((_, i) => i !== idx) }))}
                                                     >
                                                         Remove
@@ -512,32 +503,33 @@ export default function HallManagerBW() {
                                                 </div>
                                             </div>
 
-                                            <div className="text-xs text-zinc-400">
-                                                Applies rows <b className="text-white">{r.rowFrom}-{r.rowTo}</b> and cols{" "}
-                                                <b className="text-white">{r.colFrom}-{r.colTo}</b>
+                                            <div className="text-sm text-gray-600">
+                                                Applies rows <b className="text-gray-900">{r.rowFrom}-{r.rowTo}</b> and cols{" "}
+                                                <b className="text-gray-900">{r.colFrom}-{r.colTo}</b>
                                             </div>
                                         </CardContent>
                                     </Card>
                                 ))}
                             </div>
 
-                            <div className="text-sm text-zinc-300">
-                                Seats: <b className="text-white">{autoCapacity}</b>
+                            <div className="text-sm text-gray-700">
+                                Seats: <b className="text-gray-900">{autoCapacity}</b>
                             </div>
 
                             <div className="flex gap-2">
                                 <Button
                                     type="button"
-                                    className="bg-white text-black hover:bg-zinc-200"
+                                    className="bg-blue-600 text-white hover:bg-blue-700"
                                     onClick={submit}
-                                    disabled={!form.hallId || !form.hallName}
+                                    disabled={!form.hallName || form.hallNumber < 1}
                                 >
-                                    {isEditing ? "Save" : "Create"}
+                                    {isEditing ? "Save Changes" : "Create Hall"}
                                 </Button>
 
                                 <Button
                                     type="button"
-                                    className="bg-zinc-900 text-white hover:bg-zinc-800 border border-zinc-800"
+                                    variant="outline"
+                                    className="bg-white text-gray-700 hover:bg-gray-100 border-gray-300"
                                     onClick={() => {
                                         setEditingId(null);
                                         setError("");
@@ -549,7 +541,8 @@ export default function HallManagerBW() {
 
                                 <Button
                                     type="button"
-                                    className="bg-zinc-900 text-white hover:bg-zinc-800 border border-zinc-800"
+                                    variant="outline"
+                                    className="bg-white text-gray-700 hover:bg-gray-100 border-gray-300"
                                     onClick={loadHalls}
                                 >
                                     Refresh
@@ -560,27 +553,27 @@ export default function HallManagerBW() {
                 </Card>
 
                 {/* LIST */}
-                <Card className="border-zinc-800 bg-zinc-950">
-                    <CardHeader className="pb-3">
-                        <CardTitle className="text-base">Existing Halls</CardTitle>
-                        <div className="text-xs text-zinc-400">{loading ? "Loading..." : `${items.length} halls`}</div>
+                <Card className="shadow-sm border-gray-200 bg-white">
+                    <CardHeader className="pb-3 border-b border-gray-100">
+                        <CardTitle className="text-xl text-gray-900">Existing Halls</CardTitle>
+                        <div className="text-sm text-gray-600">{loading ? "Loading..." : `${items.length} halls`}</div>
                     </CardHeader>
                     <CardContent>
-                        <div className="rounded-md border border-zinc-800 overflow-hidden">
+                        <div className="rounded-md border border-gray-200 overflow-hidden">
                             <Table>
                                 <TableHeader>
-                                    <TableRow className="border-zinc-800">
-                                        <TableHead className="text-zinc-300">Hall</TableHead>
-                                        <TableHead className="text-zinc-300">Cinema</TableHead>
-                                        <TableHead className="text-zinc-300">Layout</TableHead>
-                                        <TableHead className="text-zinc-300">Capacity</TableHead>
-                                        <TableHead className="text-zinc-300 text-right">Actions</TableHead>
+                                    <TableRow className="border-gray-200 bg-gray-50">
+                                        <TableHead className="text-gray-700 font-semibold">Hall</TableHead>
+                                        <TableHead className="text-gray-700 font-semibold">Hall ID</TableHead>
+                                        <TableHead className="text-gray-700 font-semibold">Layout</TableHead>
+                                        <TableHead className="text-gray-700 font-semibold">Capacity</TableHead>
+                                        <TableHead className="text-gray-700 font-semibold text-right">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
                                     {items.length === 0 ? (
-                                        <TableRow className="border-zinc-800">
-                                            <TableCell colSpan={5} className="text-zinc-400">
+                                        <TableRow className="border-gray-200">
+                                            <TableCell colSpan={5} className="text-gray-500 text-center py-8">
                                                 No halls found.
                                             </TableCell>
                                         </TableRow>
@@ -588,22 +581,22 @@ export default function HallManagerBW() {
                                         items.map((h) => {
                                             const id = h.id || h._id || "";
                                             return (
-                                                <TableRow key={id} className="border-zinc-800">
+                                                <TableRow key={id} className="border-gray-200 hover:bg-gray-50">
                                                     <TableCell>
-                                                        <div className="font-medium">{h.hallName}</div>
-                                                        <div className="text-xs text-zinc-400">#{h.hallNumber}</div>
+                                                        <div className="font-semibold text-gray-900">{h.hallName}</div>
+                                                        <div className="text-sm text-gray-500">#{h.hallNumber}</div>
                                                     </TableCell>
-                                                    <TableCell className="text-xs text-zinc-300">{h.hallId}</TableCell>
-                                                    <TableCell className="text-xs text-zinc-300">
+                                                    <TableCell className="text-sm text-gray-600">{h.hallId}</TableCell>
+                                                    <TableCell className="text-sm text-gray-600">
                                                         {h.seatLayout?.rows ?? "-"} x {h.seatLayout?.cols ?? "-"}
                                                     </TableCell>
-                                                    <TableCell className="text-xs text-zinc-300">{h.capacity}</TableCell>
+                                                    <TableCell className="text-sm text-gray-600">{h.capacity}</TableCell>
                                                     <TableCell className="text-right">
                                                         <div className="inline-flex gap-2">
                                                             <Button
                                                                 type="button"
                                                                 size="sm"
-                                                                className="bg-white text-black hover:bg-zinc-200"
+                                                                className="bg-blue-600 text-white hover:bg-blue-700"
                                                                 onClick={() => startEdit(h)}
                                                             >
                                                                 Edit
@@ -611,7 +604,8 @@ export default function HallManagerBW() {
                                                             <Button
                                                                 type="button"
                                                                 size="sm"
-                                                                className="bg-zinc-900 text-white hover:bg-zinc-800 border border-zinc-800"
+                                                                variant="destructive"
+                                                                className="bg-red-500 text-white hover:bg-red-600"
                                                                 onClick={() => removeHall(id)}
                                                             >
                                                                 Delete
@@ -643,7 +637,7 @@ function Field({
 }) {
     return (
         <div className={full ? "md:col-span-2 space-y-2" : "space-y-2"}>
-            <Label className="text-zinc-200">{label}</Label>
+            <Label className="text-gray-700 font-medium">{label}</Label>
             {children}
         </div>
     );
@@ -664,9 +658,9 @@ function MiniNum({
 }) {
     return (
         <div className="space-y-2">
-            <Label className="text-xs text-zinc-300">{label}</Label>
+            <Label className="text-sm text-gray-700">{label}</Label>
             <Input
-                className="bg-black border-zinc-800 text-white h-9"
+                className="bg-white border-gray-300 text-gray-900 h-9 focus:border-blue-500 focus:ring-blue-500"
                 type="number"
                 min={min}
                 max={max}
@@ -690,14 +684,14 @@ function MiniSelect({
 }) {
     return (
         <div className="space-y-2">
-            <Label className="text-xs text-zinc-300">{label}</Label>
+            <Label className="text-sm text-gray-700">{label}</Label>
             <Select value={value} onValueChange={onChange}>
-                <SelectTrigger className="bg-black border-zinc-800 text-white h-9">
+                <SelectTrigger className="bg-white border-gray-300 text-gray-900 h-9 focus:border-blue-500 focus:ring-blue-500">
                     <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-black border-zinc-800 text-white">
+                <SelectContent className="bg-white border-gray-200 text-gray-900">
                     {options.map((o) => (
-                        <SelectItem key={o} value={o} className="focus:bg-zinc-900">
+                        <SelectItem key={o} value={o} className="focus:bg-blue-50">
                             {o}
                         </SelectItem>
                     ))}
