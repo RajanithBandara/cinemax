@@ -40,7 +40,7 @@ const HallBlockSchema = new mongoose.Schema(
 
 const HallSchema = new mongoose.Schema(
   {
-    hallId: { type: String, required: true, index: true },
+    hallId: { type: String, index: true },
 
     hallNumber: { type: Number, required: true, min: 1 },
     hallName: { type: String, required: true, trim: true },
@@ -73,5 +73,13 @@ const HallSchema = new mongoose.Schema(
 );
 
 HallSchema.index({ hallId: 1, hallNumber: 1 }, { unique: true });
+
+// Pre-save hook to auto-generate hallId from _id if not provided
+HallSchema.pre('save', function(next) {
+  if (!this.hallId) {
+    this.hallId = this._id.toString();
+  }
+  next();
+});
 
 module.exports = mongoose.model("Hall", HallSchema);
