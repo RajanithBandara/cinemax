@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -107,6 +108,7 @@ function statusBadgeVariant(s?: MovieStatus): "default" | "secondary" | "outline
 }
 
 export default function MoviesListing() {
+    const router = useRouter();
     const [movies, setMovies] = useState<Movie[]>([]);
     const [pagination, setPagination] = useState<MoviesApiResponse["pagination"]>();
     const [loading, setLoading] = useState(true);
@@ -147,6 +149,13 @@ export default function MoviesListing() {
     useEffect(() => {
         load();
     }, []);
+
+    function handleMovieClick(movie: Movie) {
+        const movieId = movie.id || movie._id;
+        if (movieId) {
+            router.push(`/movies/${movieId}`);
+        }
+    }
 
     return (
         <div className="min-h-screen bg-background text-foreground">
@@ -199,7 +208,11 @@ export default function MoviesListing() {
                                 {movies.map((m) => {
                                     const key = m.id || m._id || `${m.title}-${m.releaseDate}`;
                                     return (
-                                        <Card key={key} className="border">
+                                        <Card
+                                            key={key}
+                                            className="border cursor-pointer hover:border-primary/50 hover:shadow-md transition-all duration-200"
+                                            onClick={() => handleMovieClick(m)}
+                                        >
                                             <CardContent className="pt-5 space-y-2">
                                                 <div className="flex items-start justify-between gap-3">
                                                     <div>
