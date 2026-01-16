@@ -4,7 +4,7 @@ function toHallResponse(hallDoc) {
 
   return {
     id: hall._id,
-    cinemaId: hall.cinemaId,
+    hallId: hall.hallId,
     hallNumber: hall.hallNumber,
     hallName: hall.hallName,
     screenType: hall.screenType,

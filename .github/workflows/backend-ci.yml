@@ -10,21 +10,50 @@ on:
       - "backend/**"
 
 jobs:
-  backend:
+  detect-changes:
     runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.filter.outputs.changes }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            analytics-service: 'backend/services/analytics-service/**'
+            auth-service: 'backend/services/auth-service/**'
+            cinema-booking-service: 'backend/services/cinema-booking-service/**'
+            hall-management-service: 'backend/services/hall-management-service/**'
+            movies-management-service: 'backend/services/movies-management-service/**'
+            payment-service: 'backend/services/payment-service/**'
+            review-ratings-service: 'backend/services/review-ratings-service/**'
 
+  test-services:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.services != '[]' }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: ${{ fromJSON(needs.detect-changes.outputs.services) }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: backend/services/${{ matrix.service }}/package-lock.json
 
-      - name: Install deps
-        working-directory: backend
+      - name: Install dependencies
+        working-directory: backend/services/${{ matrix.service }}
         run: npm install
 
       - name: Run tests
-        working-directory: backend
-        run: npm test
+        working-directory: backend/services/${{ matrix.service }}
+        run: |
+          if npm run | grep -q "test"; then
+            npm test
+          else
+            echo "No test script found for ${{ matrix.service }}, skipping."
+          fi
