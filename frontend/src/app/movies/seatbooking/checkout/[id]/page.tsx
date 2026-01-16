@@ -87,10 +87,60 @@ function CheckoutPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
-    // Dummy user data (will be replaced with actual auth later)
-    const [userName, setUserName] = useState('John Doe');
-    const [userEmail, setUserEmail] = useState('john.doe@example.com');
-    const [userPhone, setUserPhone] = useState('+94 77 123 4567');
+    // User data from token
+    const [userName, setUserName] = useState('');
+    const [userEmail, setUserEmail] = useState('');
+    const [userPhone, setUserPhone] = useState('');
+
+    // Auto-release seat hold when user navigates away without booking
+    useEffect(() => {
+        // Extract user data from token
+        const token = localStorage.getItem('auth-token');
+        if (token) {
+            try {
+                const base64Payload = token.split('.')[1];
+                const payload = JSON.parse(atob(base64Payload));
+                setUserName(`${payload.firstName} ${payload.lastName}`);
+                setUserEmail(payload.email);
+
+                // Try to get phone from user object in localStorage
+                const userObj = localStorage.getItem('user');
+                if (userObj) {
+                    try {
+                        const user = JSON.parse(userObj);
+                        setUserPhone(user.phone || payload.phone || '+94 77 123 4567');
+                    } catch {
+                        setUserPhone(payload.phone || '+94 77 123 4567');
+                    }
+                } else {
+                    setUserPhone(payload.phone || '+94 77 123 4567');
+                }
+            } catch (e) {
+                console.error('Failed to decode token:', e);
+                router.push('/signin?redirect=' + encodeURIComponent(window.location.pathname));
+            }
+        } else {
+            // No token found, redirect to signin
+            router.push('/signin?redirect=' + encodeURIComponent(window.location.pathname));
+        }
+
+        return () => {
+            // Cleanup function runs when component unmounts
+            const storedData = localStorage.getItem('pendingBooking');
+            const confirmedData = localStorage.getItem('confirmedBooking');
+
+            // Only release if booking wasn't confirmed
+            if (storedData && !confirmedData) {
+                const parsedData = JSON.parse(storedData);
+                if (parsedData.holdId) {
+                    // Release the hold asynchronously (fire and forget)
+                    axios.delete('/api/seat-hold', {
+                        data: { holdId: parsedData.holdId }
+                    }).catch(err => console.error('Failed to release hold on unmount:', err));
+                }
+            }
+        };
+    }, [router]);
 
     useEffect(() => {
         async function loadCheckoutData() {
@@ -189,32 +239,85 @@ function CheckoutPage() {
         }
     }, [movieId]);
 
-    const handleConfirmBooking = () => {
+    const handleChangeSeats = async () => {
         if (!bookingData) return;
 
-        // Validate user details
-        if (!userName.trim() || !userEmail.trim() || !userPhone.trim()) {
-            alert('Please fill in all user details');
+        try {
+            // Release the seat hold from Redis if holdId exists
+            const storedData = localStorage.getItem('pendingBooking');
+            if (storedData) {
+                const parsedData = JSON.parse(storedData);
+                if (parsedData.holdId) {
+                    await axios.delete('/api/seat-hold', {
+                        data: { holdId: parsedData.holdId }
+                    });
+                    console.log('Seat hold released successfully');
+                }
+            }
+
+            // Clear pending booking from localStorage
+            localStorage.removeItem('pendingBooking');
+
+            // Navigate back to seat selection
+            router.push(`/movies/seatbooking/${movieId}`);
+        } catch (error) {
+            console.error('Error releasing seat hold:', error);
+            // Still navigate back even if release fails (TTL will handle cleanup)
+            localStorage.removeItem('pendingBooking');
+            router.push(`/movies/seatbooking/${movieId}`);
+        }
+    };
+
+    const handleConfirmBooking = async () => {
+        if (!bookingData) return;
+
+        // Validate phone number (name and email are pre-filled from token)
+        if (!userPhone.trim()) {
+            alert('Please enter your phone number');
             return;
         }
 
-        // Create booking payload
-        const bookingPayload = {
-            ...bookingData,
-            user: {
-                name: userName,
-                email: userEmail,
-                phone: userPhone
-            },
-            bookingDate: new Date().toISOString()
-        };
+        // Email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(userEmail)) {
+            alert('Invalid email address');
+            return;
+        }
 
-        // Store for payment processing
-        localStorage.setItem('confirmedBooking', JSON.stringify(bookingPayload));
+        try {
+            // Create booking payload
+            const bookingPayload = {
+                ...bookingData,
+                user: {
+                    name: userName,
+                    email: userEmail,
+                    phone: userPhone
+                },
+                bookingDate: new Date().toISOString()
+            };
 
-        alert(`Booking confirmed!\n\nUser: ${userName}\nSeats: ${bookingData.selectedSeats.join(', ')}\nTotal: ${bookingData.currency} ${bookingData.pricing?.total.toFixed(2)}`);
+            // Store for payment processing
+            localStorage.setItem('confirmedBooking', JSON.stringify(bookingPayload));
 
-        router.push('/movies');
+            // Release the hold from Redis (seats will be permanently booked in the database)
+            const storedData = localStorage.getItem('pendingBooking');
+            if (storedData) {
+                const parsedData = JSON.parse(storedData);
+                if (parsedData.holdId) {
+                    await axios.delete('/api/seat-hold', {
+                        data: { holdId: parsedData.holdId }
+                    });
+                }
+            }
+
+            alert(`Booking confirmed!\n\nUser: ${userName}\nSeats: ${bookingData.selectedSeats.join(', ')}\nTotal: ${bookingData.currency} ${bookingData.pricing?.total.toFixed(2)}`);
+
+            router.push('/movies');
+        } catch (error) {
+            console.error('Error confirming booking:', error);
+            alert('Booking confirmed, but there was an issue releasing the hold. Please contact support if you encounter any issues.');
+            router.push('/movies');
+        }
     };
 
     if (loading) {
@@ -245,7 +348,7 @@ function CheckoutPage() {
             <div className="max-w-5xl mx-auto p-6 space-y-6">
                 {/* Header */}
                 <div className="flex items-center justify-between">
-                    <Button variant="outline" onClick={() => router.push(`/movies/seatbooking/${movieId}`)}>
+                    <Button variant="outline" onClick={handleChangeSeats}>
                         ← Back to Seat Selection
                     </Button>
                     <Badge variant="default" className="text-sm">
@@ -337,6 +440,9 @@ function CheckoutPage() {
                         <Card>
                             <CardHeader>
                                 <CardTitle>Contact Information</CardTitle>
+                                <p className="text-sm text-muted-foreground mt-1">
+                                    Information from your account
+                                </p>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 <div className="space-y-2">
@@ -344,9 +450,13 @@ function CheckoutPage() {
                                     <Input
                                         id="userName"
                                         value={userName}
-                                        onChange={(e) => setUserName(e.target.value)}
+                                        disabled
+                                        className="bg-muted cursor-not-allowed"
                                         placeholder="Enter your full name"
                                     />
+                                    <p className="text-xs text-muted-foreground">
+                                        From your account profile
+                                    </p>
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="userEmail">Email Address</Label>
@@ -354,9 +464,13 @@ function CheckoutPage() {
                                         id="userEmail"
                                         type="email"
                                         value={userEmail}
-                                        onChange={(e) => setUserEmail(e.target.value)}
+                                        disabled
+                                        className="bg-muted cursor-not-allowed"
                                         placeholder="Enter your email"
                                     />
+                                    <p className="text-xs text-muted-foreground">
+                                        Booking confirmation will be sent to this email
+                                    </p>
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="userPhone">Phone Number</Label>
@@ -467,7 +581,7 @@ function CheckoutPage() {
                                     <Button
                                         variant="outline"
                                         className="w-full"
-                                        onClick={() => router.push(`/movies/seatbooking/${movieId}`)}
+                                        onClick={handleChangeSeats}
                                     >
                                         Change Seats
                                     </Button>

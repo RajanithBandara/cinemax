@@ -35,8 +35,30 @@ export async function RegisterUser(req, res) {
         
         const hashedPassword = bcrypt.hashSync(password, 10);       
         const user = new User({ email, password: hashedPassword, firstName, lastName, role: role || "user" });
-        await user.save();
-        return res.status(201).json({ message: "User created successfully" });
+        const savedUser = await user.save();
+
+        // Generate token for auto-login after registration
+        const payload = {
+            id: savedUser._id,
+            email: savedUser.email,
+            role: savedUser.role,
+            firstName: savedUser.firstName,
+            lastName: savedUser.lastName
+        };
+        const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "3h" });
+
+        return res.status(201).json({
+            message: "User created successfully",
+            token,
+            role: savedUser.role,
+            user: {
+                id: savedUser._id,
+                email: savedUser.email,
+                firstName: savedUser.firstName,
+                lastName: savedUser.lastName,
+                role: savedUser.role
+            }
+        });
     } catch (error) {
         return res.status(500).json({ error: "Failed to create user" });
     }
@@ -56,13 +78,26 @@ export async function loginUser(req, res) {
         const isPasswordCorrect = bcrypt.compareSync(password, user.password);
         
         if (isPasswordCorrect) {
-            const payload = { id: user._id, email: user.email, role: user.role };
-            const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "1h" });
+            const payload = {
+                id: user._id,
+                email: user.email,
+                role: user.role,
+                firstName: user.firstName,
+                lastName: user.lastName
+            };
+            const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "3h" });
 
             return res.status(200).json({ 
                 message: "Logged in successfully", 
                 token, 
-                role: user.role 
+                role: user.role,
+                user: {
+                    id: user._id,
+                    email: user.email,
+                    firstName: user.firstName,
+                    lastName: user.lastName,
+                    role: user.role
+                }
             });
         }
 
