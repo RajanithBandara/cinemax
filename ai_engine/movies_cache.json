@@ -1,0 +1,75 @@
+[
+    {
+        "title": "Jurassic Park",
+        "description": "The scientist discover a way to bring back the jurassic era to the reality.",
+        "duration": 118,
+        "genre": [
+            "Adventure"
+        ],
+        "language": "English",
+        "releaseDate": "2026-01-16T00:00:00",
+        "rating": 9,
+        "director": "Steven Spielberg",
+        "cast": [
+            "Ellier Satler",
+            "Alan Grant"
+        ],
+        "status": "upcoming",
+        "hallcode": "Hall A",
+        "isActive": true,
+        "images": [],
+        "videos": [],
+        "createdAt": "2026-01-15T05:37:38.810000",
+        "updatedAt": "2026-01-15T05:37:38.810000",
+        "__v": 0
+    },
+    {
+        "title": "Spider-Man 2",
+        "description": "Peter Parker is dissatisfied with life as he loses his job, the love of his life, Mary Jane, and his powers.",
+        "duration": 120,
+        "genre": [
+            "Adventure"
+        ],
+        "language": "English",
+        "releaseDate": "2025-12-16T00:00:00",
+        "rating": 9,
+        "director": "Sam Raimi",
+        "cast": [
+            "Tobey Maguire",
+            "Stan Lee"
+        ],
+        "status": "now-showing",
+        "hallcode": "Hall B",
+        "pricing": {
+            "currency": "LKR",
+            "basePricing": [
+                {
+                    "category": "REGULAR",
+                    "price": 500
+                },
+                {
+                    "category": "VIP",
+                    "price": 1000
+                },
+                {
+                    "category": "PREMIUM",
+                    "price": 1500
+                },
+                {
+                    "category": "ACCESSIBLE",
+                    "price": 500.02
+                }
+            ],
+            "timeSlotPricing": [],
+            "hallOverrides": [],
+            "convenienceFee": 50,
+            "tax": 10
+        },
+        "isActive": true,
+        "images": [],
+        "videos": [],
+        "createdAt": "2026-01-15T16:59:59.966000",
+        "updatedAt": "2026-01-15T16:59:59.966000",
+        "__v": 0
+    }
+]
