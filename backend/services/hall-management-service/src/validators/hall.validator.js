@@ -10,14 +10,25 @@ const seatSchema = Joi.object({
   isAccessible: Joi.boolean().default(false)
 });
 
+const categoryRuleSchema = Joi.object({
+  category: Joi.string().valid("REGULAR", "PREMIUM", "VIP").required(),
+  rowFrom: Joi.number().integer().min(1).required(),
+  rowTo: Joi.number().integer().min(1).required(),
+  colFrom: Joi.number().integer().min(1).required(),
+  colTo: Joi.number().integer().min(1).required()
+});
+
 const seatLayoutSchema = Joi.object({
   rows: Joi.number().integer().min(1).required(),
   cols: Joi.number().integer().min(1).required(),
-  seats: Joi.array().items(seatSchema).default([])
+  seats: Joi.array().items(seatSchema).default([]),
+  defaultCategory: Joi.string().valid("REGULAR", "PREMIUM", "VIP").default("REGULAR"),
+  categoryRules: Joi.array().items(categoryRuleSchema).default([]),
+  accessibleSeats: Joi.array().items(Joi.string()).default([])
 });
 
 const createHallSchema = Joi.object({
-  cinemaId: objectIdLike.required(),
+  hallId: objectIdLike.optional(),
 
   hallNumber: Joi.number().integer().min(1).required(),
   hallName: Joi.string().min(1).required(),
@@ -25,7 +36,7 @@ const createHallSchema = Joi.object({
   screenType: Joi.string().valid("STANDARD", "IMAX", "DOLBY", "THREE_D", "FOUR_D").default("STANDARD"),
   audioSystem: Joi.string().valid("STANDARD", "DOLBY_ATMOS", "DTS_X").default("STANDARD"),
 
-  capacity: Joi.number().integer().min(1).required(),
+  capacity: Joi.number().integer().min(1).optional(),
   seatLayout: seatLayoutSchema.required(),
 
   isAvailable: Joi.boolean().default(true),
@@ -46,7 +57,7 @@ const updateHallSchema = Joi.object({
 }).min(1);
 
 const listQuerySchema = Joi.object({
-  cinemaId: objectIdLike,
+  hallId: objectIdLike,
   isAvailable: Joi.boolean(),
   operationalStatus: Joi.string().valid("OPERATIONAL", "UNDER_MAINTENANCE", "CLOSED"),
   page: Joi.number().integer().min(1).default(1),

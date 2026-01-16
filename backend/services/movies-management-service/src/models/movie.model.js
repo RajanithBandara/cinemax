@@ -53,6 +53,93 @@ const videoSchema = new mongoose.Schema({
   }
 }, { _id: true });
 
+// Pricing Schema - Base prices per seat category
+const seatCategoryPricingSchema = new mongoose.Schema({
+  category: {
+    type: String,
+    enum: ['REGULAR', 'VIP', 'PREMIUM', 'ACCESSIBLE'],
+    required: [true, 'Seat category is required']
+  },
+  price: {
+    type: Number,
+    required: [true, 'Price is required'],
+    min: [0, 'Price cannot be negative']
+  }
+}, { _id: false });
+
+// Time-slot pricing (optional)
+const timeSlotPricingSchema = new mongoose.Schema({
+  slotType: {
+    type: String,
+    enum: ['WEEKDAY_MATINEE', 'WEEKDAY_EVENING', 'WEEKEND_MATINEE', 'WEEKEND_EVENING', 'HOLIDAY'],
+    required: [true, 'Slot type is required']
+  },
+  multiplier: {
+    type: Number,
+    required: [true, 'Price multiplier is required'],
+    min: [0, 'Multiplier cannot be negative'],
+    default: 1.0
+  }
+}, { _id: false });
+
+// Hall-specific pricing override (optional)
+const hallPricingOverrideSchema = new mongoose.Schema({
+  hallId: {
+    type: String,
+    required: [true, 'Hall ID is required'],
+    trim: true
+  },
+  categoryPricing: {
+    type: [seatCategoryPricingSchema],
+    required: [true, 'Category pricing is required'],
+    validate: {
+      validator: function(v) {
+        return v && v.length > 0;
+      },
+      message: 'At least one seat category price must be specified'
+    }
+  }
+}, { _id: false });
+
+// Main Pricing Schema
+const pricingSchema = new mongoose.Schema({
+  currency: {
+    type: String,
+    default: 'LKR',
+    trim: true,
+    uppercase: true
+  },
+  basePricing: {
+    type: [seatCategoryPricingSchema],
+    required: [true, 'Base pricing is required'],
+    validate: {
+      validator: function(v) {
+        return v && v.length > 0;
+      },
+      message: 'At least one seat category price must be specified'
+    }
+  },
+  timeSlotPricing: {
+    type: [timeSlotPricingSchema],
+    default: []
+  },
+  hallOverrides: {
+    type: [hallPricingOverrideSchema],
+    default: []
+  },
+  convenienceFee: {
+    type: Number,
+    default: 0,
+    min: [0, 'Convenience fee cannot be negative']
+  },
+  tax: {
+    type: Number,
+    default: 0,
+    min: [0, 'Tax percentage cannot be negative'],
+    max: [100, 'Tax percentage cannot exceed 100']
+  }
+}, { _id: false });
+
 // Main Movie Schema
 const movieSchema = new mongoose.Schema({
   title: {
@@ -125,6 +212,14 @@ const movieSchema = new mongoose.Schema({
     enum: ['upcoming', 'now-showing', 'ended'],
     default: 'upcoming'
   },
+  hallcode: {
+    type: String,
+    required: true,
+  },
+  pricing: {
+    type: pricingSchema,
+    required: [true, 'Pricing information is required']
+  },
   isActive: {
     type: Boolean,
     default: true
@@ -146,6 +241,53 @@ movieSchema.virtual('primaryPoster').get(function() {
   const primaryImage = this.images.find(img => img.isPrimary && img.type === 'poster');
   return primaryImage || this.images.find(img => img.type === 'poster');
 });
+
+// Instance method to get price for specific seat category and hall
+movieSchema.methods.getPriceForSeat = function(seatCategory, hallId = null, timeSlot = null) {
+  let basePrice = 0;
+
+  // Check if there's a hall-specific override
+  if (hallId) {
+    const hallOverride = this.pricing.hallOverrides.find(h => h.hallId === hallId);
+    if (hallOverride) {
+      const categoryPrice = hallOverride.categoryPricing.find(cp => cp.category === seatCategory);
+      if (categoryPrice) {
+        basePrice = categoryPrice.price;
+      }
+    }
+  }
+
+  // If no hall override found, use base pricing
+  if (basePrice === 0) {
+    const categoryPrice = this.pricing.basePricing.find(bp => bp.category === seatCategory);
+    if (categoryPrice) {
+      basePrice = categoryPrice.price;
+    }
+  }
+
+  // Apply time slot multiplier if provided
+  if (timeSlot) {
+    const slotPricing = this.pricing.timeSlotPricing.find(ts => ts.slotType === timeSlot);
+    if (slotPricing) {
+      basePrice *= slotPricing.multiplier;
+    }
+  }
+
+  // Add convenience fee
+  basePrice += this.pricing.convenienceFee;
+
+  // Apply tax
+  const taxAmount = (basePrice * this.pricing.tax) / 100;
+  const finalPrice = basePrice + taxAmount;
+
+  return {
+    basePrice: basePrice - this.pricing.convenienceFee,
+    convenienceFee: this.pricing.convenienceFee,
+    taxAmount: parseFloat(taxAmount.toFixed(2)),
+    finalPrice: parseFloat(finalPrice.toFixed(2)),
+    currency: this.pricing.currency
+  };
+};
 
 // Static method to find active movies
 movieSchema.statics.findActive = function(filter = {}) {

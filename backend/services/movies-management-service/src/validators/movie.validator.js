@@ -31,6 +31,24 @@ const videoValidator = () => [
   body('thumbnailUrl').optional().isURL().withMessage('Valid thumbnail URL is required')
 ];
 
+const pricingValidator = () => [
+  body('pricing').notEmpty().withMessage('Pricing information is required'),
+  body('pricing.currency').optional().isString().trim().withMessage('Currency must be a string'),
+  body('pricing.basePricing').isArray({ min: 1 }).withMessage('At least one base pricing entry is required'),
+  body('pricing.basePricing.*.category').isIn(['REGULAR', 'VIP', 'PREMIUM', 'ACCESSIBLE']).withMessage('Invalid seat category'),
+  body('pricing.basePricing.*.price').isFloat({ min: 0 }).withMessage('Price must be a positive number'),
+  body('pricing.timeSlotPricing').optional().isArray().withMessage('Time slot pricing must be an array'),
+  body('pricing.timeSlotPricing.*.slotType').optional().isIn(['WEEKDAY_MATINEE', 'WEEKDAY_EVENING', 'WEEKEND_MATINEE', 'WEEKEND_EVENING', 'HOLIDAY']).withMessage('Invalid time slot type'),
+  body('pricing.timeSlotPricing.*.multiplier').optional().isFloat({ min: 0 }).withMessage('Multiplier must be a positive number'),
+  body('pricing.hallOverrides').optional().isArray().withMessage('Hall overrides must be an array'),
+  body('pricing.hallOverrides.*.hallId').optional().isString().trim().withMessage('Hall ID must be a string'),
+  body('pricing.hallOverrides.*.categoryPricing').optional().isArray({ min: 1 }).withMessage('Category pricing required for hall override'),
+  body('pricing.hallOverrides.*.categoryPricing.*.category').optional().isIn(['REGULAR', 'VIP', 'PREMIUM', 'ACCESSIBLE']).withMessage('Invalid seat category'),
+  body('pricing.hallOverrides.*.categoryPricing.*.price').optional().isFloat({ min: 0 }).withMessage('Price must be a positive number'),
+  body('pricing.convenienceFee').optional().isFloat({ min: 0 }).withMessage('Convenience fee must be a positive number'),
+  body('pricing.tax').optional().isFloat({ min: 0, max: 100 }).withMessage('Tax must be between 0 and 100')
+];
+
 const createMovieValidator = [
   body('title')
     .notEmpty().withMessage('Title is required')
@@ -67,6 +85,12 @@ const createMovieValidator = [
   body('cast')
     .isArray({ min: 1 }).withMessage('At least one cast member is required')
     .custom((value) => value.every(c => typeof c === 'string')).withMessage('All cast members must be strings'),
+  
+  body('hallcode')
+    .notEmpty().withMessage('Hall code is required')
+    .trim(),
+  
+  ...pricingValidator(),
   
   body('images')
     .optional()
@@ -152,10 +176,20 @@ const updateMovieValidator = [
     .optional()
     .isArray({ min: 1 }).withMessage('At least one cast member is required'),
   
+  body('hallcode')
+    .optional()
+    .trim(),
+  
   body('status')
     .optional()
     .isIn(['upcoming', 'now-showing', 'ended']).withMessage('Invalid status'),
   
+  handleValidationErrors
+];
+
+const updatePricingValidator = [
+  param('id').isMongoId().withMessage('Invalid movie ID'),
+  ...pricingValidator(),
   handleValidationErrors
 ];
 
@@ -197,13 +231,23 @@ const queryValidator = [
   handleValidationErrors
 ];
 
+const calculatePriceValidator = [
+  param('id').isMongoId().withMessage('Invalid movie ID'),
+  query('seatCategory').isIn(['REGULAR', 'VIP', 'PREMIUM', 'ACCESSIBLE']).withMessage('Invalid seat category'),
+  query('hallId').optional().isString().trim().withMessage('Hall ID must be a string'),
+  query('timeSlot').optional().isIn(['WEEKDAY_MATINEE', 'WEEKDAY_EVENING', 'WEEKEND_MATINEE', 'WEEKEND_EVENING', 'HOLIDAY']).withMessage('Invalid time slot'),
+  handleValidationErrors
+];
+
 module.exports = {
   createMovieValidator,
   updateMovieValidator,
+  updatePricingValidator,
   addImageValidator,
   addVideoValidator,
   deleteImageValidator,
   deleteVideoValidator,
   mongoIdValidator,
-  queryValidator
+  queryValidator,
+  calculatePriceValidator
 };

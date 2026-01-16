@@ -1,8 +1,8 @@
 import cors from 'cors';
 import express from 'express';
-import userRouter from './routes/userRoutes.js';
+import userRouter from './src/routes/userRoutes.js';
 import jwt from 'jsonwebtoken';
-import { connectDB } from './config/database.js';
+import { connectDB } from './src/config/database.js';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -31,8 +31,10 @@ app.use((req, res, next) => {
 
 app.use('/users', userRouter);
 
-app.listen(4002, () => {
-  console.log('Server is running on port 5000');
+const Port = process.env.PORT;
+
+app.listen(Port, () => {
+  console.log(`Server is running on port ${Port}`);
 });
 
 export default app;

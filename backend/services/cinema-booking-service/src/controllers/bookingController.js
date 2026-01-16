@@ -1,9 +1,7 @@
-// src/controllers/bookingController.js
 const bookingService = require('../services/bookingService');
 const { validationResult } = require('express-validator');
 
 class BookingController {
-  // Create a new booking
   async createBooking(req, res) {
     try {
       const errors = validationResult(req);
