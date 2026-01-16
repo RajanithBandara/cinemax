@@ -308,6 +308,25 @@ function SingleMoviePage() {
                             </>
                         )}
 
+                        {/* Book Tickets Button */}
+                        <div className="pt-4">
+                            <Button
+                                className="w-full"
+                                size="lg"
+                                onClick={() => router.push(`/movies/seatbooking/${movie._id || movie.id}`)}
+                                disabled={movie.status === 'ended'}
+                            >
+                                {movie.status === 'ended' ? 'Booking Closed' : 'Book Tickets'}
+                            </Button>
+                            {movie.status === 'ended' && (
+                                <p className="text-xs text-muted-foreground text-center mt-2">
+                                    This movie is no longer showing
+                                </p>
+                            )}
+                        </div>
+
+                        <Separator />
+
                         <div className="text-sm text-muted-foreground">
                             <span>Release Date: </span>
                             <span className="text-foreground">
