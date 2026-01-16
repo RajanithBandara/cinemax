@@ -16,6 +16,7 @@ exports.downloadInvoice = async (req, res) => {
         res.setHeader('Content-Disposition', `attachment; filename=CinemaX_Invoice_${bookingId}.pdf`);
         res.send(pdfBuffer);
     } catch (error) {
-        res.status(500).json({ success: false, message: "Error generating PDF" });
+        console.error("Invoice Download Error:", error);
+        res.status(500).json({ success: false, message: "Error generating Invoice PDF" });
     }
 };

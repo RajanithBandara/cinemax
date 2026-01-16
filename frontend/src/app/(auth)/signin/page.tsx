@@ -20,19 +20,24 @@ export default function SignInPage() {
     setLoading(true);
     try {
       const res = await axios.post(`${process.env.NEXT_PUBLIC_AUTH_URL}/users/login`, { email, password });
-      const { token, role } = res.data;
+      const { token, role, user } = res.data;
 
-      localStorage.setItem("token", token);
-      localStorage.setItem("role", role); 
-      
-      toast.success("Welcome Back");
+      // Store in localStorage
+      localStorage.setItem("auth-token", token);
+      localStorage.setItem("role", role);
+      localStorage.setItem("user", JSON.stringify(user));
+
+      // Store in cookie for middleware access (expires in 3 hours)
+      document.cookie = `auth-token=${token}; path=/; max-age=10800; SameSite=Strict`;
+
+      toast.success(`Welcome back, ${user.firstName}!`);
 
       if (role === "admin") {
         router.push("/admindashboard");
       } else if (role === "cinemamanager") {
-        router.push("/hero");
+        router.push("/managerdashboard");
       } else {
-        router.push("/hero");
+        router.push("/movies");
       }
     } catch (error: unknown) {
       const err = error as AxiosError<{ error: string }>;
