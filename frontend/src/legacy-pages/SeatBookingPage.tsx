@@ -44,6 +44,14 @@ type Hall = {
     operationalStatus: string;
 };
 
+type ShowingTime = {
+    _id?: string;
+    date: string;
+    time: string;
+    hallId?: string;
+    isAvailable?: boolean;
+};
+
 type Movie = {
     _id: string;
     title: string;
@@ -51,6 +59,7 @@ type Movie = {
     duration: number;
     language: string;
     genre: string[];
+    showingTimes?: ShowingTime[];
     pricing?: {
         currency: string;
         basePricing: Array<{
@@ -71,6 +80,9 @@ function SeatBookingPage() {
     const [hall, setHall] = useState<Hall | null>(null);
     const [selectedSeats, setSelectedSeats] = useState<Set<string>>(new Set());
     const [reservedSeats, setReservedSeats] = useState<Set<string>>(new Set());
+    const [selectedDate, setSelectedDate] = useState<string>('');
+    const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>('');
+    const [availableDates, setAvailableDates] = useState<string[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
@@ -81,6 +93,21 @@ function SeatBookingPage() {
                 const res = await axios.get(`${MOVIES_BASE}/api/v1/movies/${movieId}`);
                 const movieData = res.data?.data || res.data;
                 setMovie(movieData);
+
+                // Extract available dates from showing times
+                if (movieData.showingTimes && Array.isArray(movieData.showingTimes)) {
+                    const dates = [...new Set(
+                        movieData.showingTimes
+                            .filter((st: ShowingTime) => st.isAvailable !== false)
+                            .map((st: ShowingTime) => st.date)
+                    )].sort() as string[];
+                    setAvailableDates(dates);
+
+                    // Auto-select first available date if exists
+                    if (dates.length > 0 && !selectedDate) {
+                        setSelectedDate(dates[0] as string);
+                    }
+                }
             } catch (e) {
                 console.error('Failed to load movie:', e);
                 setError('Failed to load movie details');
@@ -148,12 +175,31 @@ function SeatBookingPage() {
         loadHall();
     }, [movie]);
 
+    // Get available time slots for the selected date
+    const getTimeSlots = (): string[] => {
+        if (!movie?.showingTimes || !selectedDate) return [];
+
+        return movie.showingTimes
+            .filter(st => st.date === selectedDate && st.isAvailable !== false)
+            .map(st => st.time)
+            .sort();
+    };
+
+    // Reset selected seats when date or time slot changes
+    useEffect(() => {
+        setSelectedSeats(new Set());
+        setReservedSeats(new Set());
+    }, [selectedDate, selectedTimeSlot]);
+
     const loadReservedSeats = useCallback(async () => {
-        if (!movie || !hall) return;
+        if (!movie || !hall || !selectedDate || !selectedTimeSlot) return;
 
         try {
             const res = await axios.get("/api/seat-hold", {
-                params: { showKey: movieId, hallKey: hall.hallName }
+                params: {
+                    showKey: `${movieId}-${selectedDate}-${selectedTimeSlot}`,
+                    hallKey: hall.hallName
+                }
             });
 
             const seats: string[] = res.data?.reservedSeats || [];
@@ -162,7 +208,7 @@ function SeatBookingPage() {
             console.error("Error loading reserved seats:", err);
             // Don't clear reserved seats on error to be safe
         }
-    }, [movie, hall, movieId]);
+    }, [movie, hall, movieId, selectedDate, selectedTimeSlot]);
 
     useEffect(() => {
         if (!movie || !hall) return;
@@ -244,6 +290,14 @@ function SeatBookingPage() {
     };
 
     const handleProceedToPayment = async () => {
+        if (!selectedDate) {
+            setError("Please select a date");
+            return;
+        }
+        if (!selectedTimeSlot) {
+            setError("Please select a time slot");
+            return;
+        }
         if (selectedSeats.size === 0) {
             setError("Please select at least one seat");
             return;
@@ -254,7 +308,7 @@ function SeatBookingPage() {
             setError("");
 
             const payload = {
-                showKey: movieId,
+                showKey: `${movieId}-${selectedDate}-${selectedTimeSlot}`,
                 hallKey: hall.hallName,
                 seats: Array.from(selectedSeats),
                 ttlSeconds: 300 // 5 minutes hold time
@@ -267,6 +321,8 @@ function SeatBookingPage() {
                 movieId,
                 movieTitle: movie.title,
                 hallName: hall.hallName,
+                showDate: selectedDate,
+                showTime: selectedTimeSlot,
                 selectedSeats: Array.from(selectedSeats),
                 totalAmount: calculateTotal(),
                 currency: movie?.pricing?.currency || "LKR",
@@ -373,6 +429,96 @@ function SeatBookingPage() {
                     </CardHeader>
                 </Card>
 
+                {/* Date and Time Selection */}
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-lg">Select Date & Time</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {/* Date Selection */}
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Select Date</label>
+                            {availableDates.length > 0 ? (
+                                <div className="flex flex-wrap gap-2">
+                                    {availableDates.map((date) => {
+                                        const dateObj = new Date(date);
+                                        const isSelected = selectedDate === date;
+                                        const isPast = dateObj < new Date(new Date().setHours(0, 0, 0, 0));
+
+                                        return (
+                                            <Button
+                                                key={date}
+                                                variant={isSelected ? "default" : "outline"}
+                                                size="sm"
+                                                disabled={isPast}
+                                                onClick={() => {
+                                                    setSelectedDate(date);
+                                                    setSelectedTimeSlot(''); // Reset time slot when date changes
+                                                }}
+                                                className={isPast ? "opacity-50 cursor-not-allowed" : ""}
+                                            >
+                                                <div className="flex flex-col items-center">
+                                                    <span className="text-xs font-normal">
+                                                        {dateObj.toLocaleDateString('en-US', { weekday: 'short' })}
+                                                    </span>
+                                                    <span className="font-semibold">
+                                                        {dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                                    </span>
+                                                </div>
+                                            </Button>
+                                        );
+                                    })}
+                                </div>
+                            ) : (
+                                <Alert>
+                                    <AlertDescription>No showing dates available for this movie</AlertDescription>
+                                </Alert>
+                            )}
+                        </div>
+
+                        {/* Time Slot Selection */}
+                        {selectedDate && (
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium">Select Time</label>
+                                {getTimeSlots().length > 0 ? (
+                                    <div className="flex flex-wrap gap-2">
+                                        {getTimeSlots().map((time) => {
+                                            const isSelected = selectedTimeSlot === time;
+                                            return (
+                                                <Button
+                                                    key={time}
+                                                    variant={isSelected ? "default" : "outline"}
+                                                    size="sm"
+                                                    onClick={() => setSelectedTimeSlot(time)}
+                                                >
+                                                    {time}
+                                                </Button>
+                                            );
+                                        })}
+                                    </div>
+                                ) : (
+                                    <Alert>
+                                        <AlertDescription>No time slots available for selected date</AlertDescription>
+                                    </Alert>
+                                )}
+                            </div>
+                        )}
+
+                        {selectedDate && selectedTimeSlot && (
+                            <div className="pt-2">
+                                <Badge variant="default" className="text-sm">
+                                    Selected: {new Date(selectedDate).toLocaleDateString('en-US', {
+                                        weekday: 'long',
+                                        year: 'numeric',
+                                        month: 'long',
+                                        day: 'numeric'
+                                    })} at {selectedTimeSlot}
+                                </Badge>
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
+
                 {/* Seat Selection */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     {/* Seat Map */}
@@ -387,20 +533,28 @@ function SeatBookingPage() {
                                 </div>
                             </CardHeader>
                             <CardContent className="space-y-4">
-                                {/* Screen */}
-                                <div className="w-full bg-linear-to-b from-gray-700 to-gray-600 text-white text-center py-2 rounded-lg text-sm font-medium">
-                                    SCREEN
-                                </div>
+                                {!selectedDate || !selectedTimeSlot ? (
+                                    <Alert>
+                                        <AlertDescription>
+                                            Please select a date and time slot above to view available seats
+                                        </AlertDescription>
+                                    </Alert>
+                                ) : (
+                                    <>
+                                        {/* Screen */}
+                                        <div className="w-full bg-linear-to-b from-gray-700 to-gray-600 text-white text-center py-2 rounded-lg text-sm font-medium">
+                                            SCREEN
+                                        </div>
 
-                                {/* Seat Grid */}
-                                <div className="overflow-x-auto">
-                                    <div className="inline-block min-w-full">
-                                        {seatGrid.map((row, rowIndex) => (
-                                            <div key={rowIndex} className="flex gap-1 mb-1 justify-center">
-                                                {/* Row Label */}
-                                                <div className="w-8 h-8 flex items-center justify-center text-xs font-semibold text-muted-foreground">
-                                                    {String.fromCharCode(65 + rowIndex)}
-                                                </div>
+                                        {/* Seat Grid */}
+                                        <div className="overflow-x-auto">
+                                            <div className="inline-block min-w-full">
+                                                {seatGrid.map((row, rowIndex) => (
+                                                    <div key={rowIndex} className="flex gap-1 mb-1 justify-center">
+                                                        {/* Row Label */}
+                                                        <div className="w-8 h-8 flex items-center justify-center text-xs font-semibold text-muted-foreground">
+                                                            {String.fromCharCode(65 + rowIndex)}
+                                                        </div>
 
                                                 {row.map((seat, colIndex) => (
                                                     <div key={colIndex}>
@@ -458,6 +612,8 @@ function SeatBookingPage() {
                                         <span>Unavailable</span>
                                     </div>
                                 </div>
+                                    </>
+                                )}
                             </CardContent>
                         </Card>
                     </div>
