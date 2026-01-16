@@ -22,8 +22,26 @@ export default function SignUpPage() {
     setLoading(true);
     try {
       const res = await axios.post(`${AuthURL}/users/register`, formData);
-      toast.success(res.data.message || "Registration successful!");
-      router.push("/signin");
+      const { token, role, user } = res.data;
+
+      // Store in localStorage
+      localStorage.setItem("auth-token", token);
+      localStorage.setItem("role", role);
+      localStorage.setItem("user", JSON.stringify(user));
+
+      // Store in cookie for middleware access (expires in 3 hours)
+      document.cookie = `auth-token=${token}; path=/; max-age=10800; SameSite=Strict`;
+
+      toast.success(`Welcome, ${user.firstName}! Your account has been created.`);
+
+      // Redirect based on role
+      if (role === "admin") {
+        router.push("/admindashboard");
+      } else if (role === "cinemamanager") {
+        router.push("/managerdashboard");
+      } else {
+        router.push("/movies");
+      }
     } catch (error: unknown) {
       const err = error as AxiosError<{ error: string }>;
       toast.error(err.response?.data?.error || "Registration failed");

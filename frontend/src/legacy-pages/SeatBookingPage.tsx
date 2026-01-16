@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import axios from 'axios';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -70,6 +70,7 @@ function SeatBookingPage() {
     const [movie, setMovie] = useState<Movie | null>(null);
     const [hall, setHall] = useState<Hall | null>(null);
     const [selectedSeats, setSelectedSeats] = useState<Set<string>>(new Set());
+    const [reservedSeats, setReservedSeats] = useState<Set<string>>(new Set());
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
@@ -147,9 +148,35 @@ function SeatBookingPage() {
         loadHall();
     }, [movie]);
 
+    const loadReservedSeats = useCallback(async () => {
+        if (!movie || !hall) return;
+
+        try {
+            const res = await axios.get("/api/seat-hold", {
+                params: { showKey: movieId, hallKey: hall.hallName }
+            });
+
+            const seats: string[] = res.data?.reservedSeats || [];
+            setReservedSeats(new Set(seats));
+        } catch (err) {
+            console.error("Error loading reserved seats:", err);
+            // Don't clear reserved seats on error to be safe
+        }
+    }, [movie, hall, movieId]);
+
+    useEffect(() => {
+        if (!movie || !hall) return;
+        loadReservedSeats();
+
+        // Poll every 2 seconds to keep reserved seats updated
+        const t = setInterval(loadReservedSeats, 2000);
+        return () => clearInterval(t);
+    }, [movie, hall, loadReservedSeats]);
+
     const toggleSeat = (seatLabel: string, status?: SeatStatus) => {
-        // Don't allow selection of unavailable seats
+        // Don't allow selection of unavailable or reserved seats
         if (status && status !== 'available') return;
+        if (reservedSeats.has(seatLabel)) return;
 
         setSelectedSeats(prev => {
             const newSet = new Set(prev);
@@ -190,14 +217,14 @@ function SeatBookingPage() {
         return total;
     };
 
-    const getSeatClassName = (seat: Seat, isSelected: boolean): string => {
+    const getSeatClassName = (seat: Seat, isSelected: boolean, isReserved: boolean): string => {
         const baseClass = 'w-8 h-8 text-xs font-medium rounded cursor-pointer transition-all flex items-center justify-center';
 
         if (seat.status === 'booked' || seat.status === 'blocked') {
             return `${baseClass} bg-gray-400 text-gray-600 cursor-not-allowed`;
         }
-        if (seat.status === 'reserved') {
-            return `${baseClass} bg-yellow-200 text-yellow-700 cursor-not-allowed`;
+        if (seat.status === 'reserved' || isReserved) {
+            return `${baseClass} bg-yellow-400 text-yellow-900 cursor-not-allowed`;
         }
         if (isSelected) {
             return `${baseClass} bg-green-500 text-white border-2 border-green-600`;
@@ -216,27 +243,48 @@ function SeatBookingPage() {
         }
     };
 
-    const handleProceedToPayment = () => {
+    const handleProceedToPayment = async () => {
         if (selectedSeats.size === 0) {
-            alert('Please select at least one seat');
+            setError("Please select at least one seat");
             return;
         }
+        if (!movie || !hall) return;
 
-        // Store booking info and navigate to checkout
-        const bookingData = {
-            movieId,
-            movieTitle: movie?.title,
-            hallName: hall?.hallName,
-            selectedSeats: Array.from(selectedSeats),
-            totalAmount: calculateTotal(),
-            currency: movie?.pricing?.currency || 'LKR'
-        };
+        try {
+            setError("");
 
-        // Store in localStorage for checkout page
-        localStorage.setItem('pendingBooking', JSON.stringify(bookingData));
+            const payload = {
+                showKey: movieId,
+                hallKey: hall.hallName,
+                seats: Array.from(selectedSeats),
+                ttlSeconds: 300 // 5 minutes hold time
+            };
 
-        // Navigate to checkout page
-        router.push(`/movies/seatbooking/checkout/${movieId}`);
+            const res = await axios.post("/api/seat-hold", payload);
+            const { holdId, expiresAt } = res.data;
+
+            const bookingData = {
+                movieId,
+                movieTitle: movie.title,
+                hallName: hall.hallName,
+                selectedSeats: Array.from(selectedSeats),
+                totalAmount: calculateTotal(),
+                currency: movie?.pricing?.currency || "LKR",
+                holdId,
+                expiresAt
+            };
+
+            localStorage.setItem("pendingBooking", JSON.stringify(bookingData));
+            router.push(`/movies/seatbooking/checkout/${movieId}`);
+        } catch (e) {
+            const msg =
+                axios.isAxiosError(e)
+                    ? (e.response?.data?.message as string) || e.message
+                    : e instanceof Error
+                        ? e.message
+                        : "Failed to hold seats";
+            setError(msg);
+        }
     };
 
     if (loading) {
@@ -359,9 +407,16 @@ function SeatBookingPage() {
                                                         {seat ? (
                                                             <button
                                                                 onClick={() => toggleSeat(seat.label, seat.status)}
-                                                                className={getSeatClassName(seat, selectedSeats.has(seat.label))}
-                                                                disabled={seat.status !== 'available' && seat.status !== undefined}
-                                                                title={`${seat.label} - ${seat.category} - ${currency} ${getSeatPrice(seat.category)}`}
+                                                                className={getSeatClassName(
+                                                                    seat,
+                                                                    selectedSeats.has(seat.label),
+                                                                    reservedSeats.has(seat.label)
+                                                                )}
+                                                                disabled={
+                                                                    (seat.status !== 'available' && seat.status !== undefined) ||
+                                                                    reservedSeats.has(seat.label)
+                                                                }
+                                                                title={`${seat.label} - ${seat.category} - ${currency} ${getSeatPrice(seat.category)}${reservedSeats.has(seat.label) ? ' (Reserved by another user)' : ''}`}
                                                             >
                                                                 {seat.col}
                                                             </button>
@@ -393,6 +448,10 @@ function SeatBookingPage() {
                                     <div className="flex items-center gap-2">
                                         <div className="w-6 h-6 bg-green-500 rounded"></div>
                                         <span>Selected</span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-6 h-6 bg-yellow-400 rounded"></div>
+                                        <span>Reserved (by others)</span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <div className="w-6 h-6 bg-gray-400 rounded"></div>
