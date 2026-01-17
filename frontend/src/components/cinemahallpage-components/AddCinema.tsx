@@ -40,6 +40,14 @@ type SeatCategoryPrice = {
     price: number;
 };
 
+type ShowingTime = {
+    _id?: string;
+    date: string;
+    time: string;
+    hallId?: string;
+    isAvailable?: boolean;
+};
+
 type Pricing = {
     currency: string;
     basePricing: SeatCategoryPrice[];
@@ -66,6 +74,7 @@ type Movie = {
     hallcode: string;
     isActive?: boolean;
     pricing?: Pricing;
+    showingTimes?: ShowingTime[];
 };
 
 type MovieForm = {
@@ -88,6 +97,14 @@ type MovieForm = {
     accessiblePrice: number;
     convenienceFee: number;
     tax: number;
+};
+
+type ShowingTimeForm = {
+    startDate: string;
+    endDate: string;
+    time: string;
+    hallId: string;
+    isAvailable: boolean;
 };
 
 async function api(path: string, options: { method?: string; body?: string; headers?: Record<string, string> } = {}) {
@@ -217,6 +234,15 @@ export default function MovieManagerLight() {
 
     const [editingId, setEditingId] = useState<string | null>(null);
 
+    const [showingTimes, setShowingTimes] = useState<ShowingTime[]>([]);
+    const [showingTimeForm, setShowingTimeForm] = useState<ShowingTimeForm>({
+        startDate: "",
+        endDate: "",
+        time: "",
+        hallId: "",
+        isAvailable: true,
+    });
+
     const [form, setForm] = useState<MovieForm>({
         title: "",
         description: "",
@@ -270,6 +296,14 @@ export default function MovieManagerLight() {
     function clearForm() {
         setEditingId(null);
         setError("");
+        setShowingTimes([]);
+        setShowingTimeForm({
+            startDate: "",
+            endDate: "",
+            time: "",
+            hallId: "",
+            isAvailable: true,
+        });
         setForm({
             title: "",
             description: "",
@@ -297,6 +331,9 @@ export default function MovieManagerLight() {
         if (!id) return;
 
         setEditingId(id);
+
+        // Load showing times if available
+        setShowingTimes(m.showingTimes || []);
 
         // Extract pricing data from the movie's pricing object
         const pricing = m.pricing || {
@@ -349,6 +386,7 @@ export default function MovieManagerLight() {
             cast: normalizeCsv(f.castCsv),
             status: f.status,
             hallcode: f.hallcode.trim(),
+            showingTimes: showingTimes,
             pricing: {
                 currency: f.currency.trim().toUpperCase(),
                 basePricing: [
@@ -399,6 +437,52 @@ export default function MovieManagerLight() {
         }
     }
 
+    function addShowingTime() {
+        if (!showingTimeForm.startDate || !showingTimeForm.endDate || !showingTimeForm.time) {
+            setError("Start date, end date, and time are required for showing times");
+            return;
+        }
+
+        const startDate = new Date(showingTimeForm.startDate);
+        const endDate = new Date(showingTimeForm.endDate);
+
+        // Validate that end date is not before start date
+        if (endDate < startDate) {
+            setError("End date cannot be before start date");
+            return;
+        }
+
+        // Generate showing times for each date in the range
+        const newShowingTimes: ShowingTime[] = [];
+        const currentDate = new Date(startDate);
+
+        while (currentDate <= endDate) {
+            newShowingTimes.push({
+                date: currentDate.toISOString().split('T')[0],
+                time: showingTimeForm.time,
+                hallId: showingTimeForm.hallId,
+                isAvailable: showingTimeForm.isAvailable,
+            });
+
+            // Move to next day
+            currentDate.setDate(currentDate.getDate() + 1);
+        }
+
+        setShowingTimes([...showingTimes, ...newShowingTimes]);
+        setShowingTimeForm({
+            startDate: "",
+            endDate: "",
+            time: "",
+            hallId: "",
+            isAvailable: true,
+        });
+        setError("");
+    }
+
+    function removeShowingTime(index: number) {
+        setShowingTimes(showingTimes.filter((_, i) => i !== index));
+    }
+
     const canSubmit = useMemo(() => {
         const payload = buildPayload(form);
         return (
@@ -412,7 +496,7 @@ export default function MovieManagerLight() {
             payload.cast.length > 0 &&
             payload.hallcode
         );
-    }, [form]);
+    }, [form, showingTimes]);
 
     return (
         <div className="min-h-screen bg-background text-foreground">
@@ -636,6 +720,80 @@ export default function MovieManagerLight() {
                             </div>
                         </div>
 
+                        <Separator />
+
+                        {/* Showing Times Section */}
+                        <div className="space-y-3">
+                            <div className="space-y-1">
+                                <h3 className="text-sm font-medium">Showing Times</h3>
+                                <p className="text-xs text-muted-foreground">Add showing times for this movie by selecting a date range</p>
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-4 md:grid-cols-5">
+                                <Field label="Start Date">
+                                    <Input
+                                        type="date"
+                                        value={showingTimeForm.startDate}
+                                        onChange={(e) => setShowingTimeForm((p) => ({ ...p, startDate: e.target.value }))}
+                                    />
+                                </Field>
+
+                                <Field label="End Date">
+                                    <Input
+                                        type="date"
+                                        value={showingTimeForm.endDate}
+                                        onChange={(e) => setShowingTimeForm((p) => ({ ...p, endDate: e.target.value }))}
+                                    />
+                                </Field>
+
+                                <Field label="Time">
+                                    <Input
+                                        type="time"
+                                        value={showingTimeForm.time}
+                                        onChange={(e) => setShowingTimeForm((p) => ({ ...p, time: e.target.value }))}
+                                    />
+                                </Field>
+
+                                <Field label="Hall ID (optional)">
+                                    <Input
+                                        value={showingTimeForm.hallId}
+                                        onChange={(e) => setShowingTimeForm((p) => ({ ...p, hallId: e.target.value }))}
+                                        placeholder="Hall ID"
+                                    />
+                                </Field>
+
+                                <div className="flex items-end">
+                                    <Button type="button" onClick={addShowingTime} className="w-full">
+                                        Add Times
+                                    </Button>
+                                </div>
+                            </div>
+
+                            {showingTimes.length > 0 && (
+                                <div className="border rounded-md p-3 space-y-2">
+                                    <p className="text-xs font-medium">Added Showing Times ({showingTimes.length}):</p>
+                                    <div className="space-y-1 max-h-48 overflow-y-auto">
+                                        {showingTimes.map((st, idx) => (
+                                            <div key={idx} className="flex items-center justify-between text-xs bg-muted/50 p-2 rounded">
+                                                <span>
+                                                    {new Date(st.date).toLocaleDateString()} at {st.time}
+                                                    {st.hallId && ` (Hall: ${st.hallId})`}
+                                                </span>
+                                                <Button
+                                                    type="button"
+                                                    variant="destructive"
+                                                    size="sm"
+                                                    onClick={() => removeShowingTime(idx)}
+                                                >
+                                                    Remove
+                                                </Button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
                         <div className="flex gap-2">
                             <Button onClick={submit} disabled={!canSubmit}>
                                 {isEditing ? "Save" : "Create"}
@@ -652,7 +810,7 @@ export default function MovieManagerLight() {
 
                         <p className="text-xs text-muted-foreground">
                             Required fields are enforced by your schema: title, description, duration, genre, language,
-                            releaseDate, director, cast, hallcode. :contentReference[oaicite:5]
+                            releaseDate, director, cast, hallcode.
                         </p>
                     </CardContent>
                 </Card>

@@ -16,6 +16,7 @@ class MovieResponseDTO {
     this.videos = movie.videos;
     this.status = movie.status;
     this.hallcode = movie.hallcode;
+    this.showingTimes = movie.showingTimes;
     this.pricing = movie.pricing;
     this.isActive = movie.isActive;
     this.createdAt = movie.createdAt;
