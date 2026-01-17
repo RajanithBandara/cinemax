@@ -314,6 +314,92 @@ class MovieController {
       });
     }
   }
+
+  async addShowingTime(req, res) {
+    try {
+      const movie = await movieService.addShowingTime(req.params.id, req.body);
+      const response = new MovieResponseDTO(movie);
+
+      res.status(200).json({
+        success: true,
+        message: 'Showing time added successfully',
+        data: response
+      });
+    } catch (error) {
+      const statusCode = error.message === 'Movie not found' ? 404 : 400;
+      res.status(statusCode).json({
+        success: false,
+        message: error.message || 'Failed to add showing time',
+        error: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  }
+
+  async updateShowingTime(req, res) {
+    try {
+      const movie = await movieService.updateShowingTime(
+        req.params.id,
+        req.params.showingTimeId,
+        req.body
+      );
+      const response = new MovieResponseDTO(movie);
+
+      res.status(200).json({
+        success: true,
+        message: 'Showing time updated successfully',
+        data: response
+      });
+    } catch (error) {
+      const statusCode = error.message.includes('not found') ? 404 : 400;
+      res.status(statusCode).json({
+        success: false,
+        message: error.message || 'Failed to update showing time',
+        error: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  }
+
+  async deleteShowingTime(req, res) {
+    try {
+      const movie = await movieService.deleteShowingTime(
+        req.params.id,
+        req.params.showingTimeId
+      );
+      const response = new MovieResponseDTO(movie);
+
+      res.status(200).json({
+        success: true,
+        message: 'Showing time deleted successfully',
+        data: response
+      });
+    } catch (error) {
+      const statusCode = error.message.includes('not found') ? 404 : 400;
+      res.status(statusCode).json({
+        success: false,
+        message: error.message || 'Failed to delete showing time',
+        error: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  }
+
+  async getShowingTimes(req, res) {
+    try {
+      const showingTimes = await movieService.getShowingTimes(req.params.id);
+
+      res.status(200).json({
+        success: true,
+        message: 'Showing times retrieved successfully',
+        data: showingTimes
+      });
+    } catch (error) {
+      const statusCode = error.message === 'Movie not found' ? 404 : 500;
+      res.status(statusCode).json({
+        success: false,
+        message: error.message || 'Failed to retrieve showing times',
+        error: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  }
 }
 
 module.exports = new MovieController();

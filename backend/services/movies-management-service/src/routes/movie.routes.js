@@ -37,4 +37,10 @@ router.delete('/:id/images/:imageId', deleteImageValidator, movieController.dele
 router.post('/:id/videos', addVideoValidator, movieController.addVideo);
 router.delete('/:id/videos/:videoId', deleteVideoValidator, movieController.deleteVideo);
 
+// Showing times routes
+router.get('/:id/showing-times', mongoIdValidator, movieController.getShowingTimes);
+router.post('/:id/showing-times', mongoIdValidator, movieController.addShowingTime);
+router.put('/:id/showing-times/:showingTimeId', mongoIdValidator, movieController.updateShowingTime);
+router.delete('/:id/showing-times/:showingTimeId', mongoIdValidator, movieController.deleteShowingTime);
+
 module.exports = router;
