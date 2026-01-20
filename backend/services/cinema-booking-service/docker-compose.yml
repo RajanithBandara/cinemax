@@ -1,16 +1,18 @@
-version: '3.8'
+version: "3.8"
 
 services:
   cinema-booking-service:
     build: .
     container_name: cinema-booking-service
     ports:
-      - "4005:4005"
+      - "${PORT:-4005}:4005"
     environment:
-      - NODE_ENV=production
-      - PORT=4005
-      - MONGODB_URI=mongodb+srv://krbsarathchandra_db_user:ijg5DMl3froqSb8G@democinemax.uwnhpff.mongodb.net/bookings
-      - FRONTEND_URL=http://localhost:4000
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-4005}
+      MONGODB_URI: ${MONGODB_URI}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4000}
+    env_file:
+      - .env
     networks:
       - booking-network
     restart: unless-stopped

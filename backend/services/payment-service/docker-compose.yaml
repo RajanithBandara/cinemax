@@ -1,18 +1,20 @@
-version: '3.8'
+version: "3.8"
 
 services:
   payment-service:
     build: .
     container_name: payment_service
     ports:
-      - "4006:4006"
+      - "${PORT:-4006}:4006"
     environment:
-      - NODE_ENV=production
-      - PORT=4006
-      - MONGO_URI=mongodb+srv://krbsarathchandra_db_user:ijg5DMl3froqSb8G@democinemax.uwnhpff.mongodb.net/payment
-      - PAYHERE_MERCHANT_ID=1233440
-      - PAYHERE_SECRET=MjU2Mjk0OTM1MjE3MDg3OTM3MTkxNDM0OTkyNjQ5MTIzMzgwNzQxNg==
-      - PAYHERE_MODE=sandbox
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-4006}
+      MONGO_URI: ${MONGO_URI}
+      PAYHERE_MERCHANT_ID: ${PAYHERE_MERCHANT_ID}
+      PAYHERE_SECRET: ${PAYHERE_SECRET}
+      PAYHERE_MODE: ${PAYHERE_MODE:-sandbox}
+    env_file:
+      - .env
     networks:
       - payment-network
     restart: unless-stopped
