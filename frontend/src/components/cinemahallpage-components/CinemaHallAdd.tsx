@@ -2,12 +2,12 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import axios from "axios";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator"; 
 import {
     Select,
     SelectContent,
@@ -23,6 +23,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import { Armchair, Trash2, Plus, AlertTriangle, Pencil, MonitorPlay, Settings2, Search } from "lucide-react"; 
 
 const API_BASE = "http://localhost:4003";
 const HALLS_PATH = "/api/halls";
@@ -56,12 +57,12 @@ type HallForm = {
     hallName: string;
     screenType: ScreenType;
     audioSystem: AudioSystem;
-    capacity: number; // if 0 => auto rows*cols
+    capacity: number;
     rows: number;
     cols: number;
     defaultCategory: SeatCategory;
     categoryRules: CategoryRule[];
-    accessibleSeats: string; // "A1,A2"
+    accessibleSeats: string;
 };
 
 function toInt(v: unknown, fallback = 0) {
@@ -101,7 +102,6 @@ async function api(path: string, options: { method?: string; data?: unknown } = 
     }
 }
 
-// --------- unknown-safe parsing ----------
 function isRecord(x: unknown): x is Record<string, unknown> {
     return typeof x === "object" && x !== null;
 }
@@ -111,6 +111,7 @@ function getString(x: Record<string, unknown>, k: string) {
 function getNumber(x: Record<string, unknown>, k: string) {
     return typeof x[k] === "number" ? (x[k] as number) : toInt(x[k], 0);
 }
+
 function pickHall(u: unknown): Hall | null {
     if (!isRecord(u)) return null;
     const hallId = getString(u, "hallId");
@@ -120,7 +121,6 @@ function pickHall(u: unknown): Hall | null {
     const _id = getString(u, "_id");
     const id = getString(u, "id");
 
-    // seatLayout may be nested
     let seatLayout: Hall["seatLayout"] | undefined = undefined;
     const sl = u["seatLayout"];
     if (isRecord(sl)) {
@@ -153,8 +153,9 @@ function emptyRule(category: SeatCategory, rows: number, cols: number): Category
 
 export default function HallManagerBW() {
     const [items, setItems] = useState<Hall[]>([]);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(false); 
     const [error, setError] = useState<string>("");
+    const [searchQuery, setSearchQuery] = useState(""); // ✅ Search State එකතු කළා
 
     const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -223,25 +224,25 @@ export default function HallManagerBW() {
     }
 
     async function submit() {
+        setLoading(true);
         setError("");
         try {
             const method = editingId ? "PUT" : "POST";
             const url = editingId ? `${HALLS_PATH}/${editingId}` : HALLS_PATH;
-
             await api(url, { method, data: buildPayload(form) });
-
             setEditingId(null);
-            setForm((p) => ({ ...p, hallName: "", capacity: 0 })); // keep other values
+            setForm((p) => ({ ...p, hallName: "", capacity: 0 }));
             await loadHalls();
         } catch (e) {
             setError(e instanceof Error ? e.message : "Request failed");
+        } finally {
+            setLoading(false);
         }
     }
 
     function startEdit(h: Hall) {
         const id = h.id || h._id || null;
         if (!id) return;
-
         setEditingId(id);
         setForm((p) => ({
             ...p,
@@ -252,8 +253,8 @@ export default function HallManagerBW() {
             capacity: h.capacity,
             rows: h.seatLayout?.rows ?? p.rows,
             cols: h.seatLayout?.cols ?? p.cols,
-            // If your API doesn't return saved rules, we keep current rules as editable defaults.
         }));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     async function removeHall(id: string) {
@@ -274,429 +275,242 @@ export default function HallManagerBW() {
         });
     }
 
+    // ✅ Search Logic - Hall Name හෝ Hall ID අනුව filter කිරීම
+    const filteredHalls = items.filter((h) =>
+        h.hallName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        h.hallId.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
     const isEditing = Boolean(editingId);
 
     return (
-        <div className="min-h-screen bg-gray-50">
-            <div className="mx-auto max-w-7xl p-6 space-y-6">
-                {/* === HEADER === */}
-                <div className="space-y-2">
-                    <h1 className="text-3xl font-bold text-gray-900">Cinema Hall Manager</h1>
-                    <p className="text-gray-600">Create and manage cinema halls with ease</p>
+        <div className="w-full min-h-screen bg-background p-4 md:p-10 flex flex-col font-sans">
+            <div className="max-w-7xl mx-auto w-full flex flex-col space-y-8 text-left">
+                
+                {/* Header */}
+                <div className="border-b pb-4 flex items-end justify-between gap-4 shrink-0">
+                    <div className="text-left">
+                        <h1 className="text-2xl md:text-4xl font-extrabold tracking-tight text-primary flex items-center gap-3">
+                            <Armchair className="size-8 md:size-10 text-primary" /> Cinema Hall Manager
+                        </h1>
+                        <p className="text-muted-foreground text-sm md:text-lg mt-1 font-medium">
+                            Create and manage cinema halls with customized layouts.
+                        </p>
+                    </div>
+                    <Badge variant="secondary" className="h-9 px-5 text-sm font-bold bg-white border border-border text-primary shadow-sm rounded-full mb-1">
+                        {items.length} Total Halls
+                    </Badge>
                 </div>
 
-                {error && (
-                    <Card className="border-red-200 bg-red-50">
-                        <CardContent className="pt-6 text-sm text-red-700">
-                            <b>Error:</b> {error}
-                        </CardContent>
-                    </Card>
-                )}
+                {/* ✅ SEARCH BAR SECTION */}
+                <div className="flex justify-center w-full">
+                    <div className="relative w-full max-w-lg">
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-muted-foreground" />
+                        <Input 
+                            placeholder="Search by hall name or ID..." 
+                            className="pl-11 h-12 rounded-2xl border-border bg-white shadow-sm focus:ring-primary transition-all w-full"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                        />
+                    </div>
+                </div>
 
-                {/* === ADD/EDIT FORM === */}
-                <Card className="shadow-sm border-gray-200 bg-white">
-                    <CardHeader className="border-b border-gray-100">
-                        <CardTitle className="text-xl text-gray-900">
-                            {isEditing ? "Edit Hall" : "Add New Hall"}
-                            {isEditing && <Badge className="ml-3 bg-blue-100 text-blue-700 hover:bg-blue-100">Editing</Badge>}
-                        </CardTitle>
-                    </CardHeader>
+                <div className="flex flex-col space-y-8">
+                    
+                    {/* ADD/EDIT FORM SECTION */}
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }} 
+                        animate={{ opacity: 1, y: 0 }} 
+                        className="w-full bg-white rounded-2xl md:rounded-3xl shadow-sm border border-border p-6 md:p-8 space-y-6"
+                    >
+                        <h2 className="text-lg md:text-xl font-bold text-slate-800 flex items-center gap-2">
+                            {isEditing ? <Settings2 className="size-5" /> : <Plus className="size-5" />}
+                            {isEditing ? "Edit Hall Configuration" : "Add New Cinema Hall"}
+                        </h2>
 
-                    <CardContent className="space-y-4">
-                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        {error && (
+                            <div className="p-3 bg-red-50 text-red-600 text-sm rounded-xl border border-red-100 flex items-center gap-2">
+                                <AlertTriangle className="size-4" /> <b>Error:</b> {error}
+                            </div>
+                        )}
 
-                            <Field label="Hall Number">
-                                <Input
-                                    className="bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500"
-                                    type="number"
-                                    min={1}
-                                    value={form.hallNumber}
-                                    onChange={(e) => setForm((p) => ({ ...p, hallNumber: toInt(e.target.value, 1) }))}
-                                />
-                            </Field>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <Field label="Hall Number">
+                                    <Input type="number" min={1} value={form.hallNumber} onChange={(e) => setForm((p) => ({ ...p, hallNumber: toInt(e.target.value, 1) }))} className="rounded-xl h-11" />
+                                </Field>
+                                <Field label="Hall Name">
+                                    <Input value={form.hallName} onChange={(e) => setForm((p) => ({ ...p, hallName: e.target.value }))} placeholder="e.g. Hall Alpha" className="rounded-xl h-11" />
+                                </Field>
+                            </div>
 
-                            <Field label="Hall Name">
-                                <Input
-                                    className="bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500"
-                                    value={form.hallName}
-                                    onChange={(e) => setForm((p) => ({ ...p, hallName: e.target.value }))}
-                                    placeholder="Hall A"
-                                />
-                            </Field>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <Field label="Rows">
+                                    <Input type="number" min={1} value={form.rows} onChange={(e) => setForm((p) => ({ ...p, rows: toInt(e.target.value, 1) }))} className="rounded-xl h-11" />
+                                </Field>
+                                <Field label="Cols">
+                                    <Input type="number" min={1} value={form.cols} onChange={(e) => setForm((p) => ({ ...p, cols: toInt(e.target.value, 1) }))} className="rounded-xl h-11" />
+                                </Field>
+                                <Field label="Capacity">
+                                    <Input type="number" min={0} value={form.capacity} onChange={(e) => setForm((p) => ({ ...p, capacity: toInt(e.target.value, 0) }))} placeholder={`Auto: ${autoCapacity}`} className="rounded-xl h-11" />
+                                </Field>
+                            </div>
 
-                            <Field label="Capacity (optional)">
-                                <Input
-                                    className="bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500"
-                                    type="number"
-                                    min={0}
-                                    value={form.capacity}
-                                    onChange={(e) => setForm((p) => ({ ...p, capacity: toInt(e.target.value, 0) }))}
-                                    placeholder={`Auto: ${autoCapacity}`}
-                                />
-                            </Field>
-
-                            <Field label="Rows">
-                                <Input
-                                    className="bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500"
-                                    type="number"
-                                    min={1}
-                                    value={form.rows}
-                                    onChange={(e) => setForm((p) => ({ ...p, rows: toInt(e.target.value, 1) }))}
-                                />
-                            </Field>
-
-                            <Field label="Cols">
-                                <Input
-                                    className="bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500"
-                                    type="number"
-                                    min={1}
-                                    value={form.cols}
-                                    onChange={(e) => setForm((p) => ({ ...p, cols: toInt(e.target.value, 1) }))}
-                                />
-                            </Field>
-
-                            <Field label="Screen Type">
-                                <Select value={form.screenType} onValueChange={(v) => setForm((p) => ({ ...p, screenType: v as ScreenType }))}>
-                                    <SelectTrigger className="bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500">
-                                        <SelectValue placeholder="Select" />
-                                    </SelectTrigger>
-                                    <SelectContent className="bg-white border-gray-200 text-gray-900">
-                                        {["STANDARD", "IMAX", "DOLBY", "THREE_D", "FOUR_D"].map((x) => (
-                                            <SelectItem key={x} value={x} className="focus:bg-blue-50">
-                                                {x}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </Field>
-
-                            <Field label="Audio System">
-                                <Select value={form.audioSystem} onValueChange={(v) => setForm((p) => ({ ...p, audioSystem: v as AudioSystem }))}>
-                                    <SelectTrigger className="bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500">
-                                        <SelectValue placeholder="Select" />
-                                    </SelectTrigger>
-                                    <SelectContent className="bg-white border-gray-200 text-gray-900">
-                                        {["STANDARD", "DOLBY_ATMOS", "DTS_X"].map((x) => (
-                                            <SelectItem key={x} value={x} className="focus:bg-blue-50">
-                                                {x}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </Field>
-
-                            <Field label="Default Category" full>
-                                <Select
-                                    value={form.defaultCategory}
-                                    onValueChange={(v) => setForm((p) => ({ ...p, defaultCategory: v as SeatCategory }))}
-                                >
-                                    <SelectTrigger className="bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500">
-                                        <SelectValue placeholder="Select" />
-                                    </SelectTrigger>
-                                    <SelectContent className="bg-white border-gray-200 text-gray-900">
-                                        {["REGULAR", "PREMIUM", "VIP"].map((x) => (
-                                            <SelectItem key={x} value={x} className="focus:bg-blue-50">
-                                                {x}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </Field>
-
-                            <Field label="Accessible Seats (A1,A2,...)" full>
-                                <Input
-                                    className="bg-white border-gray-300 text-gray-900 focus:border-blue-500 focus:ring-blue-500"
-                                    value={form.accessibleSeats}
-                                    onChange={(e) => setForm((p) => ({ ...p, accessibleSeats: e.target.value }))}
-                                    placeholder="A1,A2"
-                                />
-                            </Field>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <Field label="Screen Type">
+                                    <Select value={form.screenType} onValueChange={(v) => setForm((p) => ({ ...p, screenType: v as ScreenType }))}>
+                                        <SelectTrigger className="rounded-xl h-11"><SelectValue /></SelectTrigger>
+                                        <SelectContent>
+                                            {["STANDARD", "IMAX", "DOLBY", "THREE_D", "FOUR_D"].map((x) => (<SelectItem key={x} value={x}>{x}</SelectItem>))}
+                                        </SelectContent>
+                                    </Select>
+                                </Field>
+                                <Field label="Audio System">
+                                    <Select value={form.audioSystem} onValueChange={(v) => setForm((p) => ({ ...p, audioSystem: v as AudioSystem }))}>
+                                        <SelectTrigger className="rounded-xl h-11"><SelectValue /></SelectTrigger>
+                                        <SelectContent>
+                                            {["STANDARD", "DOLBY_ATMOS", "DTS_X"].map((x) => (<SelectItem key={x} value={x}>{x}</SelectItem>))}
+                                        </SelectContent>
+                                    </Select>
+                                </Field>
+                            </div>
                         </div>
 
-                        <Separator className="bg-gray-200" />
+                        <Separator className="bg-slate-200" />
 
-                        {/* RULES */}
-                        <div className="space-y-3">
+                        <div className="space-y-4">
                             <div className="flex items-center justify-between">
-                                <div>
-                                    <div className="font-semibold text-gray-900">Category Rules</div>
-                                    <div className="text-sm text-gray-600">First matching rule wins.</div>
-                                </div>
+                                <Label className="font-bold text-slate-700">Seating Category Rules</Label>
                                 <div className="flex gap-2">
-                                    <Button
-                                        variant="default"
-                                        className="bg-blue-600 text-white hover:bg-blue-700"
-                                        type="button"
-                                        onClick={() => setForm((p) => ({ ...p, categoryRules: [...p.categoryRules, emptyRule("VIP", p.rows, p.cols)] }))}
-                                    >
-                                        + VIP
-                                    </Button>
-                                    <Button
-                                        variant="default"
-                                        className="bg-green-600 text-white hover:bg-green-700"
-                                        type="button"
-                                        onClick={() =>
-                                            setForm((p) => ({ ...p, categoryRules: [...p.categoryRules, emptyRule("PREMIUM", p.rows, p.cols)] }))
-                                        }
-                                    >
-                                        + PREMIUM
-                                    </Button>
+                                    <Button type="button" size="sm" variant="outline" onClick={() => setForm((p) => ({ ...p, categoryRules: [...p.categoryRules, emptyRule("VIP", p.rows, p.cols)] }))} className="h-8 text-xs">+ VIP</Button>
+                                    <Button type="button" size="sm" variant="outline" onClick={() => setForm((p) => ({ ...p, categoryRules: [...p.categoryRules, emptyRule("PREMIUM", p.rows, p.cols)] }))} className="h-8 text-xs">+ PREMIUM</Button>
                                 </div>
                             </div>
 
-                            <div className="space-y-2">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-h-60 overflow-y-auto pr-2 scrollbar-thin">
                                 {form.categoryRules.map((r, idx) => (
-                                    <Card key={idx} className="border-gray-200 bg-gray-50">
-                                        <CardContent className="pt-4 space-y-3">
-                                            <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
-                                                <MiniSelect
-                                                    label="Category"
-                                                    value={r.category}
-                                                    onChange={(v) =>
-                                                        setForm((p) => {
-                                                            const next = [...p.categoryRules];
-                                                            next[idx] = { ...next[idx], category: v as SeatCategory };
-                                                            return { ...p, categoryRules: next };
-                                                        })
-                                                    }
-                                                    options={["VIP", "PREMIUM", "REGULAR"]}
-                                                />
-
-                                                <MiniNum
-                                                    label="Row From"
-                                                    value={r.rowFrom}
-                                                    min={1}
-                                                    max={form.rows}
-                                                    onChange={(v) => updateRule(idx, { rowFrom: v })}
-                                                />
-                                                <MiniNum
-                                                    label="Row To"
-                                                    value={r.rowTo}
-                                                    min={1}
-                                                    max={form.rows}
-                                                    onChange={(v) => updateRule(idx, { rowTo: v })}
-                                                />
-                                                <MiniNum
-                                                    label="Col From"
-                                                    value={r.colFrom}
-                                                    min={1}
-                                                    max={form.cols}
-                                                    onChange={(v) => updateRule(idx, { colFrom: v })}
-                                                />
-                                                <MiniNum
-                                                    label="Col To"
-                                                    value={r.colTo}
-                                                    min={1}
-                                                    max={form.cols}
-                                                    onChange={(v) => updateRule(idx, { colTo: v })}
-                                                />
-
-                                                <div className="flex items-end">
-                                                    <Button
-                                                        type="button"
-                                                        variant="destructive"
-                                                        className="w-full bg-red-500 text-white hover:bg-red-600"
-                                                        onClick={() => setForm((p) => ({ ...p, categoryRules: p.categoryRules.filter((_, i) => i !== idx) }))}
-                                                    >
-                                                        Remove
-                                                    </Button>
-                                                </div>
-                                            </div>
-
-                                            <div className="text-sm text-gray-600">
-                                                Applies rows <b className="text-gray-900">{r.rowFrom}-{r.rowTo}</b> and cols{" "}
-                                                <b className="text-gray-900">{r.colFrom}-{r.colTo}</b>
-                                            </div>
-                                        </CardContent>
-                                    </Card>
+                                    <div key={idx} className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                                        <div className="flex justify-between items-center">
+                                            <Badge variant="outline" className="uppercase font-bold text-[10px]">{r.category}</Badge>
+                                            <Button type="button" variant="ghost" size="icon" onClick={() => setForm((p) => ({ ...p, categoryRules: p.categoryRules.filter((_, i) => i !== idx) }))} className="h-6 w-6 text-red-500 hover:bg-red-50"><Trash2 className="size-3" /></Button>
+                                        </div>
+                                        <div className="grid grid-cols-4 gap-2">
+                                            <MiniNum label="R-From" value={r.rowFrom} min={1} max={form.rows} onChange={(v) => updateRule(idx, { rowFrom: v })} />
+                                            <MiniNum label="R-To" value={r.rowTo} min={1} max={form.rows} onChange={(v) => updateRule(idx, { rowTo: v })} />
+                                            <MiniNum label="C-From" value={r.colFrom} min={1} max={form.cols} onChange={(v) => updateRule(idx, { colFrom: v })} />
+                                            <MiniNum label="C-To" value={r.colTo} min={1} max={form.cols} onChange={(v) => updateRule(idx, { colTo: v })} />
+                                        </div>
+                                    </div>
                                 ))}
                             </div>
+                        </div>
 
-                            <div className="text-sm text-gray-700">
-                                Seats: <b className="text-gray-900">{autoCapacity}</b>
-                            </div>
+                        <Separator className="bg-slate-200" />
 
-                            <div className="flex gap-2">
-                                <Button
-                                    type="button"
-                                    className="bg-blue-600 text-white hover:bg-blue-700"
-                                    onClick={submit}
-                                    disabled={!form.hallName || form.hallNumber < 1}
-                                >
-                                    {isEditing ? "Save Changes" : "Create Hall"}
-                                </Button>
-
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    className="bg-white text-gray-700 hover:bg-gray-100 border-gray-300"
-                                    onClick={() => {
-                                        setEditingId(null);
-                                        setError("");
-                                        setForm((p) => ({ ...p, hallName: "", capacity: 0 }));
-                                    }}
-                                >
-                                    Clear
-                                </Button>
-
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    className="bg-white text-gray-700 hover:bg-gray-100 border-gray-300"
-                                    onClick={loadHalls}
-                                >
-                                    Refresh
-                                </Button>
+                        <div className="flex flex-col sm:flex-row gap-6">
+                            <div className="flex-1">
+                                <Field label="Accessible Seats (e.g. A1, A2)">
+                                    <Input value={form.accessibleSeats} onChange={(e) => setForm((p) => ({ ...p, accessibleSeats: e.target.value }))} className="rounded-xl h-11" />
+                                </Field>
                             </div>
                         </div>
-                    </CardContent>
-                </Card>
 
-                {/* LIST */}
-                <Card className="shadow-sm border-gray-200 bg-white">
-                    <CardHeader className="pb-3 border-b border-gray-100">
-                        <CardTitle className="text-xl text-gray-900">Existing Halls</CardTitle>
-                        <div className="text-sm text-gray-600">{loading ? "Loading..." : `${items.length} halls`}</div>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="rounded-md border border-gray-200 overflow-hidden">
+                        <div className="flex gap-3 pt-4 border-t">
+                            <Button onClick={submit} className="flex-1 h-12 font-bold rounded-xl bg-primary hover:bg-slate-800 transition-colors" disabled={loading || !form.hallName || form.hallNumber < 1}>
+                                {loading ? "Processing..." : isEditing ? "Save Changes" : "Create Cinema Hall"}
+                            </Button>
+                            <Button variant="outline" onClick={() => { setEditingId(null); setError(""); setForm((p) => ({ ...p, hallName: "", capacity: 0 })); }} className="h-12 px-6 rounded-xl border-slate-300">
+                                Clear
+                            </Button>
+                        </div>
+                    </motion.div>
+
+                    {/* REGISTERED HALLS SECTION - Uses filteredHalls */}
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }} 
+                        animate={{ opacity: 1, y: 0 }} 
+                        className="w-full bg-white rounded-2xl md:rounded-3xl shadow-sm border border-border overflow-hidden"
+                    >
+                        <div className="p-6 border-b bg-slate-50/50 flex items-center justify-between">
+                            <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+                                <MonitorPlay className="size-5" /> Registered Halls
+                            </h2>
+                            <div className="flex gap-2">
+                                <Badge variant="outline" className="font-semibold">{filteredHalls.length} Found</Badge>
+                                <Button variant="ghost" size="sm" onClick={loadHalls} className="text-primary font-bold hover:bg-slate-100">Refresh</Button>
+                            </div>
+                        </div>
+                        
+                        <div className="overflow-x-auto">
                             <Table>
-                                <TableHeader>
-                                    <TableRow className="border-gray-200 bg-gray-50">
-                                        <TableHead className="text-gray-700 font-semibold">Hall</TableHead>
-                                        <TableHead className="text-gray-700 font-semibold">Hall ID</TableHead>
-                                        <TableHead className="text-gray-700 font-semibold">Layout</TableHead>
-                                        <TableHead className="text-gray-700 font-semibold">Capacity</TableHead>
-                                        <TableHead className="text-gray-700 font-semibold text-right">Actions</TableHead>
+                                <TableHeader className="bg-slate-50/50">
+                                    <TableRow>
+                                        <TableHead className="pl-8">Hall Details</TableHead>
+                                        <TableHead>Seating Layout</TableHead>
+                                        <TableHead>Technical Specs</TableHead>
+                                        <TableHead className="text-right pr-8">Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {items.length === 0 ? (
-                                        <TableRow className="border-gray-200">
-                                            <TableCell colSpan={5} className="text-gray-500 text-center py-8">
-                                                No halls found.
-                                            </TableCell>
-                                        </TableRow>
+                                    {filteredHalls.length === 0 ? (
+                                        <TableRow><TableCell colSpan={4} className="text-center py-20 text-slate-400 italic">No matching halls found.</TableCell></TableRow>
                                     ) : (
-                                        items.map((h) => {
-                                            const id = h.id || h._id || "";
-                                            return (
-                                                <TableRow key={id} className="border-gray-200 hover:bg-gray-50">
-                                                    <TableCell>
-                                                        <div className="font-semibold text-gray-900">{h.hallName}</div>
-                                                        <div className="text-sm text-gray-500">#{h.hallNumber}</div>
-                                                    </TableCell>
-                                                    <TableCell className="text-sm text-gray-600">{h.hallId}</TableCell>
-                                                    <TableCell className="text-sm text-gray-600">
-                                                        {h.seatLayout?.rows ?? "-"} x {h.seatLayout?.cols ?? "-"}
-                                                    </TableCell>
-                                                    <TableCell className="text-sm text-gray-600">{h.capacity}</TableCell>
-                                                    <TableCell className="text-right">
-                                                        <div className="inline-flex gap-2">
-                                                            <Button
-                                                                type="button"
-                                                                size="sm"
-                                                                className="bg-blue-600 text-white hover:bg-blue-700"
-                                                                onClick={() => startEdit(h)}
-                                                            >
-                                                                Edit
-                                                            </Button>
-                                                            <Button
-                                                                type="button"
-                                                                size="sm"
-                                                                variant="destructive"
-                                                                className="bg-red-500 text-white hover:bg-red-600"
-                                                                onClick={() => removeHall(id)}
-                                                            >
-                                                                Delete
-                                                            </Button>
-                                                        </div>
-                                                    </TableCell>
-                                                </TableRow>
-                                            );
-                                        })
+                                        filteredHalls.map((h) => (
+                                            <TableRow key={h.id || h._id} className="group border-b border-border hover:bg-muted/40 transition-all duration-200">
+                                                <TableCell className="py-5 pl-8">
+                                                    <div className="flex flex-col">
+                                                        <span className="font-bold text-primary">{h.hallName}</span>
+                                                        <span className="text-xs text-muted-foreground">Number: #{h.hallNumber} | ID: {h.hallId}</span>
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <div className="flex flex-col">
+                                                        <span className="text-sm font-medium">{h.capacity} Total Seats</span>
+                                                        <span className="text-xs text-muted-foreground">{h.seatLayout?.rows} Rows x {h.seatLayout?.cols} Columns</span>
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <div className="flex flex-col gap-1">
+                                                        <Badge variant="secondary" className="w-fit text-[9px] px-1.5 py-0">{h.screenType}</Badge>
+                                                        <span className="text-[10px] text-muted-foreground uppercase">{h.audioSystem}</span>
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell className="text-right pr-8">
+                                                    <div className="flex items-center justify-end gap-2">
+                                                        <Button variant="ghost" size="icon" onClick={() => startEdit(h)} className="text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all"><Pencil className="size-4" /></Button>
+                                                        <Button variant="ghost" size="icon" onClick={() => removeHall(h.id || h._id || "")} className="text-slate-400 hover:text-destructive hover:bg-red-50 rounded-xl transition-all"><Trash2 className="size-4" /></Button>
+                                                    </div>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))
                                     )}
                                 </TableBody>
                             </Table>
                         </div>
-                    </CardContent>
-                </Card>
+                    </motion.div>
+
+                </div>
             </div>
         </div>
     );
 }
 
-function Field({
-    label,
-        full,
-        children,
-}: {
-    label: string;
-    full?: boolean;
-    children: React.ReactNode;
-}) {
+// --- Helper UI Components ---
+
+function Field({ label, full, children }: { label: string; full?: boolean; children: React.ReactNode }) {
     return (
-        <div className={full ? "md:col-span-2 space-y-2" : "space-y-2"}>
-            <Label className="text-gray-700 font-medium">{label}</Label>
+        <div className={`${full ? "md:col-span-2" : ""} space-y-2 text-left`}>
+            <Label className="text-slate-700 font-bold text-xs uppercase tracking-tight pl-1">{label}</Label>
             {children}
         </div>
     );
 }
 
-function MiniNum({
-    label,
-        value,
-        min,
-        max,
-        onChange,
-}: {
-    label: string;
-    value: number;
-    min: number;
-    max: number;
-    onChange: (n: number) => void;
-}) {
+function MiniNum({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (n: number) => void }) {
     return (
-        <div className="space-y-2">
-            <Label className="text-sm text-gray-700">{label}</Label>
-            <Input
-                className="bg-white border-gray-300 text-gray-900 h-9 focus:border-blue-500 focus:ring-blue-500"
-                type="number"
-                min={min}
-                max={max}
-                value={value}
-                onChange={(e) => onChange(toInt(e.target.value, min))}
-            />
-        </div>
-    );
-}
-
-function MiniSelect({
-    label,
-        value,
-        onChange,
-        options,
-}: {
-    label: string;
-    value: string;
-    onChange: (v: string) => void;
-    options: string[];
-}) {
-    return (
-        <div className="space-y-2">
-            <Label className="text-sm text-gray-700">{label}</Label>
-            <Select value={value} onValueChange={onChange}>
-                <SelectTrigger className="bg-white border-gray-300 text-gray-900 h-9 focus:border-blue-500 focus:ring-blue-500">
-                    <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="bg-white border-gray-200 text-gray-900">
-                    {options.map((o) => (
-                        <SelectItem key={o} value={o} className="focus:bg-blue-50">
-                            {o}
-                        </SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
+        <div className="space-y-1">
+            <Label className="text-[9px] font-bold uppercase text-slate-500 pl-0.5">{label}</Label>
+            <Input type="number" min={min} max={max} value={value} onChange={(e) => onChange(toInt(e.target.value, min))} className="h-8 text-xs rounded-lg bg-white" />
         </div>
     );
 }
