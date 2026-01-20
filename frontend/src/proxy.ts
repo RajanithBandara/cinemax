@@ -41,11 +41,11 @@ export function proxy(request: NextRequest) {
 
             // Role-based access control
             if (isManagerDashboard && payload.role !== 'cinemamanager' && payload.role !== 'admin') {
-                return NextResponse.redirect(new URL('/unauthorized', request.url));
+                return NextResponse.redirect(new URL('/signin', request.url));
             }
 
             if (isAdminDashboard && payload.role !== 'admin') {
-                return NextResponse.redirect(new URL('/unauthorized', request.url));
+                return NextResponse.redirect(new URL('/signin', request.url));
             }
 
             return NextResponse.next();

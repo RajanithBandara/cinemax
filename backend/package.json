@@ -11,9 +11,11 @@
     "review-service": "cd services/review-ratings-service && npm run dev",
     "backend": "concurrently --kill-others-on-fail \"npm run auth-service\" \"npm run cinema-booking-service\" \"npm run hall-service\" \"npm run movies-service\" \"npm run payment-service\" \"npm run review-service\"",
     "frontend": "cd ../frontend && npm run dev",
-    "dev": "concurrently --kill-others-on-fail \"npm run backend\""
+    "dev": "concurrently --kill-others-on-fail \"npm run backend\"",
+    "start:nodemon": "cd services && concurrently --kill-others-on-fail \"nodemon --watch auth-service --cwd auth-service --ext js,ts,json --exec npm run dev\" \"nodemon --watch cinema-booking-service --cwd cinema-booking-service --ext js,ts,json --exec npm run dev\" \"nodemon --watch hall-management-service --cwd hall-management-service --ext js,ts,json --exec npm run dev\" \"nodemon --watch movies-management-service --cwd movies-management-service --ext js,ts,json --exec npm run dev\" \"nodemon --watch payment-service --cwd payment-service --ext js,ts,json --exec npm run dev\" \"nodemon --watch review-ratings-service --cwd review-ratings-service --ext js,ts,json --exec npm run dev\""
   },
   "devDependencies": {
-    "concurrently": "^8.2.2"
+    "concurrently": "^8.2.2",
+    "nodemon": "^3.1.11"
   }
 }
