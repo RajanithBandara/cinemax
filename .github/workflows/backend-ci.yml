@@ -73,4 +73,10 @@ jobs:
             -t ${{ matrix.service }}:ci \
             backend/services/${{ matrix.service }}
 
-      - name:
+      - name: Run tests in container
+        run: |
+          docker run --rm \
+            -e CI=true \
+            -e NODE_ENV=test \
+            ${{ matrix.service }}:ci \
+            npm test
