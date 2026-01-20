@@ -43,17 +43,21 @@ jobs:
         run: |
           services=()
 
-          [[ "${{ steps.filter.outputs.analytics-service }}" == "true" ]] && services+=("analytics-service")
-          [[ "${{ steps.filter.outputs.auth-service }}" == "true" ]] && services+=("auth-service")
-          [[ "${{ steps.filter.outputs.cinema-booking-service }}" == "true" ]] && services+=("cinema-booking-service")
-          [[ "${{ steps.filter.outputs.hall-management-service }}" == "true" ]] && services+=("hall-management-service")
-          [[ "${{ steps.filter.outputs.movies-management-service }}" == "true" ]] && services+=("movies-management-service")
-          [[ "${{ steps.filter.outputs.payment-service }}" == "true" ]] && services+=("payment-service")
-          [[ "${{ steps.filter.outputs.review-ratings-service }}" == "true" ]] && services+=("review-ratings-service")
+          if [ "${{ steps.filter.outputs.analytics-service }}" == "true" ]; then services+=("analytics-service"); fi
+          if [ "${{ steps.filter.outputs.auth-service }}" == "true" ]; then services+=("auth-service"); fi
+          if [ "${{ steps.filter.outputs.cinema-booking-service }}" == "true" ]; then services+=("cinema-booking-service"); fi
+          if [ "${{ steps.filter.outputs.hall-management-service }}" == "true" ]; then services+=("hall-management-service"); fi
+          if [ "${{ steps.filter.outputs.movies-management-service }}" == "true" ]; then services+=("movies-management-service"); fi
+          if [ "${{ steps.filter.outputs.payment-service }}" == "true" ]; then services+=("payment-service"); fi
+          if [ "${{ steps.filter.outputs.review-ratings-service }}" == "true" ]; then services+=("review-ratings-service"); fi
 
-          # Output JSON array (e.g. ["auth-service","payment-service"])
-          json=$(printf '%s\n' "${services[@]}" | jq -R . | jq -s .)
-          echo "services=$json" >> "$GITHUB_OUTPUT"
+          if [ ${#services[@]} -eq 0 ]; then
+            echo "services=[]" >> "$GITHUB_OUTPUT"
+          else
+            # Output JSON array (e.g. ["auth-service","payment-service"])
+            json=$(printf '%s\n' "${services[@]}" | jq -R . | jq -s -c .)
+            echo "services=$json" >> "$GITHUB_OUTPUT"
+          fi
 
   test-services-docker:
     needs: detect-changes
