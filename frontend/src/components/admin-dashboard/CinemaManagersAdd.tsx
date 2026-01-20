@@ -30,12 +30,10 @@ export default function AddCinemaManagerPage() {
         role: "cinemamanager"
     });
 
-    // පරිසර විචල්‍යය (Environment Variable)
     const AuthURL = process.env.NEXT_PUBLIC_AUTH_URL;
 
     useEffect(() => {
         const role = localStorage.getItem("role");
-        // ✅ වෙනස් කළා: "token" වෙනුවට "auth-token"
         const token = localStorage.getItem("auth-token"); 
         
         if (!token || role !== "admin") {
@@ -48,7 +46,6 @@ export default function AddCinemaManagerPage() {
     }, [router]);
 
     const fetchManagers = async () => {
-        // ✅ වෙනස් කළා: "token" වෙනුවට "auth-token"
         const token = localStorage.getItem("auth-token");
         try {
             const res = await axios.get(`${AuthURL}/users/managers`, {
@@ -67,7 +64,6 @@ export default function AddCinemaManagerPage() {
             return;
         }
         setLoading(true);
-        // ✅ වෙනස් කළා: "token" වෙනුවට "auth-token"
         const token = localStorage.getItem("auth-token");
         try {
             const res = await axios.post(
@@ -91,7 +87,6 @@ export default function AddCinemaManagerPage() {
     };
 
     const handleDelete = async (id: string) => {
-        // ✅ වෙනස් කළා: "token" වෙනුවට "auth-token"
         const token = localStorage.getItem("auth-token");
         try {
             const res = await axios.delete(`${AuthURL}/users/${id}`, {
