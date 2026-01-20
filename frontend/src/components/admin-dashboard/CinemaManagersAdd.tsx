@@ -174,7 +174,7 @@ export default function AddCinemaManagerPage() {
                                                             {m.firstName[0]}{m.lastName[0]}
                                                         </div>
                                                         <div className="flex flex-col text-left">
-                              <span className="font-bold text-sm md:text-base tracking-tight leading-none text-primary truncate max-w-50">
+                              <span className="font-bold text-sm md:text-base tracking-tight leading-none text-primary truncate max-w-[200px]">
                                 {m.firstName} {m.lastName}
                               </span>
                                                             <div className="flex items-center gap-1.5 mt-1 text-muted-foreground">
