@@ -30,9 +30,12 @@ export default function AddCinemaManagerPage() {
         role: "cinemamanager"
     });
 
+    const AuthURL = process.env.NEXT_PUBLIC_AUTH_URL;
+
     useEffect(() => {
         const role = localStorage.getItem("role");
-        const token = localStorage.getItem("token");
+        const token = localStorage.getItem("auth-token"); 
+        
         if (!token || role !== "admin") {
             toast.error("Access Denied. Admins Only!");
             router.push("/");
@@ -42,10 +45,8 @@ export default function AddCinemaManagerPage() {
         }
     }, [router]);
 
-    const AuthURL = process.env.NEXT_PUBLIC_AUTH_URL;
-
     const fetchManagers = async () => {
-        const token = localStorage.getItem("token");
+        const token = localStorage.getItem("auth-token");
         try {
             const res = await axios.get(`${AuthURL}/users/managers`, {
                 headers: { Authorization: `Bearer ${token}` }
@@ -63,7 +64,7 @@ export default function AddCinemaManagerPage() {
             return;
         }
         setLoading(true);
-        const token = localStorage.getItem("token");
+        const token = localStorage.getItem("auth-token");
         try {
             const res = await axios.post(
                 `${AuthURL}/users/addmanager`,
@@ -86,7 +87,7 @@ export default function AddCinemaManagerPage() {
     };
 
     const handleDelete = async (id: string) => {
-        const token = localStorage.getItem("token");
+        const token = localStorage.getItem("auth-token");
         try {
             const res = await axios.delete(`${AuthURL}/users/${id}`, {
                 headers: { Authorization: `Bearer ${token}` }
@@ -147,12 +148,12 @@ export default function AddCinemaManagerPage() {
                         </h2>
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <Input placeholder="First Name" value={formData.firstName} onChange={(e) => setFormData({...formData, firstName: e.target.value})} required className="rounded-xl h-11" />
-                                <Input placeholder="Last Name" value={formData.lastName} onChange={(e) => setFormData({...formData, lastName: e.target.value})} required className="rounded-xl h-11" />
+                                <Input placeholder="First Name" value={formData.firstName} onChange={(e) => setFormData({ ...formData, firstName: e.target.value })} required className="rounded-xl h-11" />
+                                <Input placeholder="Last Name" value={formData.lastName} onChange={(e) => setFormData({ ...formData, lastName: e.target.value })} required className="rounded-xl h-11" />
                             </div>
-                            <Input type="email" placeholder="Email Address" className="rounded-xl h-11" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} required />
-                            <Input type="password" placeholder="Password" className="rounded-xl h-11" value={formData.password} onChange={(e) => setFormData({...formData, password: e.target.value})} required />
-                            <Input type="password" placeholder="Confirm Password" className="rounded-xl h-11" value={formData.confirmPassword} onChange={(e) => setFormData({...formData, confirmPassword: e.target.value})} required />
+                            <Input type="email" placeholder="Email Address" className="rounded-xl h-11" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} required />
+                            <Input type="password" placeholder="Password" className="rounded-xl h-11" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} required />
+                            <Input type="password" placeholder="Confirm Password" className="rounded-xl h-11" value={formData.confirmPassword} onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })} required />
                             <Button type="submit" className="w-full h-12 font-bold rounded-xl bg-primary hover:bg-slate-800 transition-colors" disabled={loading}>
                                 {loading ? "Processing..." : "Register Manager"}
                             </Button>
@@ -186,9 +187,9 @@ export default function AddCinemaManagerPage() {
                                                             {m.firstName[0]}{m.lastName[0]}
                                                         </div>
                                                         <div className="flex flex-col text-left">
-                              <span className="font-bold text-sm md:text-base tracking-tight leading-none text-primary truncate max-w-[200px]">
-                                {m.firstName} {m.lastName}
-                              </span>
+                                                            <span className="font-bold text-sm md:text-base tracking-tight leading-none text-primary truncate max-w-[200px]">
+                                                                {m.firstName} {m.lastName}
+                                                            </span>
                                                             <div className="flex items-center gap-1.5 mt-1 text-muted-foreground">
                                                                 <Mail className="size-3.5" />
                                                                 <span className="text-xs md:text-sm font-medium truncate max-w-[200px]">{m.email}</span>
