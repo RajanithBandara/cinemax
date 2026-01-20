@@ -1,11 +1,12 @@
 "use client";
-import { Users, LogOut } from "lucide-react";
+import { Users, UserPlus, LayoutDashboard, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 const sidebarItems = [
-    { label: "Home", href: "/admindashboard", icon: Users },
-    { label: "Add Managers", href: "/admindashboard/addmanagers", icon: Users },
+    { label: "Home", href: "/admindashboard", icon: LayoutDashboard },
+    { label: "Add Managers", href: "/admindashboard/addmanagers", icon: UserPlus },
+    { label: "View Users", href: "/admindashboard/viewusers", icon: Users }
 ];
 
 export default function AdminLayout({
