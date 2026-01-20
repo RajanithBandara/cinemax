@@ -1,11 +1,31 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
+from apscheduler.schedulers.background import BackgroundScheduler
+import atexit
+
+
 from chatbot import get_chat_response
 from recommender import get_movie_recommendations
+from data_loader import fetch_data_and_save_json
 
 app = Flask(__name__)
-CORS(app) # ඕනම කෙනෙක්ට connect වෙන්න දෙනවා
+CORS(app)
 
+
+def start_scheduler():
+    scheduler = BackgroundScheduler()
+    
+    scheduler.add_job(func=fetch_data_and_save_json, trigger="interval", minutes=5)
+    scheduler.start()
+    
+    
+    atexit.register(lambda: scheduler.shutdown())
+
+
+fetch_data_and_save_json()
+start_scheduler()
+
+# --- ROUTES ---
 @app.route('/api/chat', methods=['POST'])
 def chat():
     data = request.json
@@ -19,5 +39,4 @@ def recommend():
     return jsonify({"recommendations": movies})
 
 if __name__ == '__main__':
-    # Node.js 4000 න් දුවන නිසා අපි මේක 5000 න් දුවමු
     app.run(port=5000, debug=True)
