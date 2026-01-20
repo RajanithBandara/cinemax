@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell,TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,18 +20,13 @@ export default function AllUsersPage() {
   const [authorized, setAuthorized] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // ✅ 1. AuthURL එක හරියට define කළා
-  const AuthURL = process.env.NEXT_PUBLIC_AUTH_URL;
-
   const fetchData = useCallback(async () => {
-    // ✅ 2. Token නම "auth-token" ලෙස වෙනස් කළා
-    const token = localStorage.getItem("auth-token");
+    const token = localStorage.getItem("token");
     if (!token) return;
     try {
-      // ✅ 3. API Links නිවැරදි කළා (managers වෙනුවට all-users සහ blocked-users)
       const [usersRes, blockedRes] = await Promise.all([
-        axios.get(`${AuthURL}/users/all-users`, { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get(`${AuthURL}/users/blocked-users`, { headers: { Authorization: `Bearer ${token}` } })
+        axios.get("http://localhost:5000/users/all-users", { headers: { Authorization: `Bearer ${token}` } }),
+        axios.get("http://localhost:5000/users/blocked-users", { headers: { Authorization: `Bearer ${token}` } })
       ]);
       setUsers(usersRes.data.filter((u: UserData) => !u.isBlocked));
       setBlockedUsers(blockedRes.data);
@@ -40,12 +35,11 @@ export default function AllUsersPage() {
       toast.error("Failed to load data");
       router.push("/");
     }
-  }, [router, AuthURL]);
+  }, [router]);
 
   useEffect(() => {
     const role = localStorage.getItem("role");
-    // ✅ 2. Token නම "auth-token" ලෙස වෙනස් කළා
-    const token = localStorage.getItem("auth-token");
+    const token = localStorage.getItem("token");
     if (!token || role !== "admin") {
       toast.error("Access Denied!");
       router.push("/");
@@ -55,10 +49,9 @@ export default function AllUsersPage() {
   }, [router, fetchData]);
 
   const handleBlockToggle = async (id: string) => {
-    // ✅ 2. Token නම "auth-token" ලෙස වෙනස් කළා
-    const token = localStorage.getItem("auth-token");
+    const token = localStorage.getItem("token");
     try {
-      const res = await axios.put(`${AuthURL}/users/block/${id}`, {}, {
+      const res = await axios.put(`http://localhost:5000/users/block/${id}`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
       toast.success(res.data.message);
@@ -69,10 +62,9 @@ export default function AllUsersPage() {
   };
 
   const handleDeleteUser = async (id: string) => {
-    // ✅ 2. Token නම "auth-token" ලෙස වෙනස් කළා
-    const token = localStorage.getItem("auth-token");
+    const token = localStorage.getItem("token");
     try {
-      const res = await axios.delete(`${AuthURL}/users/${id}`, {
+      const res = await axios.delete(`http://localhost:5000/users/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       toast.success(res.data.message || "User deleted successfully!");
@@ -183,7 +175,7 @@ export default function AllUsersPage() {
           <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="lg:col-span-6 bg-white rounded-2xl md:rounded-3xl shadow-sm border border-border flex flex-col overflow-hidden text-left">
             <div className="p-6 border-b bg-danger-bg/50 flex items-center justify-between flex-shrink-0 text-left">
               <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2 text-left"><Ban className="size-5 text-destructive" /> Blocked Users</h2>
-              <Badge variant="destructive" className="px-3 py-1 font-semibold bg-danger-bg border-none text-destructive">{filteredBlockedUsers.length} Restricted</Badge>
+              <Badge variant="destructive" className="px-3 py-1 font-semibold bg-danger-bg border-bl text-destructive">{filteredBlockedUsers.length} Restricted</Badge>
             </div>
             
             <div className="flex-grow overflow-y-auto scroll-smooth scrollbar-thin scrollbar-thumb-slate-200 text-left">
