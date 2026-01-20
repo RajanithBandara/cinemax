@@ -5,8 +5,8 @@
   "main": "server.js",
   "type": "commonjs",
   "scripts": {
-    "dev": "nodemon server.js",
-    "start": "node server.js",
+    "dev": "node server.js",
+    "start": "nodemon server.js",
     "test": "echo \"No tests yet\" && exit 0",
     "lint": "echo \"(optional) add eslint\"",
     "docker:up": "docker compose up --build",

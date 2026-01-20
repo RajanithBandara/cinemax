@@ -140,6 +140,35 @@ const pricingSchema = new mongoose.Schema({
   }
 }, { _id: false });
 
+// Showing Times Schema
+const showingTimeSchema = new mongoose.Schema({
+  date: {
+    type: Date,
+    required: [true, 'Date is required']
+  },
+  time: {
+    type: String,
+    required: [true, 'Time is required'],
+    trim: true,
+    validate: {
+      validator: function(v) {
+        // Validates HH:MM format (24-hour)
+        return /^([01]\d|2[0-3]):([0-5]\d)$/.test(v);
+      },
+      message: 'Time must be in HH:MM format (24-hour)'
+    }
+  },
+  hallId: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  isAvailable: {
+    type: Boolean,
+    default: true
+  }
+}, { _id: true });
+
 // Main Movie Schema
 const movieSchema = new mongoose.Schema({
   title: {
@@ -215,6 +244,10 @@ const movieSchema = new mongoose.Schema({
   hallcode: {
     type: String,
     required: true,
+  },
+  showingTimes: {
+    type: [showingTimeSchema],
+    default: []
   },
   pricing: {
     type: pricingSchema,

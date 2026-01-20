@@ -239,6 +239,75 @@ class MovieService {
       ]
     });
   }
+
+  async addShowingTime(id, showingTimeData) {
+    const movie = await Movie.findOne({ _id: id, isActive: true });
+
+    if (!movie) {
+      throw new Error('Movie not found');
+    }
+
+    movie.showingTimes.push(showingTimeData);
+    await movie.save();
+
+    return movie;
+  }
+
+  async updateShowingTime(movieId, showingTimeId, updateData) {
+    const movie = await Movie.findOne({ _id: movieId, isActive: true });
+
+    if (!movie) {
+      throw new Error('Movie not found');
+    }
+
+    const showingTimeIndex = movie.showingTimes.findIndex(
+      st => st._id.toString() === showingTimeId
+    );
+
+    if (showingTimeIndex === -1) {
+      throw new Error('Showing time not found');
+    }
+
+    // Update the showing time fields
+    Object.keys(updateData).forEach(key => {
+      movie.showingTimes[showingTimeIndex][key] = updateData[key];
+    });
+
+    await movie.save();
+
+    return movie;
+  }
+
+  async deleteShowingTime(movieId, showingTimeId) {
+    const movie = await Movie.findOne({ _id: movieId, isActive: true });
+
+    if (!movie) {
+      throw new Error('Movie not found');
+    }
+
+    const showingTimeIndex = movie.showingTimes.findIndex(
+      st => st._id.toString() === showingTimeId
+    );
+
+    if (showingTimeIndex === -1) {
+      throw new Error('Showing time not found');
+    }
+
+    movie.showingTimes.splice(showingTimeIndex, 1);
+    await movie.save();
+
+    return movie;
+  }
+
+  async getShowingTimes(id) {
+    const movie = await Movie.findOne({ _id: id, isActive: true });
+
+    if (!movie) {
+      throw new Error('Movie not found');
+    }
+
+    return movie.showingTimes;
+  }
 }
 
 module.exports = new MovieService();
