@@ -3,11 +3,8 @@
   on:
     push:
       branches: [ "main" ]
-      paths:
-        - "backend/**"
     pull_request:
-      paths:
-        - "backend/**"
+      branches: [ "main" ]
 
   permissions:
     contents: read
@@ -49,18 +46,10 @@
               -t ${{ matrix.service }}:ci \
               backend/services/${{ matrix.service }}
 
-        - name: Run tests in container (no GitHub env/secrets required)
+        - name: Run tests in container
           run: |
             docker run --rm \
               -e CI=true \
               -e NODE_ENV=test \
-              -e PORT=4000 \
-              -e MONGO_URI=mongodb://localhost:27017/test \
-              -e MONGODB_URI=mongodb://localhost:27017/test \
-              -e JWT_SECRET=ci_dummy_secret \
-              -e PAYHERE_MERCHANT_ID=ci_dummy_merchant \
-              -e PAYHERE_SECRET=ci_dummy_secret \
-              -e PAYHERE_MODE=sandbox \
-              -e FRONTEND_URL=http://localhost:3000 \
               ${{ matrix.service }}:ci \
-              sh -lc "npm test"
+              npm test
