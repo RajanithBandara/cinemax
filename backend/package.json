@@ -1,19 +1,10 @@
 {
-  "name": "backend",
+  "name": "hall-management-system",
   "version": "1.0.0",
   "scripts": {
-    "install-all": "npm install && cd services/analytics-service && npm install && cd ../auth-service && npm install && cd ../cinema-booking-service && npm install && cd ../hall-management-service && npm install && cd ../movies-management-service && npm install && cd ../payment-service && npm install && cd ../review-ratings-service && npm install && cd ../../frontend && npm install",
-    "auth-service": "cd services/auth-service && npm run dev",
-    "cinema-booking-service": "cd services/cinema-booking-service && npm run dev",
-    "hall-service": "cd services/hall-management-service && npm run dev",
-    "movies-service": "cd services/movies-management-service && npm run dev",
-    "payment-service": "cd services/payment-service && npm run dev",
-    "review-service": "cd services/review-ratings-service && npm run dev",
-    "backend": "concurrently --kill-others-on-fail \"npm run auth-service\" \"npm run cinema-booking-service\" \"npm run hall-service\" \"npm run movies-service\" \"npm run payment-service\" \"npm run review-service\"",
-    "frontend": "cd ../frontend && npm run dev",
-    "dev": "concurrently --kill-others-on-fail \"npm run backend\""
-  },
-  "devDependencies": {
-    "concurrently": "^8.2.2"
+    "install-all": "npm install && cd backend/services/hall-management-service && npm install && cd ../../../frontend && npm install",
+    "hall-service": "cd backend/services/hall-management-service && npm run dev",
+    "frontend": "cd frontend && npm run dev",
+    "dev": "concurrently --kill-others-on-fail \"npm run hall-service\" \"npm run frontend\""
   }
 }
