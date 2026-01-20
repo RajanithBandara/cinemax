@@ -21,6 +21,8 @@ type BookingData = {
     movieId: string;
     movieTitle: string;
     hallName: string;
+    showDate: string;
+    showTime: string;
     selectedSeats: string[];
     totalAmount: number;
     currency: string;
@@ -94,6 +96,25 @@ function CheckoutPage() {
     const [userEmail, setUserEmail] = useState('');
     const [userPhone, setUserPhone] = useState('');
     const [customerId, setCustomerId] = useState('');
+
+    // Helper functions to format date and time
+    const formatDate = (dateString: string) => {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('en-US', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+    };
+
+    const formatTime = (timeString: string) => {
+        const [hours, minutes] = timeString.split(':');
+        const hour = parseInt(hours);
+        const ampm = hour >= 12 ? 'PM' : 'AM';
+        const formattedHour = hour % 12 || 12;
+        return `${formattedHour}:${minutes} ${ampm}`;
+    };
 
     // Auto-release seat hold when user navigates away without booking
     useEffect(() => {
@@ -292,10 +313,9 @@ function CheckoutPage() {
     setError('');
 
     try {
-        // Get current date and time
-        const now = new Date();
-        const showDate = now.toISOString().split('T')[0];
-        const showTime = now.toTimeString().split(' ')[0].substring(0, 5);
+
+        const showDate = bookingData.showDate.toString().split('T')[0];
+        const showTime = bookingData.showTime;
 
         // Prepare payment payload
         const paymentPayload = {
@@ -510,6 +530,24 @@ function CheckoutPage() {
 
                                 <Separator />
 
+                                {/* Show Date and Time */}
+                                {bookingData.showDate && bookingData.showTime && (
+                                    <>
+                                        <div className="bg-primary/10 p-4 rounded-lg space-y-2">
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-sm font-medium">Show Date:</span>
+                                                <span className="text-sm">{formatDate(bookingData.showDate)}</span>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-sm font-medium">Show Time:</span>
+                                                <span className="text-sm font-bold text-primary">{formatTime(bookingData.showTime)}</span>
+                                            </div>
+                                        </div>
+
+                                        <Separator />
+                                    </>
+                                )}
+
                                 <div className="grid grid-cols-2 gap-4 text-sm">
                                     <div>
                                         <p className="text-muted-foreground">Hall</p>
@@ -669,6 +707,22 @@ function CheckoutPage() {
                                             {bookingData.movieTitle}
                                         </span>
                                     </div>
+                                    {bookingData.showDate && (
+                                        <div className="flex justify-between">
+                                            <span>Date:</span>
+                                            <span className="text-foreground font-medium">
+                                                {new Date(bookingData.showDate).toLocaleDateString()}
+                                            </span>
+                                        </div>
+                                    )}
+                                    {bookingData.showTime && (
+                                        <div className="flex justify-between">
+                                            <span>Time:</span>
+                                            <span className="text-foreground font-medium">
+                                                {formatTime(bookingData.showTime)}
+                                            </span>
+                                        </div>
+                                    )}
                                     <div className="flex justify-between">
                                         <span>Hall:</span>
                                         <span className="text-foreground font-medium">
