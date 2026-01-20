@@ -4,8 +4,8 @@
   "description": "Movies Management Microservice for Cinema Hall System",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "nodemon server.js",
+    "start": "nodemon server.js",
+    "dev": "node server.js",
     "test": "echo \"No tests yet\" && exit 0"
   },
   "keywords": ["movies", "cinema", "microservice", "mongodb"],
