@@ -354,7 +354,6 @@ export default function MovieManagerLight() {
                     </Badge>
                 </div>
 
-                {/* ✅ Search Bar - දැන් වැඩ කරනවා */}
                 <div className="flex justify-center w-full">
                     <div className="relative w-full max-w-lg">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-muted-foreground" />

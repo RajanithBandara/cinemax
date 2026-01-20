@@ -155,7 +155,7 @@ export default function HallManagerBW() {
     const [items, setItems] = useState<Hall[]>([]);
     const [loading, setLoading] = useState(false); 
     const [error, setError] = useState<string>("");
-    const [searchQuery, setSearchQuery] = useState(""); // ✅ Search State එකතු කළා
+    const [searchQuery, setSearchQuery] = useState(""); 
 
     const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -275,7 +275,6 @@ export default function HallManagerBW() {
         });
     }
 
-    // ✅ Search Logic - Hall Name හෝ Hall ID අනුව filter කිරීම
     const filteredHalls = items.filter((h) =>
         h.hallName.toLowerCase().includes(searchQuery.toLowerCase()) ||
         h.hallId.toLowerCase().includes(searchQuery.toLowerCase())
