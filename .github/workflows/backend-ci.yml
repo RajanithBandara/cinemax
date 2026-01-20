@@ -1,55 +1,76 @@
-  name: Backend CI (Docker)
+name: Backend CI (Docker)
 
-  on:
-    push:
-      branches: [ "main" ]
-    pull_request:
-      branches: [ "main" ]
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
 
-  permissions:
-    contents: read
+permissions:
+  contents: read
+  pull-requests: read
 
-  jobs:
-    detect-changes:
-      runs-on: ubuntu-latest
-      outputs:
-        services: ${{ steps.filter.outputs.changes }}
-      steps:
-        - uses: actions/checkout@v4
-        - uses: dorny/paths-filter@v3
-          id: filter
-          with:
-            filters: |
-              analytics-service: backend/services/analytics-service/**
-              auth-service: backend/services/auth-service/**
-              cinema-booking-service: backend/services/cinema-booking-service/**
-              hall-management-service: backend/services/hall-management-service/**
-              movies-management-service: backend/services/movies-management-service/**
-              payment-service: backend/services/payment-service/**
-              review-ratings-service: backend/services/review-ratings-service/**
+jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.set-matrix.outputs.services }}
+    steps:
+      - uses: actions/checkout@v4
 
-    test-services-docker:
-      needs: detect-changes
-      if: ${{ needs.detect-changes.outputs.services != '[]' }}
-      runs-on: ubuntu-latest
-      strategy:
-        fail-fast: false
-        matrix:
-          service: ${{ fromJSON(needs.detect-changes.outputs.services) }}
-      steps:
-        - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            analytics-service:
+              - backend/services/analytics-service/**
+            auth-service:
+              - backend/services/auth-service/**
+            cinema-booking-service:
+              - backend/services/cinema-booking-service/**
+            hall-management-service:
+              - backend/services/hall-management-service/**
+            movies-management-service:
+              - backend/services/movies-management-service/**
+            payment-service:
+              - backend/services/payment-service/**
+            review-ratings-service:
+              - backend/services/review-ratings-service/**
 
-        - name: Build test image
-          run: |
-            docker build \
-              -f backend/services/${{ matrix.service }}/Dockerfile \
-              -t ${{ matrix.service }}:ci \
-              backend/services/${{ matrix.service }}
+      - name: Build matrix json
+        id: set-matrix
+        shell: bash
+        run: |
+          services=()
 
-        - name: Run tests in container
-          run: |
-            docker run --rm \
-              -e CI=true \
-              -e NODE_ENV=test \
-              ${{ matrix.service }}:ci \
-              npm test
+          [[ "${{ steps.filter.outputs.analytics-service }}" == "true" ]] && services+=("analytics-service")
+          [[ "${{ steps.filter.outputs.auth-service }}" == "true" ]] && services+=("auth-service")
+          [[ "${{ steps.filter.outputs.cinema-booking-service }}" == "true" ]] && services+=("cinema-booking-service")
+          [[ "${{ steps.filter.outputs.hall-management-service }}" == "true" ]] && services+=("hall-management-service")
+          [[ "${{ steps.filter.outputs.movies-management-service }}" == "true" ]] && services+=("movies-management-service")
+          [[ "${{ steps.filter.outputs.payment-service }}" == "true" ]] && services+=("payment-service")
+          [[ "${{ steps.filter.outputs.review-ratings-service }}" == "true" ]] && services+=("review-ratings-service")
+
+          # Output JSON array (e.g. ["auth-service","payment-service"])
+          json=$(printf '%s\n' "${services[@]}" | jq -R . | jq -s .)
+          echo "services=$json" >> "$GITHUB_OUTPUT"
+
+  test-services-docker:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.services != '[]' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.detect-changes.outputs.services) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build test image
+        run: |
+          docker build \
+            -f backend/services/${{ matrix.service }}/Dockerfile \
+            -t ${{ matrix.service }}:ci \
+            backend/services/${{ matrix.service }}
+
+      - name:
