@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,9 +15,7 @@ interface Manager { _id: string; firstName: string; lastName: string; email: str
 interface ErrorData { error: string; }
 
 export default function AddCinemaManagerPage() {
-    const router = useRouter();
     const [loading, setLoading] = useState(false);
-    const [authorized, setAuthorized] = useState(false);
     const [managers, setManagers] = useState<Manager[]>([]);
     const [searchQuery, setSearchQuery] = useState("");
     const [formData, setFormData] = useState({
@@ -29,18 +26,6 @@ export default function AddCinemaManagerPage() {
         confirmPassword: "",
         role: "cinemamanager"
     });
-
-    useEffect(() => {
-        const role = localStorage.getItem("role");
-        const token = localStorage.getItem("token");
-        if (!token || role !== "admin") {
-            toast.error("Access Denied. Admins Only!");
-            router.push("/");
-        } else {
-            setAuthorized(true);
-            fetchManagers();
-        }
-    }, [router]);
 
     const AuthURL = process.env.NEXT_PUBLIC_AUTH_URL;
 
@@ -55,6 +40,11 @@ export default function AddCinemaManagerPage() {
             console.log(error);
         }
     };
+
+    useEffect(() => {
+        fetchManagers();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -103,8 +93,6 @@ export default function AddCinemaManagerPage() {
         m.email.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
-    if (!authorized) return null;
-
     return (
         <div className="w-full h-screen lg:overflow-hidden max-lg:h-auto max-lg:overflow-auto bg-background p-4 md:p-10 flex flex-col font-sans">
             <div className="max-w-7xl mx-auto w-full flex flex-col h-full space-y-6">
@@ -123,7 +111,7 @@ export default function AddCinemaManagerPage() {
                     </Badge>
                 </div>
 
-                <div className="flex justify-center w-full flex-shrink-0">
+                <div className="flex justify-center w-full shrink-0">
                     <div className="relative w-full max-w-lg text-left">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-muted-foreground" />
                         <Input
@@ -135,12 +123,12 @@ export default function AddCinemaManagerPage() {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch flex-grow lg:overflow-hidden pb-4">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch grow lg:overflow-hidden pb-4">
 
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="lg:col-span-5 bg-white rounded-2xl md:rounded-3xl shadow-sm border border-border p-6 md:p-8 flex flex-col justify-center flex-shrink-0"
+                        className="lg:col-span-5 bg-white rounded-2xl md:rounded-3xl shadow-sm border border-border p-6 md:p-8 flex flex-col justify-center shrink-0"
                     >
                         <h2 className="text-lg md:text-xl font-bold mb-6 text-slate-800 flex items-center gap-2 text-left">
                             <UserPlus className="size-5 md:size-6" /> Add New Manager
@@ -164,14 +152,14 @@ export default function AddCinemaManagerPage() {
                         animate={{ opacity: 1, x: 0 }}
                         className="lg:col-span-7 bg-white rounded-2xl md:rounded-3xl shadow-sm border border-border flex flex-col overflow-hidden"
                     >
-                        <div className="p-6 border-b bg-slate-50/50 flex items-center justify-between flex-shrink-0">
+                        <div className="p-6 border-b bg-slate-50/50 flex items-center justify-between shrink-0">
                             <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2 text-left">
                                 <UserCog className="size-5 text-slate-800" /> Manager Directory
                             </h2>
                             <Badge variant="outline" className="font-semibold">{filteredManagers.length} Found</Badge>
                         </div>
 
-                        <div className="flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-slate-200" style={{ maxHeight: 'calc(100vh - 300px)' }}>
+                        <div className="grow overflow-y-auto scrollbar-thin scrollbar-thumb-slate-200" style={{ maxHeight: 'calc(100vh - 300px)' }}>
                             <Table className="relative border-collapse w-full">
                                 <TableHeader className="sticky top-0 z-10 bg-white shadow-[0_1px_0_0_rgba(0,0,0,0.1)]">
                                 </TableHeader>
@@ -186,12 +174,12 @@ export default function AddCinemaManagerPage() {
                                                             {m.firstName[0]}{m.lastName[0]}
                                                         </div>
                                                         <div className="flex flex-col text-left">
-                              <span className="font-bold text-sm md:text-base tracking-tight leading-none text-primary truncate max-w-[200px]">
+                              <span className="font-bold text-sm md:text-base tracking-tight leading-none text-primary truncate max-w-50">
                                 {m.firstName} {m.lastName}
                               </span>
                                                             <div className="flex items-center gap-1.5 mt-1 text-muted-foreground">
                                                                 <Mail className="size-3.5" />
-                                                                <span className="text-xs md:text-sm font-medium truncate max-w-[200px]">{m.email}</span>
+                                                                <span className="text-xs md:text-sm font-medium truncate max-w-50">{m.email}</span>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -208,7 +196,7 @@ export default function AddCinemaManagerPage() {
                                                                 <Trash2 className="size-4 md:size-5" />
                                                             </Button>
                                                         </AlertDialogTrigger>
-                                                        <AlertDialogContent className="rounded-[28px] max-w-[90vw] sm:max-w-[420px] p-8 border-none shadow-2xl bg-white animate-in fade-in zoom-in duration-300">
+                                                        <AlertDialogContent className="rounded-[28px] max-w-[90vw] sm:max-w-105 p-8 border-none shadow-2xl bg-white animate-in fade-in zoom-in duration-300">
                                                             <AlertDialogHeader className="flex flex-col items-center justify-center space-y-4 text-center">
                                                                 <div className="p-4 bg-danger-bg rounded-full ring-8 ring-red-50/50">
                                                                     <AlertTriangle className="size-8 text-destructive" />
