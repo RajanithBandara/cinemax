@@ -1,15 +1,25 @@
 version: '3.8'
 
 services:
-
   payment-service:
     build: .
-    container_name: cinemax-payment-container
+    container_name: payment_service
     ports:
-      - "5000:5000"
-    env_file:
-      - .env
-    depends_on:
-      - mongodb
-    
+      - "4006:4006"
+    environment:
+      - NODE_ENV=production
+      - PORT=4006
+      - MONGO_URI=mongodb+srv://krbsarathchandra_db_user:ijg5DMl3froqSb8G@democinemax.uwnhpff.mongodb.net/payment
+      - PAYHERE_MERCHANT_ID=1233440
+      - PAYHERE_SECRET=MjU2Mjk0OTM1MjE3MDg3OTM3MTkxNDM0OTkyNjQ5MTIzMzgwNzQxNg==
+      - PAYHERE_MODE=sandbox
+    networks:
+      - payment-network
+    restart: unless-stopped
+    volumes:
+      - ./:/app
+      - /app/node_modules
 
+networks:
+  payment-network:
+    driver: bridge
