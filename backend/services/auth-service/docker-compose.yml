@@ -1,16 +1,18 @@
-version: '3.8'
+version: "3.8"
 
 services:
   auth-service:
     build: .
     container_name: auth-service
     ports:
-      - "4002:4002"
+      - "${PORT:-4002}:4002"
     environment:
-      - NODE_ENV=production
-      - PORT=4002
-      - MONGO_URI=mongodb+srv://krbsarathchandra_db_user:ijg5DMl3froqSb8G@democinemax.uwnhpff.mongodb.net/users
-      - JWT_SECRET=43eaf1d908da9c2df34c783c104dff87555ab97719fe9dbb8c11410f35c52ece
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-4002}
+      MONGO_URI: ${MONGO_URI}
+      JWT_SECRET: ${JWT_SECRET}
+    env_file:
+      - .env
     networks:
       - auth-network
     restart: unless-stopped

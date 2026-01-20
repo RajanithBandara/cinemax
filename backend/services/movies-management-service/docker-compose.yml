@@ -1,15 +1,24 @@
-version: '3.8'
+# backend/services/movies-management-service/.env
+NODE_ENV=production
+PORT=4004
+MONGODB_URI=mongodb+srv://<user>:<pass>@<host>/<db>
+
+---
+# backend/services/movies-management-service/docker-compose.yml
+version: "3.8"
 
 services:
   movies-service:
     build: .
     container_name: movies_management_service
     ports:
-      - "4004:4004"
+      - "${PORT:-4004}:4004"
     environment:
-      - NODE_ENV=production
-      - PORT=4004
-      - MONGODB_URI=mongodb+srv://krbsarathchandra_db_user:ijg5DMl3froqSb8G@democinemax.uwnhpff.mongodb.net/cinemas
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-4004}
+      MONGODB_URI: ${MONGODB_URI}
+    env_file:
+      - .env
     networks:
       - movies-network
     restart: unless-stopped
