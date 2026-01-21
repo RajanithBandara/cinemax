@@ -13,6 +13,9 @@ jest.unstable_mockModule('../../controller/userController.js', () => ({
   getBlockedUsers: jest.fn((req, res) => res.status(200).json([])),
   toggleBlockUser: jest.fn((req, res) => res.status(200).json({ blocked: true })),
   deleteUser: jest.fn((req, res) => res.status(204).send()),
+  updatePreferredMovieCategories: jest.fn((req, res) => res.status(200).json({ preferredMovieCategories: [] })),
+  changePassword: jest.fn((req, res) => res.status(200).json({ message: 'Password updated successfully' })),
+  updateMyProfile: jest.fn((req, res) => res.status(200).json({ user: { id: 'u1' } })),
 
   // Auth middlewares (default: reject unless header is "Bearer good")
   verifyToken: jest.fn((req, res, next) => {
