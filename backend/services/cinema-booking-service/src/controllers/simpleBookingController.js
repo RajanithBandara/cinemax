@@ -100,6 +100,62 @@ class SimpleBookingController {
     }
   }
 
+  // ✅ Get booked seats for a specific show
+  async getBookedSeatsForShow(req, res) {
+    try {
+      const { movieId, cinemaHall, showDate, showTime } = req.query;
+
+      // Basic validation
+      const missing = [];
+      if (!movieId) missing.push("movieId");
+      if (!cinemaHall) missing.push("cinemaHall");
+      if (!showDate) missing.push("showDate");
+      if (!showTime) missing.push("showTime");
+
+      if (missing.length) {
+        return res.status(400).json({
+          success: false,
+          message: `Missing query params: ${missing.join(", ")}`
+        });
+      }
+
+      // Aggregation: unique seats for this show
+      const result = await SeatBooking.aggregate([
+        {
+          $match: {
+            movieId,
+            cinemaHall,
+            showDate,
+            showTime,
+            bookingStatus: "confirmed",
+            isActive: true
+          }
+        },
+        { $unwind: "$seats" },
+        { $group: { _id: null, bookedSeats: { $addToSet: "$seats" } } },
+        { $project: { _id: 0, bookedSeats: 1 } }
+      ]);
+
+      const bookedSeats = result[0]?.bookedSeats ?? [];
+
+      return res.status(200).json({
+        success: true,
+        movieId,
+        cinemaHall,
+        showDate,
+        showTime,
+        count: bookedSeats.length,
+        bookedSeats
+      });
+
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: error.message
+      });
+    }
+  }
+
   // Get booking by booking number
   async getBookingByNumber(req, res) {
     try {
