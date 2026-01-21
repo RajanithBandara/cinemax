@@ -5,7 +5,8 @@ require('dotenv').config();
 
 const paymentRoutes = require('./src/routes/paymentRoutes');
 const invoiceRoutes = require('./src/routes/invoiceRoutes');
-const ticketRoutes = require('./src/routes/ticketRoutes'); // ADD THIS
+const ticketRoutes = require('./src/routes/ticketRoutes');
+const emailRoutes = require('./src/routes/emailRoutes'); // ADD THIS
 
 const app = express();
 app.use(express.json());
@@ -28,7 +29,8 @@ mongoose.connect(MONGODB_URI)
 // API Endpoints
 app.use('/api/payments', paymentRoutes);
 app.use('/api/invoices', invoiceRoutes);
-app.use('/api/tickets', ticketRoutes); // ADD THIS
+app.use('/api/tickets', ticketRoutes);
+app.use('/api/emails', emailRoutes); // ADD THIS
 
 // Health check
 app.get('/health', (req, res) => {
@@ -36,6 +38,7 @@ app.get('/health', (req, res) => {
         status: 'OK',
         mongodb: mongoose.connection.readyState === 1 ? 'Connected' : 'Disconnected',
         database: mongoose.connection.name,
+        email: process.env.EMAIL_USER ? 'Configured' : 'Not Configured',
         timestamp: new Date().toISOString()
     });
 });
@@ -45,7 +48,8 @@ app.listen(PORT, () => {
     console.log(`✓ Payment Service running on port ${PORT}`);
     console.log(`  Health check: http://localhost:${PORT}/health`);
     console.log(`  Invoices: http://localhost:${PORT}/api/invoices`);
-    console.log(`  Tickets: http://localhost:${PORT}/api/tickets`); // ADD THIS
+    console.log(`  Tickets: http://localhost:${PORT}/api/tickets`);
+    console.log(`  Emails: http://localhost:${PORT}/api/emails`); // ADD THIS
 });
 
 // Graceful shutdown
