@@ -282,21 +282,28 @@ export default function SeatBookingPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center">
-                <div className="text-lg text-slate-700">Loading...</div>
+            <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
+                <div className="text-center space-y-4">
+                    <div className="animate-spin rounded-full h-12 w-12 border-4 border-yellow-500 border-t-transparent mx-auto"></div>
+                    <div className="text-lg text-gray-300">Loading cinema details...</div>
+                </div>
             </div>
         );
     }
 
     if (error && !movie) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
+            <div className="min-h-screen bg-[#0a0a0a] text-white p-6">
                 <div className="max-w-4xl mx-auto space-y-4">
-                    <Button variant="outline" onClick={() => router.push(`/movies`)}>
+                    <Button
+                        variant="outline"
+                        onClick={() => router.push(`/movies`)}
+                        className="bg-transparent border-yellow-500 text-yellow-500 hover:bg-yellow-500 hover:text-black"
+                    >
                         <ArrowLeft className="w-4 h-4 mr-2" />
                         Back to Movies
                     </Button>
-                    <Alert variant="destructive">
+                    <Alert variant="destructive" className="bg-red-950/30 border-red-900 text-red-400">
                         <AlertDescription>{error}</AlertDescription>
                     </Alert>
                 </div>
@@ -306,9 +313,9 @@ export default function SeatBookingPage() {
 
     if (!movie || !hall) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">
+            <div className="min-h-screen bg-[#0a0a0a] text-white p-6">
                 <div className="max-w-4xl mx-auto">
-                    <Alert>
+                    <Alert className="bg-gray-900 border-gray-800 text-gray-300">
                         <AlertDescription>Movie or hall information not available</AlertDescription>
                     </Alert>
                 </div>
@@ -319,14 +326,14 @@ export default function SeatBookingPage() {
     const currency = movie.pricing?.currency || 'LKR';
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+        <div className="min-h-screen bg-[#0a0a0a] text-white">
             <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
                 {/* Header */}
                 <div className="flex items-center justify-between gap-4">
                     <Button
                         variant="outline"
                         onClick={() => router.push(`/movies/${movieId}`)}
-                        className="gap-2"
+                        className="gap-2 bg-transparent border-yellow-500 text-yellow-500 hover:bg-yellow-500 hover:text-black font-semibold"
                     >
                         <ArrowLeft className="w-4 h-4" />
                         Back to Movie Details
@@ -336,8 +343,8 @@ export default function SeatBookingPage() {
                     {selectedDate && selectedTimeSlot && (
                         <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium ${
                             socketConnected 
-                                ? 'bg-green-100 text-green-700' 
-                                : 'bg-red-100 text-red-700'
+                                ? 'bg-green-900/40 text-green-400 border border-green-700' 
+                                : 'bg-red-900/40 text-red-400 border border-red-700'
                         }`}>
                             {socketConnected ? (
                                 <>
@@ -356,7 +363,7 @@ export default function SeatBookingPage() {
 
                 {/* Socket Error Alert */}
                 {socketError && (
-                    <Alert variant="destructive">
+                    <Alert variant="destructive" className="bg-red-950/30 border-red-900 text-red-400">
                         <AlertDescription>
                             Real-time updates error: {socketError}
                         </AlertDescription>
@@ -395,12 +402,12 @@ export default function SeatBookingPage() {
                     {/* Right Side - Seat Selection + Booking Summary */}
                     <div className="space-y-6">
                         {/* Seat Selection Trigger */}
-                        <div className="bg-white rounded-lg shadow-lg p-6 border-none">
+                        <div className="bg-gray-900 rounded-lg shadow-xl p-6 border border-gray-800">
                             <div className="text-center space-y-4">
                                 <div className="space-y-2">
-                                    <Users className="w-12 h-12 text-emerald-600 mx-auto" />
-                                    <h3 className="text-xl font-bold text-slate-900">Select Your Seats</h3>
-                                    <p className="text-sm text-slate-600">
+                                    <Users className="w-12 h-12 text-yellow-500 mx-auto" />
+                                    <h3 className="text-xl font-bold text-white">Select Your Seats</h3>
+                                    <p className="text-sm text-gray-400">
                                         {selectedDate && selectedTimeSlot
                                             ? `Choose your preferred seats from ${hall.capacity} available`
                                             : 'Please select a date and time slot first'
@@ -409,8 +416,8 @@ export default function SeatBookingPage() {
                                 </div>
 
                                 {selectedSeats.size > 0 && (
-                                    <Alert className="bg-emerald-50 border-emerald-200">
-                                        <AlertDescription className="text-emerald-800 text-sm font-medium">
+                                    <Alert className="bg-yellow-500/10 border-yellow-500/30 text-yellow-400">
+                                        <AlertDescription className="text-sm font-medium">
                                             {selectedSeats.size} seat{selectedSeats.size !== 1 ? 's' : ''} selected
                                         </AlertDescription>
                                     </Alert>
@@ -418,7 +425,7 @@ export default function SeatBookingPage() {
 
                                 <Button
                                     size="lg"
-                                    className="w-full h-12 text-base font-semibold bg-emerald-600 hover:bg-emerald-700 shadow-md transition-all duration-200"
+                                    className="w-full h-12 text-base font-semibold bg-yellow-500 hover:bg-yellow-600 text-black shadow-md transition-all duration-200"
                                     onClick={() => setIsSeatModalOpen(true)}
                                     disabled={!selectedDate || !selectedTimeSlot}
                                 >
@@ -427,7 +434,7 @@ export default function SeatBookingPage() {
                                 </Button>
 
                                 {(!selectedDate || !selectedTimeSlot) && (
-                                    <p className="text-xs text-slate-500">
+                                    <p className="text-xs text-gray-500">
                                         Select a date and time slot to enable seat selection
                                     </p>
                                 )}
