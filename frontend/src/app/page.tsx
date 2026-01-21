@@ -1,11 +1,6 @@
-'use client';
+import { use } from "react";
+import CinemaLanding from "../legacy-pages/LandingPage";
 
-function LandingHome(){
-  return(
-        <div>
-            <p>Landing Home</p>
-        </div>
-    )
+export default function Page() {
+  return <CinemaLanding />;
 }
-
-export default LandingHome;
