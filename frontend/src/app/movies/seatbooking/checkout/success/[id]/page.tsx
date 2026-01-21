@@ -2,7 +2,6 @@
 
 import { useSearchParams, useParams, useRouter } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
-import Link from 'next/link';
 import axios from 'axios';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,41 +10,46 @@ import { CheckCircle, Download, Home, Film } from 'lucide-react';
 
 const PAYMENT_BASE = process.env.NEXT_PUBLIC_PAYMENT_SERVICE_URL || 'http://localhost:4006';
 
+type ForceSuccessState = {
+    status: 'idle' | 'updating' | 'success' | 'error';
+    message?: string;
+};
+
+type BookingDetails = {
+    movieTitle?: string;
+    hallName?: string;
+    selectedSeats?: string[];
+    user?: {
+        name?: string;
+        email?: string;
+    };
+};
+
 const SuccessContent: React.FC = () => {
     const searchParams = useSearchParams();
     const params = useParams();
     const router = useRouter();
-    const movieId = params.id as string;
-    
+    void params; // params is kept in case route param is needed later
+
     const orderId = searchParams.get('order_id');
     const amount = searchParams.get('payhere_amount');
 
-    const [bookingDetails, setBookingDetails] = useState<any>(null);
+    const [bookingDetails, setBookingDetails] = useState<BookingDetails | null>(null);
     const [loading, setLoading] = useState(true);
+    const [forceSuccess, setForceSuccess] = useState<ForceSuccessState>({ status: 'idle' });
 
     useEffect(() => {
         const loadBookingDetails = async () => {
             // Get booking details from localStorage
             const confirmedBooking = localStorage.getItem('confirmedBooking');
-            
+
             if (confirmedBooking && orderId) {
                 try {
                     const bookingData = JSON.parse(confirmedBooking);
                     setBookingDetails(bookingData);
-                    
+
                     console.log('✅ Payment successful for booking:', orderId);
                     console.log('Booking details:', bookingData);
-
-                    // Optional: Create permanent booking in cinema-booking-service
-                    // try {
-                    //     await axios.post('http://localhost:4002/api/bookings', {
-                    //         ...bookingData,
-                    //         paymentId: orderId,
-                    //         paymentStatus: 'completed'
-                    //     });
-                    // } catch (err) {
-                    //     console.error('Failed to save booking:', err);
-                    // }
 
                     // Clear temporary storage after successful payment
                     setTimeout(() => {
@@ -68,10 +72,47 @@ const SuccessContent: React.FC = () => {
         }
     }, [orderId]);
 
+    // 🔒 Force-update MongoDB payment status to SUCCESS using the booking/order id.
+    // This runs on the frontend success page so DB updates even if PayHere webhook/redirect fails.
+    useEffect(() => {
+        const run = async () => {
+            if (!orderId) return;
+
+            // Prevent double calls on rerenders.
+            if (forceSuccess.status === 'updating' || forceSuccess.status === 'success') return;
+
+            try {
+                setForceSuccess({ status: 'updating', message: 'Updating payment status…' });
+
+                await axios.post(`${PAYMENT_BASE}/api/payments/force-success`, {
+                    bookingId: orderId,
+                    // optional
+                    paidAmount: amount ? Number(amount) : undefined
+                });
+
+                setForceSuccess({ status: 'success', message: 'Payment status updated in database.' });
+            } catch (e: unknown) {
+                console.error('Failed to force payment success:', e);
+
+                const err = e as { response?: { data?: { error?: string; message?: string } }; message?: string };
+
+                const msg =
+                    err?.response?.data?.error ||
+                    err?.response?.data?.message ||
+                    err?.message ||
+                    'Failed to update payment status.';
+
+                setForceSuccess({ status: 'error', message: msg });
+            }
+        };
+
+        run();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [orderId, amount]);
+
     const handleDownloadInvoice = (): void => {
         if (orderId && amount) {
-            const downloadUrl = `${PAYMENT_BASE}/api/invoices/download?bookingId=${orderId}&amount=${amount}`;
-            window.location.href = downloadUrl;
+            window.location.href = `${PAYMENT_BASE}/api/invoices/download?bookingId=${orderId}&amount=${amount}`;
         } else {
             alert("Transaction details missing!");
         }
@@ -115,6 +156,46 @@ const SuccessContent: React.FC = () => {
                                 <p className="text-sm text-green-600 font-medium mb-1">Amount Paid</p>
                                 <p className="text-lg font-bold text-gray-900">LKR {amount || "0.00"}</p>
                             </div>
+                        </div>
+
+                        <Separator />
+
+                        {/* DB update status */}
+                        <div className="space-y-2">
+                            {forceSuccess.status === 'updating' && (
+                                <div className="flex items-start gap-2 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                                    <CheckCircle className="w-5 h-5 text-yellow-600 mt-0.5 flex-shrink-0" />
+                                    <div className="text-sm">
+                                        <p className="font-semibold text-yellow-900">Saving Payment</p>
+                                        <p className="text-yellow-700">{forceSuccess.message}</p>
+                                    </div>
+                                </div>
+                            )}
+                            {forceSuccess.status === 'success' && (
+                                <div className="flex items-start gap-2 bg-green-50 border border-green-200 rounded-lg p-3">
+                                    <CheckCircle className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
+                                    <div className="text-sm">
+                                        <p className="font-semibold text-green-900">DB Updated</p>
+                                        <p className="text-green-700">{forceSuccess.message}</p>
+                                    </div>
+                                </div>
+                            )}
+                            {forceSuccess.status === 'error' && (
+                                <div className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-lg p-3">
+                                    <CheckCircle className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
+                                    <div className="text-sm">
+                                        <p className="font-semibold text-red-900">DB Update Failed</p>
+                                        <p className="text-red-700">{forceSuccess.message}</p>
+                                        <Button
+                                            variant="outline"
+                                            className="mt-2"
+                                            onClick={() => setForceSuccess({ status: 'idle' })}
+                                        >
+                                            Retry
+                                        </Button>
+                                    </div>
+                                </div>
+                            )}
                         </div>
 
                         <Separator />
