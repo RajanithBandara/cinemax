@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 
 const MOVIES_BASE = process.env.NEXT_PUBLIC_MOVIES_SERVICE_URL || 'http://localhost:4004';
 const HALL_BASE = process.env.NEXT_PUBLIC_CINEMAHALL_SERVICE_URL || 'http://localhost:4003';
+const PAYMENT_BASE = process.env.NEXT_PUBLIC_PAYMENT_SERVICE_URL || 'http://localhost:4006';
 
 type SeatCategory = 'REGULAR' | 'PREMIUM' | 'VIP' | 'ACCESSIBLE';
 
@@ -20,6 +21,8 @@ type BookingData = {
     movieId: string;
     movieTitle: string;
     hallName: string;
+    showDate: string;
+    showTime: string;
     selectedSeats: string[];
     totalAmount: number;
     currency: string;
@@ -86,11 +89,32 @@ function CheckoutPage() {
     const [bookingData, setBookingData] = useState<BookingData | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [processing, setProcessing] = useState(false);
 
     // User data from token
     const [userName, setUserName] = useState('');
     const [userEmail, setUserEmail] = useState('');
     const [userPhone, setUserPhone] = useState('');
+    const [customerId, setCustomerId] = useState('');
+
+    // Helper functions to format date and time
+    const formatDate = (dateString: string) => {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('en-US', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+    };
+
+    const formatTime = (timeString: string) => {
+        const [hours, minutes] = timeString.split(':');
+        const hour = parseInt(hours);
+        const ampm = hour >= 12 ? 'PM' : 'AM';
+        const formattedHour = hour % 12 || 12;
+        return `${formattedHour}:${minutes} ${ampm}`;
+    };
 
     // Auto-release seat hold when user navigates away without booking
     useEffect(() => {
@@ -102,6 +126,7 @@ function CheckoutPage() {
                 const payload = JSON.parse(atob(base64Payload));
                 setUserName(`${payload.firstName} ${payload.lastName}`);
                 setUserEmail(payload.email);
+                setCustomerId(payload.userId || payload.id || 'GUEST');
 
                 // Try to get phone from user object in localStorage
                 const userObj = localStorage.getItem('user');
@@ -269,23 +294,58 @@ function CheckoutPage() {
     };
 
     const handleConfirmBooking = async () => {
-        if (!bookingData) return;
+    if (!bookingData) return;
 
-        // Validate phone number (name and email are pre-filled from token)
-        if (!userPhone.trim()) {
-            alert('Please enter your phone number');
-            return;
-        }
+    // Validate phone number
+    if (!userPhone.trim()) {
+        alert('Please enter your phone number');
+        return;
+    }
 
-        // Email validation
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(userEmail)) {
-            alert('Invalid email address');
-            return;
-        }
+    // Email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(userEmail)) {
+        alert('Invalid email address');
+        return;
+    }
 
-        try {
-            // Create booking payload
+    setProcessing(true);
+    setError('');
+
+    try {
+
+        const showDate = bookingData.showDate.toString().split('T')[0];
+        const showTime = bookingData.showTime;
+
+        // Prepare payment payload
+        const paymentPayload = {
+            amount: bookingData.pricing?.total || bookingData.totalAmount,
+            customerId: customerId,
+            customerName: userName,
+            customerEmail: userEmail,
+            bookingDetails: {
+                movieName: bookingData.movieTitle,
+                seatNumbers: bookingData.selectedSeats,
+                showTime: showTime,
+                showDate: showDate,
+                theaterName: bookingData.hallName,
+                hallNumber: bookingData.hallDetails?.hallNumber,
+                screenType: bookingData.hallDetails?.screenType,
+                audioSystem: bookingData.hallDetails?.audioSystem
+            }
+        };
+
+        console.log('🔄 Sending payment request:', paymentPayload);
+
+        // Call payment service to save to MongoDB and get hash
+        const response = await axios.post(`${PAYMENT_BASE}/api/payments/pay`, paymentPayload);
+
+        console.log('✅ Payment response:', response.data);
+
+        if (response.data.success) {
+            const paymentData = response.data.data;
+
+            // Create full booking payload
             const bookingPayload = {
                 ...bookingData,
                 user: {
@@ -293,33 +353,117 @@ function CheckoutPage() {
                     email: userEmail,
                     phone: userPhone
                 },
-                bookingDate: new Date().toISOString()
+                customerId: customerId,
+                bookingDate: new Date().toISOString(),
+                paymentData: {
+                    bookingId: paymentData.bookingId,
+                    transactionId: paymentData.transactionId,
+                    merchantId: paymentData.merchantId,
+                    amount: paymentData.amount,
+                    currency: paymentData.currency,
+                    hash: paymentData.hash
+                }
             };
 
             // Store for payment processing
             localStorage.setItem('confirmedBooking', JSON.stringify(bookingPayload));
+            localStorage.setItem('currentBookingId', paymentData.bookingId);
 
-            // Release the hold from Redis (seats will be permanently booked in the database)
+            // Release the hold from Redis
             const storedData = localStorage.getItem('pendingBooking');
             if (storedData) {
                 const parsedData = JSON.parse(storedData);
                 if (parsedData.holdId) {
                     await axios.delete('/api/seat-hold', {
                         data: { holdId: parsedData.holdId }
-                    });
+                    }).catch(err => console.error('Failed to release hold:', err));
                 }
             }
 
-            alert(`Booking confirmed!\n\nUser: ${userName}\nSeats: ${bookingData.selectedSeats.join(', ')}\nTotal: ${bookingData.currency} ${bookingData.pricing?.total.toFixed(2)}`);
+            alert(
+                `✅ Payment Record Created!\n\n` +
+                `Booking ID: ${paymentData.bookingId}\n` +
+                `Transaction ID: ${paymentData.transactionId}\n` +
+                `Amount: ${paymentData.currency} ${paymentData.amount}\n\n` +
+                `Data saved to MongoDB!\n\n` +
+                `Click OK to proceed to PayHere payment gateway...`
+            );
 
-            router.push('/movies');
-        } catch (error) {
-            console.error('Error confirming booking:', error);
-            alert('Booking confirmed, but there was an issue releasing the hold. Please contact support if you encounter any issues.');
-            router.push('/movies');
+            // Prepare PayHere payment object
+            const payment = {
+                sandbox: true, // Sandbox mode
+                merchant_id: paymentData.merchantId,
+                return_url: `${window.location.origin}/movies/seatbooking/checkout/success/${movieId}?order_id=${paymentData.bookingId}&payhere_amount=${paymentData.amount}`,
+                cancel_url: `${window.location.origin}/movies/seatbooking/checkout/${movieId}?cancelled=true`,
+                notify_url: `${PAYMENT_BASE}/api/payments/notify`,
+                order_id: paymentData.bookingId,
+                items: `${paymentData.movieName} - ${paymentData.seatNumbers?.join(', ')}`,
+                amount: paymentData.amount,
+                currency: paymentData.currency,
+                hash: paymentData.hash,
+                first_name: userName.split(' ')[0] || 'Customer',
+                last_name: userName.split(' ').slice(1).join(' ') || 'User',
+                email: userEmail,
+                phone: userPhone,
+                address: "N/A",
+                city: "Colombo",
+                country: "Sri Lanka",
+            };
+
+            console.log('🚀 Opening PayHere gateway:', payment);
+
+            // Check if PayHere is loaded
+            if (typeof (window as any).payhere === 'undefined') {
+                throw new Error('PayHere library not loaded. Please refresh the page.');
+            }
+
+            // Trigger PayHere popup
+            (window as any).payhere.startPayment(payment);
+
+            // PayHere callback handlers
+            (window as any).payhere.onCompleted = function (orderId: string) {
+                console.log("✅ Payment completed for:", orderId);
+                
+                alert(`✅ Payment Successful!\n\nBooking ID: ${orderId}\n\nRedirecting...`);
+                
+                // Clear localStorage
+                localStorage.removeItem('pendingBooking');
+                
+                // Redirect to success page
+                window.location.href = `/movies/seatbooking/checkout/success/${movieId}?order_id=${orderId}&payhere_amount=${paymentData.amount}`;
+            };
+
+            (window as any).payhere.onDismissed = function () {
+                console.log("⚠️ Payment dismissed");
+                alert("⚠️ Payment was cancelled. You can try again.");
+                setProcessing(false);
+            };
+
+            (window as any).payhere.onError = function (error: string) {
+                console.error("❌ Payment error:", error);
+                alert(`❌ Payment Error:\n\n${error}\n\nPlease try again.`);
+                setError("Payment processing failed: " + error);
+                setProcessing(false);
+            };
+
+        } else {
+            throw new Error(response.data.error || 'Payment initiation failed');
         }
-    };
-
+    } catch (error: any) {
+        console.error('❌ Error processing payment:', error);
+        
+        let errorMessage = 'Failed to process payment. Please try again.';
+        if (axios.isAxiosError(error)) {
+            errorMessage = error.response?.data?.error || error.response?.data?.message || error.message;
+        } else if (error instanceof Error) {
+            errorMessage = error.message;
+        }
+        
+        setError(errorMessage);
+        alert(`❌ Payment Error:\n\n${errorMessage}`);
+        setProcessing(false);
+    }
+};
     if (loading) {
         return (
             <div className="min-h-screen bg-background flex items-center justify-center">
@@ -348,7 +492,7 @@ function CheckoutPage() {
             <div className="max-w-5xl mx-auto p-6 space-y-6">
                 {/* Header */}
                 <div className="flex items-center justify-between">
-                    <Button variant="outline" onClick={handleChangeSeats}>
+                    <Button variant="outline" onClick={handleChangeSeats} disabled={processing}>
                         ← Back to Seat Selection
                     </Button>
                     <Badge variant="default" className="text-sm">
@@ -385,6 +529,24 @@ function CheckoutPage() {
                                 </div>
 
                                 <Separator />
+
+                                {/* Show Date and Time */}
+                                {bookingData.showDate && bookingData.showTime && (
+                                    <>
+                                        <div className="bg-primary/10 p-4 rounded-lg space-y-2">
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-sm font-medium">Show Date:</span>
+                                                <span className="text-sm">{formatDate(bookingData.showDate)}</span>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-sm font-medium">Show Time:</span>
+                                                <span className="text-sm font-bold text-primary">{formatTime(bookingData.showTime)}</span>
+                                            </div>
+                                        </div>
+
+                                        <Separator />
+                                    </>
+                                )}
 
                                 <div className="grid grid-cols-2 gap-4 text-sm">
                                     <div>
@@ -480,10 +642,8 @@ function CheckoutPage() {
                                         value={userPhone}
                                         onChange={(e) => setUserPhone(e.target.value)}
                                         placeholder="Enter your phone number"
+                                        disabled={processing}
                                     />
-                                </div>
-                                <div className="text-xs text-muted-foreground">
-                                    Your booking confirmation will be sent to this email address.
                                 </div>
                             </CardContent>
                         </Card>
@@ -547,6 +707,22 @@ function CheckoutPage() {
                                             {bookingData.movieTitle}
                                         </span>
                                     </div>
+                                    {bookingData.showDate && (
+                                        <div className="flex justify-between">
+                                            <span>Date:</span>
+                                            <span className="text-foreground font-medium">
+                                                {new Date(bookingData.showDate).toLocaleDateString()}
+                                            </span>
+                                        </div>
+                                    )}
+                                    {bookingData.showTime && (
+                                        <div className="flex justify-between">
+                                            <span>Time:</span>
+                                            <span className="text-foreground font-medium">
+                                                {formatTime(bookingData.showTime)}
+                                            </span>
+                                        </div>
+                                    )}
                                     <div className="flex justify-between">
                                         <span>Hall:</span>
                                         <span className="text-foreground font-medium">
@@ -575,13 +751,15 @@ function CheckoutPage() {
                                         className="w-full"
                                         size="lg"
                                         onClick={handleConfirmBooking}
+                                        disabled={processing}
                                     >
-                                        Proceed to Checkout
+                                        {processing ? 'Processing...' : 'Proceed to Payment'}
                                     </Button>
                                     <Button
                                         variant="outline"
                                         className="w-full"
                                         onClick={handleChangeSeats}
+                                        disabled={processing}
                                     >
                                         Change Seats
                                     </Button>
@@ -600,4 +778,3 @@ function CheckoutPage() {
 }
 
 export default CheckoutPage;
-
