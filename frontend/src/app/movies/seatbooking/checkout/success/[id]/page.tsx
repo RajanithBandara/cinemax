@@ -6,7 +6,7 @@ import axios from 'axios';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { CheckCircle, Download, Home, Film } from 'lucide-react';
+import { CheckCircle, Download, Home, Film, Ticket, Mail } from 'lucide-react';
 
 const PAYMENT_BASE = process.env.NEXT_PUBLIC_PAYMENT_SERVICE_URL || 'http://localhost:4006';
 
@@ -55,7 +55,7 @@ const SuccessContent: React.FC = () => {
     const searchParams = useSearchParams();
     const params = useParams();
     const router = useRouter();
-    void params; // params is kept in case route param is needed later
+    void params;
 
     const orderId = searchParams.get('order_id');
     const amount = searchParams.get('payhere_amount');
@@ -67,7 +67,6 @@ const SuccessContent: React.FC = () => {
 
     useEffect(() => {
         const loadBookingDetails = async () => {
-            // Get booking details from localStorage
             const confirmedBooking = localStorage.getItem('confirmedBooking');
 
             if (confirmedBooking && orderId) {
@@ -92,13 +91,11 @@ const SuccessContent: React.FC = () => {
         }
     }, [orderId]);
 
-    // 🔒 Force-update MongoDB payment status to SUCCESS using the booking/order id.
-    // This runs on the frontend success page so DB updates even if PayHere webhook/redirect fails.
+    // Auto-update payment status
     useEffect(() => {
         const run = async () => {
             if (!orderId) return;
 
-            // Prevent double calls on rerenders.
             if (forceSuccess.status === 'updating' || forceSuccess.status === 'success') return;
 
             try {
@@ -106,7 +103,6 @@ const SuccessContent: React.FC = () => {
 
                 await axios.post(`${PAYMENT_BASE}/api/payments/force-success`, {
                     bookingId: orderId,
-                    // optional
                     paidAmount: amount ? Number(amount) : undefined
                 });
 
@@ -127,7 +123,6 @@ const SuccessContent: React.FC = () => {
         };
 
         run();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [orderId, amount]);
 
     // 💾 Save booking data to the database AFTER successful payment confirmation
@@ -276,7 +271,7 @@ const SuccessContent: React.FC = () => {
 
                         <Separator />
 
-                        {/* DB update status */}
+                        {/* DB Update Status */}
                         <div className="space-y-2">
                             {forceSuccess.status === 'updating' && (
                                 <div className="flex items-start gap-2 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
@@ -291,7 +286,7 @@ const SuccessContent: React.FC = () => {
                                 <div className="flex items-start gap-2 bg-green-50 border border-green-200 rounded-lg p-3">
                                     <CheckCircle className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
                                     <div className="text-sm">
-                                        <p className="font-semibold text-green-900">DB Updated</p>
+                                        <p className="font-semibold text-green-900">Payment Confirmed</p>
                                         <p className="text-green-700">{forceSuccess.message}</p>
                                     </div>
                                 </div>
@@ -300,19 +295,49 @@ const SuccessContent: React.FC = () => {
                                 <div className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-lg p-3">
                                     <CheckCircle className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
                                     <div className="text-sm">
-                                        <p className="font-semibold text-red-900">DB Update Failed</p>
+                                        <p className="font-semibold text-red-900">Update Failed</p>
                                         <p className="text-red-700">{forceSuccess.message}</p>
-                                        <Button
-                                            variant="outline"
-                                            className="mt-2"
-                                            onClick={() => setForceSuccess({ status: 'idle' })}
-                                        >
-                                            Retry
-                                        </Button>
                                     </div>
                                 </div>
                             )}
                         </div>
+
+                        {/* Email Status - Notification Popup Style */}
+                        {emailState.status !== 'idle' && (
+                            <>
+                                <Separator />
+                                <div className="space-y-2">
+                                    {emailState.status === 'sending' && (
+                                        <div className="flex items-start gap-2 bg-blue-50 border border-blue-200 rounded-lg p-3 animate-pulse">
+                                            <Mail className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0 animate-bounce" />
+                                            <div className="text-sm">
+                                                <p className="font-semibold text-blue-900">📧 Sending Email...</p>
+                                                <p className="text-blue-700">{emailState.message}</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                    {emailState.status === 'success' && (
+                                        <div className="flex items-start gap-2 bg-green-50 border border-green-200 rounded-lg p-3">
+                                            <Mail className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
+                                            <div className="text-sm">
+                                                <p className="font-semibold text-green-900">✅ Email Sent!</p>
+                                                <p className="text-green-700">{emailState.message}</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                    {emailState.status === 'error' && (
+                                        <div className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-lg p-3">
+                                            <Mail className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
+                                            <div className="text-sm">
+                                                <p className="font-semibold text-red-900">❌ Email Failed</p>
+                                                <p className="text-red-700">{emailState.message}</p>
+                                                <p className="text-xs text-red-600 mt-1">Don't worry, your booking is confirmed. You can download invoice and ticket below.</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </>
+                        )}
 
                         <Separator />
 
@@ -422,6 +447,7 @@ const SuccessContent: React.FC = () => {
 
                 {/* Action Buttons */}
                 <div className="space-y-3">
+                    {/* Download Invoice Button */}
                     <Button
                         onClick={handleDownloadInvoice}
                         className="w-full py-6 text-lg bg-blue-600 hover:bg-blue-700 shadow-lg"
@@ -429,6 +455,16 @@ const SuccessContent: React.FC = () => {
                     >
                         <Download className="mr-2 h-5 w-5" />
                         Download Invoice PDF
+                    </Button>
+
+                    {/* Download Ticket Button */}
+                    <Button
+                        onClick={handleDownloadTicket}
+                        className="w-full py-6 text-lg bg-red-600 hover:bg-red-700 shadow-lg"
+                        size="lg"
+                    >
+                        <Ticket className="mr-2 h-5 w-5" />
+                        Download Cinema Ticket
                     </Button>
 
                     <div className="grid grid-cols-2 gap-3">
