@@ -6,7 +6,7 @@ import axios from 'axios';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { CheckCircle, Download, Home, Film, Ticket, Mail } from 'lucide-react';
+import { CheckCircle, Download, Home, Film, Ticket } from 'lucide-react';
 
 const PAYMENT_BASE = process.env.NEXT_PUBLIC_PAYMENT_SERVICE_URL || 'http://localhost:4006';
 
@@ -221,11 +221,95 @@ const SuccessContent: React.FC = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [forceSuccess.status, bookingDetails, orderId]);
 
-    const handleDownloadInvoice = (): void => {
-        if (orderId && amount) {
-            window.location.href = `${PAYMENT_BASE}/api/invoices/download?bookingId=${orderId}&amount=${amount}`;
-        } else {
-            alert("Transaction details missing!");
+    // 📄 Download Invoice Handler
+    const handleDownloadInvoice = async (): Promise<void> => {
+        if (!orderId) {
+            alert("Booking ID is missing. Cannot download invoice.");
+            return;
+        }
+
+        try {
+            console.log(`📄 Downloading invoice for booking: ${orderId}`);
+            
+            const response = await axios.get(
+                `${PAYMENT_BASE}/api/invoices/download/${orderId}`,
+                { 
+                    responseType: 'blob',
+                    timeout: 30000
+                }
+            );
+
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `CinemaX_Invoice_${orderId}.pdf`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            
+            window.URL.revokeObjectURL(url);
+
+            console.log('✅ Invoice downloaded successfully');
+            
+        } catch (error: any) {
+            console.error('❌ Error downloading invoice:', error);
+            
+            if (error.response) {
+                console.error('Server error:', error.response.data);
+                alert(`Failed to download invoice: ${error.response.data.message || 'Server error'}`);
+            } else if (error.request) {
+                console.error('No response from server');
+                alert('Failed to download invoice: Server not responding.');
+            } else {
+                console.error('Error:', error.message);
+                alert(`Failed to download invoice: ${error.message}`);
+            }
+        }
+    };
+
+    // 🎫 Download Ticket Handler
+    const handleDownloadTicket = async (): Promise<void> => {
+        if (!orderId) {
+            alert("Booking ID is missing. Cannot download ticket.");
+            return;
+        }
+
+        try {
+            console.log(`🎫 Downloading ticket for booking: ${orderId}`);
+            
+            const response = await axios.get(
+                `${PAYMENT_BASE}/api/tickets/download/${orderId}`,
+                { 
+                    responseType: 'blob',
+                    timeout: 30000
+                }
+            );
+
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `CinemaX_Ticket_${orderId}.pdf`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            
+            window.URL.revokeObjectURL(url);
+
+            console.log('✅ Ticket downloaded successfully');
+            
+        } catch (error: any) {
+            console.error('❌ Error downloading ticket:', error);
+            
+            if (error.response) {
+                console.error('Server error:', error.response.data);
+                alert(`Failed to download ticket: ${error.response.data.message || 'Server error'}`);
+            } else if (error.request) {
+                console.error('No response from server');
+                alert('Failed to download ticket: Server not responding.');
+            } else {
+                console.error('Error:', error.message);
+                alert(`Failed to download ticket: ${error.message}`);
+            }
         }
     };
 
@@ -302,43 +386,7 @@ const SuccessContent: React.FC = () => {
                             )}
                         </div>
 
-                        {/* Email Status - Notification Popup Style */}
-                        {emailState.status !== 'idle' && (
-                            <>
-                                <Separator />
-                                <div className="space-y-2">
-                                    {emailState.status === 'sending' && (
-                                        <div className="flex items-start gap-2 bg-blue-50 border border-blue-200 rounded-lg p-3 animate-pulse">
-                                            <Mail className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0 animate-bounce" />
-                                            <div className="text-sm">
-                                                <p className="font-semibold text-blue-900">📧 Sending Email...</p>
-                                                <p className="text-blue-700">{emailState.message}</p>
-                                            </div>
-                                        </div>
-                                    )}
-                                    {emailState.status === 'success' && (
-                                        <div className="flex items-start gap-2 bg-green-50 border border-green-200 rounded-lg p-3">
-                                            <Mail className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
-                                            <div className="text-sm">
-                                                <p className="font-semibold text-green-900">✅ Email Sent!</p>
-                                                <p className="text-green-700">{emailState.message}</p>
-                                            </div>
-                                        </div>
-                                    )}
-                                    {emailState.status === 'error' && (
-                                        <div className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-lg p-3">
-                                            <Mail className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
-                                            <div className="text-sm">
-                                                <p className="font-semibold text-red-900">❌ Email Failed</p>
-                                                <p className="text-red-700">{emailState.message}</p>
-                                                <p className="text-xs text-red-600 mt-1">Don't worry, your booking is confirmed. You can download invoice and ticket below.</p>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            </>
-                        )}
-
+                        
                         <Separator />
 
                         {/* Booking Details */}
@@ -427,17 +475,6 @@ const SuccessContent: React.FC = () => {
                                         >
                                             Retry Save
                                         </Button>
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Email Notification */}
-                            {bookingSave.status === 'success' && (
-                                <div className="flex items-start gap-2 bg-purple-50 border border-purple-200 rounded-lg p-3">
-                                    <CheckCircle className="w-5 h-5 text-purple-600 mt-0.5 flex-shrink-0" />
-                                    <div className="text-sm">
-                                        <p className="font-semibold text-purple-900">Email Notification</p>
-                                        <p className="text-purple-700">Confirmation email will be sent shortly</p>
                                     </div>
                                 </div>
                             )}
