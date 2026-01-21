@@ -81,6 +81,7 @@ type Hall = {
     };
 };
 
+
 function CheckoutPage() {
     const params = useParams();
     const router = useRouter();
@@ -413,33 +414,39 @@ function CheckoutPage() {
             console.log('🚀 Opening PayHere gateway:', payment);
 
             // Check if PayHere is loaded
-            if (typeof (window as any).payhere === 'undefined') {
+            if (typeof (window as unknown as { payhere?: unknown }).payhere === 'undefined') {
                 throw new Error('PayHere library not loaded. Please refresh the page.');
             }
 
             // Trigger PayHere popup
-            (window as any).payhere.startPayment(payment);
+            (window as unknown as {
+                payhere: { startPayment: (payment: unknown) => void }
+            }).payhere.startPayment(payment);
 
             // PayHere callback handlers
-            (window as any).payhere.onCompleted = function (orderId: string) {
+            (window as unknown as {
+                payhere: { onCompleted: (orderId: string) => void }
+            }).payhere.onCompleted = function (orderId: string) {
                 console.log("✅ Payment completed for:", orderId);
-                
+
                 alert(`✅ Payment Successful!\n\nBooking ID: ${orderId}\n\nRedirecting...`);
-                
+
                 // Clear localStorage
                 localStorage.removeItem('pendingBooking');
-                
+
                 // Redirect to success page
                 window.location.href = `/movies/seatbooking/checkout/success/${movieId}?order_id=${orderId}&payhere_amount=${paymentData.amount}`;
             };
 
-            (window as any).payhere.onDismissed = function () {
+            (window as unknown as { payhere: { onDismissed: () => void } }).payhere.onDismissed = function () {
                 console.log("⚠️ Payment dismissed");
                 alert("⚠️ Payment was cancelled. You can try again.");
                 setProcessing(false);
             };
 
-            (window as any).payhere.onError = function (error: string) {
+            (window as unknown as {
+                payhere: { onError: (error: string) => void }
+            }).payhere.onError = function (error: string) {
                 console.error("❌ Payment error:", error);
                 alert(`❌ Payment Error:\n\n${error}\n\nPlease try again.`);
                 setError("Payment processing failed: " + error);
@@ -449,16 +456,16 @@ function CheckoutPage() {
         } else {
             throw new Error(response.data.error || 'Payment initiation failed');
         }
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error('❌ Error processing payment:', error);
-        
+
         let errorMessage = 'Failed to process payment. Please try again.';
         if (axios.isAxiosError(error)) {
             errorMessage = error.response?.data?.error || error.response?.data?.message || error.message;
         } else if (error instanceof Error) {
             errorMessage = error.message;
         }
-        
+
         setError(errorMessage);
         alert(`❌ Payment Error:\n\n${errorMessage}`);
         setProcessing(false);

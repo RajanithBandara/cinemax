@@ -5,6 +5,7 @@ const cors = require("cors");
 const showRoutes = require("./routes/showRoutes");
 const seatRoutes = require("./routes/seatRoutes");
 const bookingRoutes = require("./routes/bookingRoutes");
+const simpleBookingRoutes = require("./routes/simpleBookingRoutes");
 
 const app = express();
 const port = process.env.PORT || 4005;
@@ -38,6 +39,7 @@ app.get("/health", (req, res) => {
 app.use("/api/shows", showRoutes);
 app.use("/api/seats", seatRoutes);
 app.use("/api/bookings", bookingRoutes);
+app.use("/api/simple-bookings", simpleBookingRoutes);
 
 // 404 handlernp
 app.use((req, res) => {
