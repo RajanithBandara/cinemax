@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,9 +15,7 @@ interface Manager { _id: string; firstName: string; lastName: string; email: str
 interface ErrorData { error: string; }
 
 export default function AddCinemaManagerPage() {
-    const router = useRouter();
     const [loading, setLoading] = useState(false);
-    const [authorized, setAuthorized] = useState(false);
     const [managers, setManagers] = useState<Manager[]>([]);
     const [searchQuery, setSearchQuery] = useState("");
     const [formData, setFormData] = useState({
@@ -33,23 +30,15 @@ export default function AddCinemaManagerPage() {
     const AuthURL = process.env.NEXT_PUBLIC_AUTH_URL;
 
     useEffect(() => {
-        const role = localStorage.getItem("role");
-        const token = localStorage.getItem("auth-token"); 
-        
-        if (!token || role !== "admin") {
-            toast.error("Access Denied. Admins Only!");
-            router.push("/");
-        } else {
-            setAuthorized(true);
-            fetchManagers();
-        }
-    }, [router]);
+        fetchManagers();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const fetchManagers = async () => {
         const token = localStorage.getItem("auth-token");
         try {
             const res = await axios.get(`${AuthURL}/users/managers`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: token ? { Authorization: `Bearer ${token}` } : undefined
             });
             setManagers(res.data);
         } catch (error) {
@@ -69,7 +58,7 @@ export default function AddCinemaManagerPage() {
             const res = await axios.post(
                 `${AuthURL}/users/addmanager`,
                 formData,
-                { headers: { Authorization: `Bearer ${token}` } }
+                { headers: token ? { Authorization: `Bearer ${token}` } : undefined }
             );
             toast.success(res.data.message || "Manager Added Successfully!");
             setFormData({ firstName: "", lastName: "", email: "", password: "", confirmPassword: "", role: "cinemamanager" });
@@ -90,7 +79,7 @@ export default function AddCinemaManagerPage() {
         const token = localStorage.getItem("auth-token");
         try {
             const res = await axios.delete(`${AuthURL}/users/${id}`, {
-                headers: { Authorization: `Bearer ${token}` }
+                headers: token ? { Authorization: `Bearer ${token}` } : undefined
             });
             toast.success(res.data.message || "Manager deleted successfully!");
             fetchManagers();
@@ -104,7 +93,6 @@ export default function AddCinemaManagerPage() {
         m.email.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
-    if (!authorized) return null;
 
     return (
         <div className="w-full h-screen lg:overflow-hidden max-lg:h-auto max-lg:overflow-auto bg-background p-4 md:p-10 flex flex-col font-sans">
