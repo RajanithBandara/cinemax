@@ -320,3 +320,13 @@ export async function updateMyProfile(req, res) {
         return res.status(500).json({ error: "Server error" });
     }
 }
+
+export async function userCount(req, res) {
+    try {
+        const count = await User.estimatedDocumentCount();
+        res.status(200).json({ count });
+    } catch (error) {
+        console.error("Error fetching user count:", error);
+        res.status(500).json({ error: "Failed to fetch user count" });
+    }
+}

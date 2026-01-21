@@ -1,18 +1,20 @@
+
 {
   "name": "backend",
   "version": "1.0.0",
   "scripts": {
     "install-all": "npm install && cd services/analytics-service && npm install && cd ../auth-service && npm install && cd ../cinema-booking-service && npm install && cd ../hall-management-service && npm install && cd ../movies-management-service && npm install && cd ../payment-service && npm install && cd ../review-ratings-service && npm install && cd ../../frontend && npm install",
+    "analytics-service": "cd services/analytics-service && npm run dev",
     "auth-service": "cd services/auth-service && npm run dev",
     "cinema-booking-service": "cd services/cinema-booking-service && npm run dev",
     "hall-service": "cd services/hall-management-service && npm run dev",
     "movies-service": "cd services/movies-management-service && npm run dev",
     "payment-service": "cd services/payment-service && npm run dev",
     "review-service": "cd services/review-ratings-service && npm run dev",
-    "backend": "concurrently --kill-others-on-fail \"npm run auth-service\" \"npm run cinema-booking-service\" \"npm run hall-service\" \"npm run movies-service\" \"npm run payment-service\" \"npm run review-service\"",
+    "backend": "concurrently --kill-others-on-fail \"npm run analytics-service\" \"npm run auth-service\" \"npm run cinema-booking-service\" \"npm run hall-service\" \"npm run movies-service\" \"npm run payment-service\" \"npm run review-service\"",
     "frontend": "cd ../frontend && npm run dev",
     "dev": "concurrently --kill-others-on-fail \"npm run backend\"",
-    "start:nodemon": "cd services && concurrently --kill-others-on-fail \"nodemon --watch auth-service --cwd auth-service --ext js,ts,json --exec npm run dev\" \"nodemon --watch cinema-booking-service --cwd cinema-booking-service --ext js,ts,json --exec npm run dev\" \"nodemon --watch hall-management-service --cwd hall-management-service --ext js,ts,json --exec npm run dev\" \"nodemon --watch movies-management-service --cwd movies-management-service --ext js,ts,json --exec npm run dev\" \"nodemon --watch payment-service --cwd payment-service --ext js,ts,json --exec npm run dev\" \"nodemon --watch review-ratings-service --cwd review-ratings-service --ext js,ts,json --exec npm run dev\""
+    "start:nodemon": "cd services && concurrently --kill-others-on-fail \"nodemon --watch analytics-service --cwd analytics-service --ext js,ts,json --exec npm run dev\" \"nodemon --watch auth-service --cwd auth-service --ext js,ts,json --exec npm run dev\" \"nodemon --watch cinema-booking-service --cwd cinema-booking-service --ext js,ts,json --exec npm run dev\" \"nodemon --watch hall-management-service --cwd hall-management-service --ext js,ts,json --exec npm run dev\" \"nodemon --watch movies-management-service --cwd movies-management-service --ext js,ts,json --exec npm run dev\" \"nodemon --watch payment-service --cwd payment-service --ext js,ts,json --exec npm run dev\" \"nodemon --watch review-ratings-service --cwd review-ratings-service --ext js,ts,json --exec npm run dev\""
   },
   "devDependencies": {
     "concurrently": "^8.2.2",
