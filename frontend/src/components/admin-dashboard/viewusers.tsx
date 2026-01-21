@@ -1,6 +1,5 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -14,48 +13,42 @@ import toast from "react-hot-toast";
 interface UserData { _id: string; firstName: string; lastName: string; email: string; isBlocked: boolean; }
 
 export default function AllUsersPage() {
-  const router = useRouter();
   const [users, setUsers] = useState<UserData[]>([]);
   const [blockedUsers, setBlockedUsers] = useState<UserData[]>([]);
-  const [authorized, setAuthorized] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   const AuthURL = process.env.NEXT_PUBLIC_AUTH_URL;
 
   const fetchData = useCallback(async () => {
     const token = localStorage.getItem("auth-token");
-    if (!token) return;
     try {
       const [usersRes, blockedRes] = await Promise.all([
-        axios.get(`${AuthURL}/users/all-users`, { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get(`${AuthURL}/users/blocked-users`, { headers: { Authorization: `Bearer ${token}` } })
+        axios.get(`${AuthURL}/users/all-users`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined
+        }),
+        axios.get(`${AuthURL}/users/blocked-users`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined
+        })
       ]);
       setUsers(usersRes.data.filter((u: UserData) => !u.isBlocked));
       setBlockedUsers(blockedRes.data);
-      setAuthorized(true);
     } catch {
       toast.error("Failed to load data");
-      router.push("/");
     }
-  }, [router, AuthURL]);
+  }, [AuthURL]);
 
   useEffect(() => {
-    const role = localStorage.getItem("role");
-    const token = localStorage.getItem("auth-token");
-    if (!token || role !== "admin") {
-      toast.error("Access Denied!");
-      router.push("/");
-    } else {
-      (async () => { await fetchData(); })();
-    }
-  }, [router, fetchData]);
+    fetchData();
+  }, [fetchData]);
 
   const handleBlockToggle = async (id: string) => {
     const token = localStorage.getItem("auth-token");
     try {
-      const res = await axios.put(`${AuthURL}/users/block/${id}`, {}, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await axios.put(
+        `${AuthURL}/users/block/${id}`,
+        {},
+        { headers: token ? { Authorization: `Bearer ${token}` } : undefined }
+      );
       toast.success(res.data.message);
       fetchData();
     } catch {
@@ -67,7 +60,7 @@ export default function AllUsersPage() {
     const token = localStorage.getItem("auth-token");
     try {
       const res = await axios.delete(`${AuthURL}/users/${id}`, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined
       });
       toast.success(res.data.message || "User deleted successfully!");
       fetchData();
@@ -84,7 +77,6 @@ export default function AllUsersPage() {
     `${u.firstName} ${u.lastName} ${u.email}`.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  if (!authorized) return null;
 
   return (
     <div className="w-full h-screen lg:overflow-hidden max-lg:h-auto max-lg:overflow-auto bg-background p-4 md:p-10 flex flex-col font-sans text-left">
