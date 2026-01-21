@@ -2,6 +2,7 @@
 import { Film } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Facebook, Instagram, Twitter, Youtube } from "lucide-react";
+import Link from "next/link";
 
 export default function LandingPage() {
   return (
@@ -25,9 +26,11 @@ export default function LandingPage() {
               <button className="text-[#FBFBFB]/80 hover:text-[#FACE68] transition">
                 Home
               </button>
-              <button className="text-[#FBFBFB]/80 hover:text-[#FACE68] transition">
+              <Link 
+                href="/movies" 
+                className="text-[#FBFBFB]/80 hover:text-[#FACE68] transition">
                 Movies
-              </button>
+              </Link>
               <button className="text-[#FBFBFB]/80 hover:text-[#FACE68] transition">
                 Cinema
               </button>
@@ -35,9 +38,11 @@ export default function LandingPage() {
 
             {/* Right actions */}
             <div className="flex items-center gap-3">
+              <Link href="/signin">
               <Button className="bg-[#4C763B] text-[#FBFBFB] hover:bg-[#4C763B]/90">
                 Sign In
               </Button>
+              </Link>
             </div>
           </div>
         </div>
@@ -45,13 +50,6 @@ export default function LandingPage() {
 
       {/* Hero */}
       <main>
-        {/* Changes: 
-            1. min-h-screen: Mobile වලට safe.
-            2. lg:h-screen: Desktop වලට full height.
-            3. py-20: Mobile වලදී උඩින් සහ යටින් ඉඩක්.
-            4. lg:py-0: Desktop වලදී padding අයින් කරලා flex වලින් center කරනවා.
-            5. lg:pb-40: Desktop වලදී විතරක් පහලින් ලොකු ඉඩක් තියලා content එක උඩට ගන්නවා.
-        */}
         <section className="relative min-h-screen lg:h-screen flex items-center py-20 lg:py-0 lg:pb-15">
           
           {/* Background glow */}
@@ -77,9 +75,10 @@ export default function LandingPage() {
                 </p>
 
                 <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                  <button className="rounded-md bg-[#4C763B] px-8 py-4 text-sm font-bold uppercase tracking-wider text-white hover:bg-[#4C763B]/90 transition shadow-lg shadow-[#4C763B]/20">
+                  <Link 
+                    href="/movies"  className="rounded-md bg-[#4C763B] px-8 py-4 text-sm font-bold uppercase tracking-wider text-white hover:bg-[#4C763B]/90 transition shadow-lg shadow-[#4C763B]/20">
                     Book Movie
-                  </button>
+                  </Link>
                 </div>
               </div>
 
