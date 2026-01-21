@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Clock } from "lucide-react";
+import { Clock, Film, RefreshCcw } from "lucide-react";
 
 const MOVIES_BASE =
     process.env.NEXT_PUBLIC_MOVIES_SERVICE_URL || "http://localhost:4004";
@@ -27,7 +27,7 @@ type Pricing = {
 
 type MovieImage = {
     _id?: string;
-    url?: string; // NOTE: make optional because sometimes API may omit
+    url?: string;
     key?: string;
     type: "poster" | "banner" | "thumbnail" | "gallery";
     isPrimary?: boolean;
@@ -111,7 +111,7 @@ function asImages(v: unknown): MovieImage[] | undefined {
     const images = v
         .filter(isRecord)
         .map((img) => {
-            const url = asString(img.url); // may be missing sometimes
+            const url = asString(img.url);
             const key = asString(img.key);
             const type = asString(img.type);
 
@@ -274,33 +274,40 @@ export default function MoviesListing() {
     }
 
     return (
-        <div className="min-h-screen bg-[#0a0a0a] text-white">
-            <div className="mx-auto max-w-7xl px-6 py-8">
-                <div className="flex items-center justify-between mb-8">
-                    <div>
-                        <h1 className="text-4xl font-bold mb-2">NOW SHOWING</h1>
-                        <div className="h-1 w-20 bg-yellow-500"></div>
-                        {pagination && (
-                            <p className="text-sm text-gray-400 mt-4">
-                                Showing{" "}
-                                <span className="text-white font-semibold">{movies.length} movies</span>{" "}
-                                currently in cinemas
-                            </p>
-                        )}
+        <div className="w-full min-h-screen bg-background p-4 md:p-10 flex flex-col font-sans">
+            <div className="max-w-7xl mx-auto w-full flex flex-col h-full space-y-8">
+
+                {/* Header Section - Matches User Management Style */}
+                <div className="border-b border-border pb-4 flex items-end justify-between gap-4 shrink-0">
+                    <div className="text-left">
+                        <h1 className="text-2xl md:text-4xl font-extrabold tracking-tight text-primary flex items-center gap-3 text-left">
+                            <Film className="size-8 md:size-10 text-primary" /> Movies
+                        </h1>
+                        <p className="text-muted-foreground text-sm md:text-lg mt-1 font-medium text-left">
+                            Browse currently showing movies in your cinemas.
+                        </p>
                     </div>
-                    <Button
-                        onClick={load}
-                        disabled={loading}
-                        className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6"
-                    >
-                        REFRESH
-                    </Button>
+                    <div className="flex flex-col md:flex-row items-end gap-3">
+                        {pagination && (
+                            <div className="h-9 px-5 flex items-center justify-center text-sm font-bold bg-white border border-border text-primary shadow-sm rounded-full">
+                                {movies.length} Movies Active
+                            </div>
+                        )}
+                        <Button
+                            onClick={load}
+                            disabled={loading}
+                            className="h-9 px-4 font-bold rounded-full bg-primary hover:bg-slate-800 text-white transition-colors flex items-center gap-2"
+                        >
+                            <RefreshCcw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+                            {loading ? "Refreshing..." : "Refresh"}
+                        </Button>
+                    </div>
                 </div>
 
                 {error && (
-                    <div className="mb-6 rounded-lg border border-red-900 bg-red-950/30 p-4">
-                        <p className="text-sm text-red-400">
-                            <span className="font-semibold">Error:</span> {error}
+                    <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-4">
+                        <p className="text-sm text-destructive font-medium flex items-center gap-2">
+                            <span className="font-bold">Error:</span> {error}
                         </p>
                     </div>
                 )}
@@ -308,16 +315,17 @@ export default function MoviesListing() {
                 {loading ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                         {[...Array(8)].map((_, i) => (
-                            <div key={i} className="animate-pulse">
-                                <div className="bg-gray-800 rounded-lg aspect-[2/3] mb-3"></div>
-                                <div className="h-4 bg-gray-800 rounded w-3/4 mb-2"></div>
-                                <div className="h-3 bg-gray-800 rounded w-1/2"></div>
+                            <div key={i} className="bg-white rounded-2xl p-4 border border-border shadow-sm animate-pulse">
+                                <div className="bg-slate-200 rounded-xl aspect-[2/3] mb-4"></div>
+                                <div className="h-4 bg-slate-200 rounded-full w-3/4 mb-2"></div>
+                                <div className="h-3 bg-slate-200 rounded-full w-1/2"></div>
                             </div>
                         ))}
                     </div>
                 ) : movies.length === 0 ? (
-                    <div className="text-center py-20">
-                        <p className="text-gray-400 text-lg">No movies found.</p>
+                    <div className="flex flex-col items-center justify-center py-20 bg-white rounded-3xl border border-border border-dashed">
+                        <Film className="size-12 text-slate-300 mb-4" />
+                        <p className="text-muted-foreground text-lg font-medium">No movies found.</p>
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -326,29 +334,19 @@ export default function MoviesListing() {
                             const lowestPrice = getLowestPrice(m.pricing);
                             const imageUrl = getMovieImage(m);
 
-                            // Debug log first movie only
-                            if (idx === 0) {
-                                console.log("🎬 First Movie Debug:", {
-                                    title: m.title,
-                                    images: m.images,
-                                    selectedImageUrl: imageUrl,
-                                    CDN_BASE,
-                                });
-                            }
-
                             return (
                                 <div
                                     key={key}
-                                    className="group cursor-pointer"
+                                    className="group cursor-pointer bg-white rounded-2xl border border-border shadow-sm hover:shadow-lg hover:border-slate-300 transition-all duration-300 p-4 flex flex-col h-full"
                                     onClick={() => handleMovieClick(m)}
                                 >
                                     {/* Movie Poster */}
-                                    <div className="relative overflow-hidden rounded-lg mb-3 aspect-[2/3] bg-gray-900">
+                                    <div className="relative overflow-hidden rounded-xl mb-4 aspect-[2/3] bg-slate-100 border border-slate-100">
                                         {imageErrors.has(key) || imageUrl === "/placeholder-movie.jpg" ? (
-                                            <div className="w-full h-full flex items-center justify-center bg-gray-800">
+                                            <div className="w-full h-full flex items-center justify-center bg-slate-50 text-slate-400">
                                                 <div className="text-center p-4">
-                                                    <p className="text-gray-400 text-sm mb-2">📽️</p>
-                                                    <p className="text-gray-500 text-xs">{m.title}</p>
+                                                    <Film className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                                                    <p className="text-xs font-medium">{m.title}</p>
                                                 </div>
                                             </div>
                                         ) : (
@@ -358,7 +356,7 @@ export default function MoviesListing() {
                                                 fill
                                                 unoptimized
                                                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                                                className="object-cover transition-transform duration-300 group-hover:scale-105"
+                                                className="object-cover transition-transform duration-500 group-hover:scale-105"
                                                 onError={() => {
                                                     console.error(`❌ Failed to load image for ${m.title}:`, imageUrl);
                                                     setImageErrors((prev) => new Set(prev).add(key));
@@ -369,66 +367,57 @@ export default function MoviesListing() {
                                         {/* Hall Badge */}
                                         <div className="absolute top-3 left-3 flex flex-col gap-2">
                                             {m.hallcode && (
-                                                <span className="bg-black/80 text-white text-xs font-bold px-2 py-1 rounded">
-                          {m.hallcode}
-                        </span>
+                                                <span className="bg-slate-900/90 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-1 rounded-lg shadow-sm">
+                                                    {m.hallcode}
+                                                </span>
                                             )}
                                         </div>
 
                                         {/* Rating Badge */}
                                         {typeof m.rating === "number" && (
-                                            <div className="absolute top-3 right-3 bg-yellow-500 text-black font-bold text-sm px-2 py-1 rounded flex items-center gap-1">
-                                                ⭐ {m.rating}
+                                            <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-sm text-slate-800 font-bold text-xs px-2 py-1 rounded-lg shadow-sm border border-slate-100 flex items-center gap-1">
+                                                <span className="text-yellow-500">⭐</span> {m.rating}
                                             </div>
                                         )}
 
                                         {/* Hover Overlay */}
-                                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
-                                            <Button className="w-full bg-green-700 hover:bg-green-800 text-white font-semibold mb-2">
-                                                VIEW SHOWTIMES
+                                        <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3 gap-2">
+                                            <Button className="w-full bg-white/95 hover:bg-white text-slate-900 font-bold rounded-xl h-10 shadow-lg border-0">
+                                                View Details
                                             </Button>
-                                            <Button className="w-full bg-yellow-500 hover:bg-yellow-600 text-black font-semibold">
-                                                BOOK NOW
+                                            <Button className="w-full bg-primary hover:bg-primary/90 text-white font-bold rounded-xl h-10 shadow-lg border-0">
+                                                Book Now
                                             </Button>
                                         </div>
                                     </div>
 
                                     {/* Movie Info */}
-                                    <div className="space-y-2">
-                                        <div className="flex items-start justify-between gap-2">
-                                            <div className="flex-1">
-                                                <div className="flex items-center gap-2 mb-1">
-                                                    {m.genre.slice(0, 2).map((g) => (
-                                                        <span key={g} className="text-xs text-gray-400 uppercase">
-                              {g}
-                            </span>
-                                                    ))}
-                                                </div>
-                                                <h3 className="font-bold text-base leading-tight group-hover:text-yellow-500 transition-colors">
-                                                    {m.title}
-                                                </h3>
+                                    <div className="flex flex-col flex-grow space-y-2">
+                                        <div className="flex-1">
+                                            <div className="flex flex-wrap gap-1 mb-2">
+                                                {m.genre.slice(0, 2).map((g) => (
+                                                    <span key={g} className="text-[10px] font-semibold text-slate-500 uppercase bg-slate-100 px-2 py-0.5 rounded-md">
+                                                        {g}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                            <h3 className="font-bold text-lg leading-tight text-slate-800 group-hover:text-primary transition-colors line-clamp-2">
+                                                {m.title}
+                                            </h3>
+                                        </div>
+
+                                        <div className="pt-2 border-t border-slate-100 flex items-center justify-between mt-auto">
+                                            <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                                                <Clock className="w-3.5 h-3.5" />
+                                                <span>{m.duration}m</span>
                                             </div>
 
-                                            {typeof m.rating === "number" && (
-                                                <div className="flex items-center gap-1 text-yellow-500 text-sm font-semibold">
-                                                    <span>⭐</span>
-                                                    <span>{m.rating}</span>
+                                            {lowestPrice && (
+                                                <div className="text-sm font-bold text-primary bg-slate-50 px-2 py-1 rounded-lg">
+                                                    {lowestPrice}
                                                 </div>
                                             )}
                                         </div>
-
-                                        <div className="flex items-center gap-3 text-xs text-gray-400">
-                                            <div className="flex items-center gap-1">
-                                                <Clock className="w-3 h-3" />
-                                                <span>{m.duration}m</span>
-                                            </div>
-                                        </div>
-
-                                        {lowestPrice && (
-                                            <div className="text-sm font-semibold text-yellow-500">
-                                                {lowestPrice}
-                                            </div>
-                                        )}
                                     </div>
                                 </div>
                             );
@@ -438,12 +427,12 @@ export default function MoviesListing() {
 
                 {/* Load More Button */}
                 {!loading && movies.length > 0 && (
-                    <div className="flex justify-center mt-12">
+                    <div className="flex justify-center pt-4 pb-8">
                         <Button
                             variant="outline"
-                            className="border-gray-700 text-white hover:bg-gray-800 px-8 py-6 text-base"
+                            className="bg-white border-border text-slate-700 hover:bg-slate-50 hover:text-slate-900 px-8 py-6 text-base font-semibold rounded-2xl shadow-sm"
                         >
-                            LOAD MORE MOVIES
+                            Load More Movies
                         </Button>
                     </div>
                 )}
