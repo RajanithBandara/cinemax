@@ -3,11 +3,26 @@ const dotenv = require('dotenv');
 dotenv.config();
 const app = require('./src/app');
 const connectDatabase = require('./src/config/database');
+const http = require('http');
+const { Server } = require('socket.io');
+const { setupSeatSocket } = require('./src/socket/seatSocket');
 
 const PORT = process.env.PORT || 3000;
 
 // Connect to database
 connectDatabase();
+
+// Create HTTP server
+const server = http.createServer(app);
+
+// Setup Socket.IO with CORS
+const io = new Server(server, {
+  cors: {
+    origin: FRONTEND_URL,
+    methods: ['GET', 'POST'],
+    credentials: true
+  }
+});
 
 // Start server
 const server = app.listen(PORT, () => {

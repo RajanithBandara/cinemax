@@ -1,6 +1,9 @@
-const SimpleBooking = require('../models/SimpleBooking');
+const SeatBooking = require('../models/SimpleBooking');
+const { broadcastSeatUpdate } = require('../socket/seatSocket');
 
 class SimpleBookingController {
+
+  // Create simple booking
   async createSimpleBooking(req, res) {
     try {
       const bookingData = req.body;
@@ -9,7 +12,7 @@ class SimpleBookingController {
 
       // Validate required fields
       const requiredFields = ['bookingNumber', 'userId', 'userName', 'userEmail', 'movieTitle', 'seats'];
-      const missingFields = requiredFields.filter(field => !bookingData[field]);
+      const missingFields = requiredFields.filter(field => bookingData[field] === undefined || bookingData[field] === null);
 
       if (missingFields.length > 0) {
         return res.status(400).json({
@@ -18,8 +21,16 @@ class SimpleBookingController {
         });
       }
 
+      // seats must be an array with at least 1 seat
+      if (!Array.isArray(bookingData.seats) || bookingData.seats.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'seats must be a non-empty array'
+        });
+      }
+
       // Check if booking already exists
-      const existingBooking = await SimpleBooking.findOne({
+      const existingBooking = await SeatBooking.findOne({
         bookingNumber: bookingData.bookingNumber
       });
 
@@ -32,38 +43,57 @@ class SimpleBookingController {
         });
       }
 
-      // Create the booking with ONLY the user's booked seats
-      const booking = await SimpleBooking.create({
+      // Create the booking
+      const booking = await SeatBooking.create({
         bookingNumber: bookingData.bookingNumber,
         transactionId: bookingData.transactionId || bookingData.bookingNumber,
+
         userId: bookingData.userId,
         userName: bookingData.userName,
         userEmail: bookingData.userEmail,
         userPhone: bookingData.userPhone || 'N/A',
+
         movieId: bookingData.movieId || bookingData.bookingNumber,
         movieTitle: bookingData.movieTitle,
         cinemaHall: bookingData.cinemaHall || 'N/A',
         showDate: bookingData.showDate || new Date().toISOString(),
         showTime: bookingData.showTime || '00:00',
-        seats: bookingData.seats, // Only the booked seats array
+
+        seats: bookingData.seats,
         totalSeats: bookingData.totalSeats || bookingData.seats.length,
+
         totalAmount: bookingData.totalAmount || 0,
         paymentMethod: bookingData.paymentMethod || 'credit_card',
         paymentStatus: bookingData.paymentStatus || 'completed',
+
         bookingStatus: 'confirmed',
-        bookingDate: bookingData.bookingDate || new Date()
+        bookingDate: bookingData.bookingDate || new Date(),
+
+        isActive: true
       });
 
       console.log('✅ Simple booking created successfully:', booking.bookingNumber);
 
-      res.status(201).json({
+      // Broadcast seat update to all connected clients
+      const io = req.app.get('io');
+      if (io) {
+        await broadcastSeatUpdate(io, {
+          movieId: booking.movieId,
+          cinemaHall: booking.cinemaHall,
+          showDate: booking.showDate,
+          showTime: booking.showTime
+        });
+      }
+
+      return res.status(201).json({
         success: true,
         message: 'Booking created successfully',
         data: booking
       });
+
     } catch (error) {
       console.error('❌ Error creating simple booking:', error);
-      res.status(500).json({
+      return res.status(500).json({
         success: false,
         message: error.message || 'Failed to create booking'
       });
@@ -75,7 +105,7 @@ class SimpleBookingController {
     try {
       const { bookingNumber } = req.params;
 
-      const booking = await SimpleBooking.findOne({
+      const booking = await SeatBooking.findOne({
         bookingNumber,
         isActive: true
       });
@@ -87,12 +117,13 @@ class SimpleBookingController {
         });
       }
 
-      res.status(200).json({
+      return res.status(200).json({
         success: true,
         data: booking
       });
+
     } catch (error) {
-      res.status(500).json({
+      return res.status(500).json({
         success: false,
         message: error.message
       });
@@ -104,18 +135,19 @@ class SimpleBookingController {
     try {
       const { userId } = req.params;
 
-      const bookings = await SimpleBooking.find({
+      const bookings = await SeatBooking.find({
         userId,
         isActive: true
       }).sort({ bookingDate: -1 });
 
-      res.status(200).json({
+      return res.status(200).json({
         success: true,
         count: bookings.length,
         data: bookings
       });
+
     } catch (error) {
-      res.status(500).json({
+      return res.status(500).json({
         success: false,
         message: error.message
       });
@@ -125,18 +157,18 @@ class SimpleBookingController {
   // Get all bookings (admin)
   async getAllBookings(req, res) {
     try {
-      const page = parseInt(req.query.page) || 1;
-      const limit = parseInt(req.query.limit) || 20;
+      const page = parseInt(req.query.page, 10) || 1;
+      const limit = parseInt(req.query.limit, 10) || 20;
       const skip = (page - 1) * limit;
 
-      const bookings = await SimpleBooking.find({ isActive: true })
-        .sort({ bookingDate: -1 })
-        .skip(skip)
-        .limit(limit);
+      const bookings = await SeatBooking.find({ isActive: true })
+          .sort({ bookingDate: -1 })
+          .skip(skip)
+          .limit(limit);
 
-      const total = await SimpleBooking.countDocuments({ isActive: true });
+      const total = await SeatBooking.countDocuments({ isActive: true });
 
-      res.status(200).json({
+      return res.status(200).json({
         success: true,
         count: bookings.length,
         total,
@@ -144,8 +176,9 @@ class SimpleBookingController {
         totalPages: Math.ceil(total / limit),
         data: bookings
       });
+
     } catch (error) {
-      res.status(500).json({
+      return res.status(500).json({
         success: false,
         message: error.message
       });
@@ -157,7 +190,7 @@ class SimpleBookingController {
     try {
       const { bookingNumber } = req.params;
 
-      const booking = await SimpleBooking.findOne({
+      const booking = await SeatBooking.findOne({
         bookingNumber,
         isActive: true
       });
@@ -180,13 +213,25 @@ class SimpleBookingController {
       booking.cancelledAt = new Date();
       await booking.save();
 
-      res.status(200).json({
+      // Broadcast seat update to all connected clients
+      const io = req.app.get('io');
+      if (io) {
+        await broadcastSeatUpdate(io, {
+          movieId: booking.movieId,
+          cinemaHall: booking.cinemaHall,
+          showDate: booking.showDate,
+          showTime: booking.showTime
+        });
+      }
+
+      return res.status(200).json({
         success: true,
         message: 'Booking cancelled successfully',
         data: booking
       });
+
     } catch (error) {
-      res.status(500).json({
+      return res.status(500).json({
         success: false,
         message: error.message
       });
