@@ -34,7 +34,11 @@ const userSchema = new mongoose.Schema({
     isEmailVerified : {
         type : Boolean,
         default : false,    
-    }
+    },
+    preferredMovieCategories: {
+        type: [String],
+        default: [],
+    },
 });
 
 const User = mongoose.model('User', userSchema);
