@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
-    "test": "echo \"No tests yet\" && exit 0",
+    "test": "cross-env NODE_ENV=test jest",
     "lint": "echo \"(optional) add eslint\"",
     "docker:up": "docker compose up --build",
     "docker:down": "docker compose down"
@@ -22,6 +22,9 @@
     "morgan": "^1.10.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.4"
+    "cross-env": "^7.0.3",
+    "jest": "^30.2.0",
+    "nodemon": "^3.1.4",
+    "supertest": "^7.2.2"
   }
 }
