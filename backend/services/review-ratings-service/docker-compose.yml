@@ -8,11 +8,11 @@ services:
     container_name: review-ratings-service
     restart: unless-stopped
     ports:
-      - "4007:4007"
+      - "${PORT:-4007}:4007"
     environment:
-      NODE_ENV: production
-      MONGO_URI: mongodb+srv://krbsarathchandra_db_user:ijg5DMl3froqSb8G@democinemax.uwnhpff.mongodb.net/review_ratings
-      PORT: 4007
+      NODE_ENV: ${NODE_ENV:-production}
+      MONGO_URI: ${MONGO_URI}
+      PORT: ${PORT:-4007}
     depends_on:
       - review-ratings-mongo
     volumes:
@@ -26,7 +26,7 @@ services:
     ports:
       - "27018:27017"
     environment:
-      MONGO_INITDB_DATABASE: reviewratingsdb
+      MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE:-reviewratingsdb}
     volumes:
       - review-ratings-data:/data/db
 

@@ -1,0 +1,25 @@
+version: "3.8"
+
+services:
+  auth-service:
+    build: .
+    container_name: auth-service
+    ports:
+      - "${PORT:-4002}:4002"
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-4002}
+      MONGO_URI: ${MONGO_URI}
+      JWT_SECRET: ${JWT_SECRET}
+    env_file:
+      - .env
+    networks:
+      - auth-network
+    restart: unless-stopped
+    volumes:
+      - ./:/app
+      - /app/node_modules
+
+networks:
+  auth-network:
+    driver: bridge

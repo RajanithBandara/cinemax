@@ -1,46 +1,31 @@
-# docker-compose.yml
-version: '3.8'
+# backend/services/movies-management-service/.env
+NODE_ENV=production
+PORT=4004
+MONGODB_URI=mongodb+srv://<user>:<pass>@<host>/<db>
+
+---
+# backend/services/movies-management-service/docker-compose.yml
+version: "3.8"
 
 services:
-  mongodb:
-    image: mongo:7.0
-    container_name: movies_mongodb
-    restart: always
+  movies-service:
+    build: .
+    container_name: movies_management_service
     ports:
-      - "27017:27017"
+      - "${PORT:-4004}:4004"
     environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: admin123
-      MONGO_INITDB_DATABASE: movies_db
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-4004}
+      MONGODB_URI: ${MONGODB_URI}
+    env_file:
+      - .env
+    networks:
+      - movies-network
+    restart: unless-stopped
     volumes:
-      - mongodb_data:/data/db
-      - mongodb_config:/data/configdb
-    networks:
-      - movies_network
-
-  mongo-express:
-    image: mongo-express:latest
-    container_name: movies_mongo_express
-    restart: always
-    ports:
-      - "8081:8081"
-    environment:
-      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
-      ME_CONFIG_MONGODB_ADMINPASSWORD: admin123
-      ME_CONFIG_MONGODB_URL: mongodb://admin:admin123@mongodb:27017/
-      ME_CONFIG_BASICAUTH_USERNAME: admin
-      ME_CONFIG_BASICAUTH_PASSWORD: admin123
-    depends_on:
-      - mongodb
-    networks:
-      - movies_network
-
-volumes:
-  mongodb_data:
-    driver: local
-  mongodb_config:
-    driver: local
+      - ./:/app
+      - /app/node_modules
 
 networks:
-  movies_network:
+  movies-network:
     driver: bridge

@@ -1,69 +1,99 @@
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+
+function decodeJwtPayload(token: string) {
+    const parts = token.split(".");
+    if (parts.length !== 3) throw new Error("Invalid JWT format");
+
+    const base64Url = parts[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
+
+    const json = atob(padded);
+    return JSON.parse(json) as {
+        id?: string;
+        email?: string;
+        firstName?: string;
+        lastName?: string;
+        role?: string;
+        exp?: number;
+    };
+}
+
+function redirectToSignin(req: NextRequest, extra?: Record<string, string>) {
+    const url = req.nextUrl.clone();
+    url.pathname = "/signin";
+    url.searchParams.set("redirect", req.nextUrl.pathname + req.nextUrl.search);
+
+    if (extra) {
+        for (const [k, v] of Object.entries(extra)) {
+            url.searchParams.set(k, v);
+        }
+    }
+
+    return NextResponse.redirect(url);
+}
 
 export function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
-    const isCheckoutRoute = pathname.match(/^\/movies\/seatbooking\/checkout\/[^/]+$/);
-    const isManagerDashboard = pathname.startsWith('/managerdashboard');
-    const isAdminDashboard = pathname.startsWith('/admindashboard');
+    // ✅ Protect these areas
+    const isCheckoutRoute = pathname.startsWith("/movies/seatbooking/checkout/");
+    const isManagerDashboard = pathname.startsWith("/managerdashboard");
+    const isAdminDashboard = pathname.startsWith("/admindashboard");
 
-    if (isCheckoutRoute || isManagerDashboard || isAdminDashboard) {
-        const token = request.cookies.get('auth-token')?.value;
-
-        if (!token) {
-            const url = new URL('/signin', request.url);
-            url.searchParams.set('redirect', pathname);
-            return NextResponse.redirect(url);
-        }
-
-        try {
-            const base64Payload = token.split('.')[1];
-            if (!base64Payload) {
-                throw new Error('Invalid token format');
-            }
-
-            const payload = JSON.parse(Buffer.from(base64Payload, 'base64').toString());
-
-            if (!payload.id || !payload.email || !payload.firstName || !payload.lastName) {
-                const url = new URL('/signin', request.url);
-                url.searchParams.set('redirect', pathname);
-                return NextResponse.redirect(url);
-            }
-
-            const currentTime = Math.floor(Date.now() / 1000);
-            if (payload.exp && payload.exp < currentTime) {
-                const url = new URL('/signin', request.url);
-                url.searchParams.set('redirect', pathname);
-                url.searchParams.set('error', 'session_expired');
-                return NextResponse.redirect(url);
-            }
-
-            // Role-based access control
-            if (isManagerDashboard && payload.role !== 'cinemamanager' && payload.role !== 'admin') {
-                return NextResponse.redirect(new URL('/unauthorized', request.url));
-            }
-
-            if (isAdminDashboard && payload.role !== 'admin') {
-                return NextResponse.redirect(new URL('/unauthorized', request.url));
-            }
-
-            return NextResponse.next();
-        } catch (error) {
-            console.error('Token validation error:', error);
-            const url = new URL('/signin', request.url);
-            url.searchParams.set('redirect', pathname);
-            return NextResponse.redirect(url);
-        }
+    // Only run auth check for protected routes
+    if (!isCheckoutRoute && !isManagerDashboard && !isAdminDashboard) {
+        return NextResponse.next();
     }
 
-    return NextResponse.next();
+    const token = request.cookies.get("auth-token")?.value;
+
+    if (!token) {
+        return redirectToSignin(request);
+    }
+
+    try {
+        const payload = decodeJwtPayload(token);
+
+        // Basic payload validation
+        if (!payload?.id || !payload?.email) {
+            return redirectToSignin(request);
+        }
+
+        // Exp check (JWT exp is seconds)
+        const now = Math.floor(Date.now() / 1000);
+        if (payload.exp && payload.exp < now) {
+            const res = redirectToSignin(request, { error: "session_expired" });
+            res.cookies.set("auth-token", "", { path: "/", maxAge: 0 });
+            return res;
+        }
+
+        // Role-based access
+        const role = payload.role;
+
+        if (isManagerDashboard && role !== "cinemamanager" && role !== "admin") {
+            return redirectToSignin(request, { error: "unauthorized" });
+        }
+
+        if (isAdminDashboard && role !== "admin") {
+            return redirectToSignin(request, { error: "unauthorized" });
+        }
+
+        return NextResponse.next();
+    } catch (err) {
+        console.error("Middleware token validation error:", err);
+        const res = redirectToSignin(request, { error: "invalid_token" });
+        res.cookies.set("auth-token", "", { path: "/", maxAge: 0 });
+        return res;
+    }
 }
 
 export const config = {
     matcher: [
-        '/movies/seatbooking/checkout/:path*',
-        '/managerdashboard/:path*',
-        '/admindashboard/:path*',
-    ]
+        "/movies/seatbooking/checkout/:path*",
+        "/managerdashboard/:path*",
+        "/admindashboard/:path*",
+    ],
 };

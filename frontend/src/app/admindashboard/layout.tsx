@@ -1,25 +1,44 @@
 "use client";
-import { Users, LogOut } from "lucide-react";
+import { LayoutDashboard, UserPlus, Users, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 const sidebarItems = [
-    { label: "Home", href: "/admindashboard", icon: Users },
-    { label: "Add Managers", href: "/admindashboard/addmanagers", icon: Users },
+    { 
+      label: "Home", 
+      href: "/admindashboard", 
+      icon: LayoutDashboard
+    },
+    { 
+      label: "Add Managers", 
+      href: "/admindashboard/addmanagers", 
+      icon: UserPlus
+    },
+    { 
+      label: "View Users", 
+      href: "/admindashboard/viewusers", 
+      icon: Users
+    }
 ];
 
 export default function AdminLayout({
-                                        children,
-                                    }: {
+    children,
+}: {
     children: React.ReactNode;
 }) {
     const pathname = usePathname();
     const router = useRouter();
 
     const handleLogout = () => {
-        localStorage.clear();
-        document.cookie = "token=; path=/; max-age=0";
-        router.push("/login");
+        localStorage.removeItem("auth-token");
+        localStorage.removeItem("role");
+        localStorage.removeItem("user");
+
+        // Clear the cookie used by the proxy
+        document.cookie = "auth-token=; path=/; max-age=0; SameSite=Strict";
+
+        router.push("/signin");
+        router.refresh();
     };
 
     return (

@@ -1,25 +1,31 @@
-services:
-  mongo:
-    image: mongo:7
-    container_name: hall_mongo
-    restart: always
-    ports:
-      - "27017:27017"
-    volumes:
-      - hall_mongo_data:/data/db
+# backend/services/hall-management-service/.env
+NODE_ENV=production
+PORT=4003
+MONGO_URI=mongodb+srv://<user>:<pass>@<host>/<db>
 
+---
+# backend/services/hall-management-service/docker-compose.yml
+version: "3.8"
+
+services:
   hall-service:
     build: .
     container_name: hall_management_service
-    restart: always
     ports:
-      - "3003:3003"
+      - "${PORT:-4003}:4003"
     environment:
-      - PORT=3003
-      - MONGO_URI=mongodb://mongo:27017/hall_management_db
-      - NODE_ENV=production
-    depends_on:
-      - mongo
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-4003}
+      MONGO_URI: ${MONGO_URI}
+    env_file:
+      - .env
+    networks:
+      - hall-network
+    restart: unless-stopped
+    volumes:
+      - ./:/app
+      - /app/node_modules
 
-volumes:
-  hall_mongo_data:
+networks:
+  hall-network:
+    driver: bridge

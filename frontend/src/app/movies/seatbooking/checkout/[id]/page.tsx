@@ -21,8 +21,8 @@ type BookingData = {
     movieId: string;
     movieTitle: string;
     hallName: string;
-    showDate: string;  // Add showDate
-    showTime: string;  // Add showTime
+    showDate: string;
+    showTime: string;
     selectedSeats: string[];
     totalAmount: number;
     currency: string;
@@ -313,10 +313,9 @@ function CheckoutPage() {
     setError('');
 
     try {
-        // Get current date and time
-        const now = new Date();
-        const showDate = now.toISOString().split('T')[0];
-        const showTime = now.toTimeString().split(' ')[0].substring(0, 5);
+
+        const showDate = bookingData.showDate.toString().split('T')[0];
+        const showTime = bookingData.showTime;
 
         // Prepare payment payload
         const paymentPayload = {
