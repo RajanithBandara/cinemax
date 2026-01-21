@@ -6,6 +6,9 @@ const simpleBookingController = require('../controllers/simpleBookingController'
 // Create a new simplified booking
 router.post('/', simpleBookingController.createSimpleBooking);
 
+// src/routes/simpleBookingRoutes.js
+router.get('/booked-seats', simpleBookingController.getBookedSeatsForShow);
+
 // Get booking by booking number
 router.get('/number/:bookingNumber', simpleBookingController.getBookingByNumber);
 
