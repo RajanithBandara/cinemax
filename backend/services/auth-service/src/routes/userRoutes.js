@@ -5,7 +5,10 @@ import {
     getAllUsers,
     toggleBlockUser,
     getBlockedUsers,
-    deleteUser
+    deleteUser,
+    updatePreferredMovieCategories,
+    changePassword,
+    updateMyProfile
 } from '../controller/userController.js';
 
 const userRouter = express.Router();
@@ -21,6 +24,11 @@ userRouter.get('/all-users', verifyToken, isAdmin, getAllUsers);
 userRouter.get('/blocked-users', verifyToken, isAdmin, getBlockedUsers);
 
 userRouter.put('/block/:id', verifyToken, isAdmin, toggleBlockUser);
+
+// User Profile
+userRouter.put('/preferences', verifyToken, updatePreferredMovieCategories);
+userRouter.put('/change-password', verifyToken, changePassword);
+userRouter.put('/me', verifyToken, updateMyProfile);
 
 userRouter.delete('/:id', verifyToken, isAdmin, deleteUser);
 
