@@ -2,12 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { ReviewRatingSection } from "@/components/review-rating/ReviewRatingSection";
-import { Clock, Calendar, ArrowLeft, Star } from "lucide-react";
+import { Clock, ArrowLeft, Star } from "lucide-react";
 
 const MOVIES_BASE =
     process.env.NEXT_PUBLIC_MOVIES_SERVICE_URL || "http://localhost:4004";
@@ -39,6 +36,15 @@ type Pricing = {
     tax?: number;
 };
 
+type MovieImage = {
+    _id?: string;
+    url: string;
+    key?: string;
+    type: "poster" | "banner" | "thumbnail" | "gallery";
+    isPrimary?: boolean;
+    altText?: string;
+};
+
 type Movie = {
     id?: string;
     _id?: string;
@@ -56,6 +62,7 @@ type Movie = {
     pricing?: Pricing;
     isActive?: boolean;
     createdAt?: string;
+    images?: MovieImage[];
     image?: string;
     poster?: string;
     posterUrl?: string;
@@ -72,6 +79,24 @@ function formatCurrency(amount: number, currency: string = "LKR"): string {
 }
 
 function getMovieImage(movie: Movie): string {
+    // Priority 1: Primary poster from images array (R2 bucket)
+    if (movie.images && movie.images.length > 0) {
+        const primaryPoster = movie.images.find(img => img.type === 'poster' && img.isPrimary);
+        if (primaryPoster) return primaryPoster.url;
+
+        // Priority 2: Any poster from images array
+        const anyPoster = movie.images.find(img => img.type === 'poster');
+        if (anyPoster) return anyPoster.url;
+
+        // Priority 3: Primary banner
+        const primaryBanner = movie.images.find(img => img.type === 'banner' && img.isPrimary);
+        if (primaryBanner) return primaryBanner.url;
+
+        // Priority 4: Any image
+        if (movie.images[0]) return movie.images[0].url;
+    }
+
+    // Fallback to old fields
     return movie.image || movie.poster || movie.posterUrl || "/placeholder-movie.jpg";
 }
 

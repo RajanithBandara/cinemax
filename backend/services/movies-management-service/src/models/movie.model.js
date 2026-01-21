@@ -8,6 +8,11 @@ const imageSchema = new mongoose.Schema({
     required: [true, 'Image URL is required'],
     trim: true
   },
+  key: {
+    type: String,
+    trim: true,
+    default: ''
+  },
   type: {
     type: String,
     enum: ['poster', 'banner', 'thumbnail', 'gallery'],

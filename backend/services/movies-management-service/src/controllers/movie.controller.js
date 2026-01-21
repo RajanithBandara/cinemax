@@ -1,5 +1,6 @@
 // src/controllers/movie.controller.js
 const movieService = require('../services/movie.service');
+const storageService = require('../services/storage.service');
 const { MovieResponseDTO, MovieListResponseDTO, PriceCalculationResponseDTO } = require('../dtos/movie.dto');
 
 class MovieController {
@@ -202,9 +203,27 @@ class MovieController {
 
   async addImage(req, res) {
     try {
-      const movie = await movieService.addImage(req.params.id, req.body);
+      if (!req.file) {
+        return res.status(400).json({
+          success: false,
+          message: 'No image file provided'
+        });
+      }
+
+      // Upload to R2
+      const uploadResult = await storageService.uploadImage(req.file, 'movies');
+
+      // Add image metadata to movie
+      const imageData = {
+        url: uploadResult.url,
+        key: uploadResult.key,
+        type: req.body.type || 'poster', // poster, backdrop, thumbnail, etc.
+        isPrimary: req.body.isPrimary === 'true' || false
+      };
+
+      const movie = await movieService.addImage(req.params.id, imageData);
       const response = new MovieResponseDTO(movie);
-      
+
       res.status(200).json({
         success: true,
         message: 'Image added successfully',
@@ -222,12 +241,27 @@ class MovieController {
 
   async deleteImage(req, res) {
     try {
-      const movie = await movieService.deleteImage(
-        req.params.id,
-        req.params.imageId
+      const movie = await movieService.getMovieById(req.params.id);
+      const image = movie.images.id(req.params.imageId);
+
+      if (!image) {
+        return res.status(404).json({
+          success: false,
+          message: 'Image not found'
+        });
+      }
+
+      // Delete from R2
+      if (image.key) {
+        await storageService.deleteImage(image.key);
+      }
+
+      const updatedMovie = await movieService.deleteImage(
+          req.params.id,
+          req.params.imageId
       );
-      const response = new MovieResponseDTO(movie);
-      
+      const response = new MovieResponseDTO(updatedMovie);
+
       res.status(200).json({
         success: true,
         message: 'Image deleted successfully',
