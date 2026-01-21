@@ -6,12 +6,17 @@ import axios from 'axios';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { CheckCircle, Download, Home, Film } from 'lucide-react';
+import { CheckCircle, Download, Home, Film, Ticket, Mail } from 'lucide-react';
 
 const PAYMENT_BASE = process.env.NEXT_PUBLIC_PAYMENT_SERVICE_URL || 'http://localhost:4006';
 
 type ForceSuccessState = {
     status: 'idle' | 'updating' | 'success' | 'error';
+    message?: string;
+};
+
+type EmailState = {
+    status: 'idle' | 'sending' | 'success' | 'error';
     message?: string;
 };
 
@@ -29,7 +34,7 @@ const SuccessContent: React.FC = () => {
     const searchParams = useSearchParams();
     const params = useParams();
     const router = useRouter();
-    void params; // params is kept in case route param is needed later
+    void params;
 
     const orderId = searchParams.get('order_id');
     const amount = searchParams.get('payhere_amount');
@@ -37,10 +42,10 @@ const SuccessContent: React.FC = () => {
     const [bookingDetails, setBookingDetails] = useState<BookingDetails | null>(null);
     const [loading, setLoading] = useState(true);
     const [forceSuccess, setForceSuccess] = useState<ForceSuccessState>({ status: 'idle' });
+    const [emailState, setEmailState] = useState<EmailState>({ status: 'idle' });
 
     useEffect(() => {
         const loadBookingDetails = async () => {
-            // Get booking details from localStorage
             const confirmedBooking = localStorage.getItem('confirmedBooking');
 
             if (confirmedBooking && orderId) {
@@ -51,7 +56,6 @@ const SuccessContent: React.FC = () => {
                     console.log('✅ Payment successful for booking:', orderId);
                     console.log('Booking details:', bookingData);
 
-                    // Clear temporary storage after successful payment
                     setTimeout(() => {
                         localStorage.removeItem('confirmedBooking');
                         localStorage.removeItem('pendingBooking');
@@ -72,13 +76,11 @@ const SuccessContent: React.FC = () => {
         }
     }, [orderId]);
 
-    // 🔒 Force-update MongoDB payment status to SUCCESS using the booking/order id.
-    // This runs on the frontend success page so DB updates even if PayHere webhook/redirect fails.
+    // Auto-update payment status
     useEffect(() => {
         const run = async () => {
             if (!orderId) return;
 
-            // Prevent double calls on rerenders.
             if (forceSuccess.status === 'updating' || forceSuccess.status === 'success') return;
 
             try {
@@ -86,7 +88,6 @@ const SuccessContent: React.FC = () => {
 
                 await axios.post(`${PAYMENT_BASE}/api/payments/force-success`, {
                     bookingId: orderId,
-                    // optional
                     paidAmount: amount ? Number(amount) : undefined
                 });
 
@@ -107,14 +108,143 @@ const SuccessContent: React.FC = () => {
         };
 
         run();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [orderId, amount]);
 
-    const handleDownloadInvoice = (): void => {
-        if (orderId && amount) {
-            window.location.href = `${PAYMENT_BASE}/api/invoices/download?bookingId=${orderId}&amount=${amount}`;
-        } else {
-            alert("Transaction details missing!");
+    // AUTO-SEND EMAIL after payment status is updated (SILENT - NO ERROR DISPLAY)
+    useEffect(() => {
+        const autoSendEmail = async () => {
+            // Only send email if payment status update was successful
+            if (forceSuccess.status !== 'success') return;
+            
+            // Don't send if already sending/sent
+            if (emailState.status !== 'idle') return;
+            
+            if (!orderId) return;
+
+            try {
+                setEmailState({ status: 'sending', message: 'Sending confirmation email...' });
+                console.log(`📧 Auto-sending confirmation email for booking: ${orderId}`);
+
+                const response = await axios.post(
+                    `${PAYMENT_BASE}/api/emails/send-confirmation/${orderId}`,
+                    {},
+                    { timeout: 30000 } // Reduced timeout to 30 seconds
+                );
+
+                if (response.data.success) {
+                    console.log('✅ Email sent successfully to:', response.data.data.sentTo);
+                    setEmailState({ 
+                        status: 'success', 
+                        message: `Confirmation email sent to ${response.data.data.sentTo}` 
+                    });
+                } else {
+                    throw new Error(response.data.message || 'Failed to send email');
+                }
+
+            } catch (error: any) {
+                console.error('❌ Error sending email:', error);
+
+                // SILENTLY FAIL - Don't show error to user, just log it
+                setEmailState({ status: 'idle', message: '' }); // Reset to idle instead of showing error
+                
+                // Optional: Log to external service like Sentry
+                console.warn('Email notification failed but booking is successful. Details:', {
+                    bookingId: orderId,
+                    error: error.message
+                });
+            }
+        };
+
+        autoSendEmail();
+    }, [forceSuccess.status, orderId, emailState.status]);
+
+    const handleDownloadInvoice = async (): Promise<void> => {
+        if (!orderId) {
+            alert("Booking ID is missing. Cannot download invoice.");
+            return;
+        }
+
+        try {
+            console.log(`📄 Downloading invoice for booking: ${orderId}`);
+            
+            const response = await axios.get(
+                `${PAYMENT_BASE}/api/invoices/download/${orderId}`,
+                { 
+                    responseType: 'blob',
+                    timeout: 30000
+                }
+            );
+
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `CinemaX_Invoice_${orderId}.pdf`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            
+            window.URL.revokeObjectURL(url);
+
+            console.log('✅ Invoice downloaded successfully');
+            
+        } catch (error: any) {
+            console.error('❌ Error downloading invoice:', error);
+            
+            if (error.response) {
+                console.error('Server error:', error.response.data);
+                alert(`Failed to download invoice: ${error.response.data.message || 'Server error'}`);
+            } else if (error.request) {
+                console.error('No response from server');
+                alert('Failed to download invoice: Server not responding.');
+            } else {
+                console.error('Error:', error.message);
+                alert(`Failed to download invoice: ${error.message}`);
+            }
+        }
+    };
+
+    const handleDownloadTicket = async (): Promise<void> => {
+        if (!orderId) {
+            alert("Booking ID is missing. Cannot download ticket.");
+            return;
+        }
+
+        try {
+            console.log(`🎫 Downloading ticket for booking: ${orderId}`);
+            
+            const response = await axios.get(
+                `${PAYMENT_BASE}/api/tickets/download/${orderId}`,
+                { 
+                    responseType: 'blob',
+                    timeout: 30000
+                }
+            );
+
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `CinemaX_Ticket_${orderId}.pdf`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            
+            window.URL.revokeObjectURL(url);
+
+            console.log('✅ Ticket downloaded successfully');
+            
+        } catch (error: any) {
+            console.error('❌ Error downloading ticket:', error);
+            
+            if (error.response) {
+                console.error('Server error:', error.response.data);
+                alert(`Failed to download ticket: ${error.response.data.message || 'Server error'}`);
+            } else if (error.request) {
+                console.error('No response from server');
+                alert('Failed to download ticket: Server not responding.');
+            } else {
+                console.error('Error:', error.message);
+                alert(`Failed to download ticket: ${error.message}`);
+            }
         }
     };
 
@@ -160,7 +290,7 @@ const SuccessContent: React.FC = () => {
 
                         <Separator />
 
-                        {/* DB update status */}
+                        {/* DB Update Status */}
                         <div className="space-y-2">
                             {forceSuccess.status === 'updating' && (
                                 <div className="flex items-start gap-2 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
@@ -175,7 +305,7 @@ const SuccessContent: React.FC = () => {
                                 <div className="flex items-start gap-2 bg-green-50 border border-green-200 rounded-lg p-3">
                                     <CheckCircle className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
                                     <div className="text-sm">
-                                        <p className="font-semibold text-green-900">DB Updated</p>
+                                        <p className="font-semibold text-green-900">Payment Confirmed</p>
                                         <p className="text-green-700">{forceSuccess.message}</p>
                                     </div>
                                 </div>
@@ -184,19 +314,49 @@ const SuccessContent: React.FC = () => {
                                 <div className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-lg p-3">
                                     <CheckCircle className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
                                     <div className="text-sm">
-                                        <p className="font-semibold text-red-900">DB Update Failed</p>
+                                        <p className="font-semibold text-red-900">Update Failed</p>
                                         <p className="text-red-700">{forceSuccess.message}</p>
-                                        <Button
-                                            variant="outline"
-                                            className="mt-2"
-                                            onClick={() => setForceSuccess({ status: 'idle' })}
-                                        >
-                                            Retry
-                                        </Button>
                                     </div>
                                 </div>
                             )}
                         </div>
+
+                        {/* Email Status - Notification Popup Style */}
+                        {emailState.status !== 'idle' && (
+                            <>
+                                <Separator />
+                                <div className="space-y-2">
+                                    {emailState.status === 'sending' && (
+                                        <div className="flex items-start gap-2 bg-blue-50 border border-blue-200 rounded-lg p-3 animate-pulse">
+                                            <Mail className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0 animate-bounce" />
+                                            <div className="text-sm">
+                                                <p className="font-semibold text-blue-900">📧 Sending Email...</p>
+                                                <p className="text-blue-700">{emailState.message}</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                    {emailState.status === 'success' && (
+                                        <div className="flex items-start gap-2 bg-green-50 border border-green-200 rounded-lg p-3">
+                                            <Mail className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
+                                            <div className="text-sm">
+                                                <p className="font-semibold text-green-900">✅ Email Sent!</p>
+                                                <p className="text-green-700">{emailState.message}</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                    {emailState.status === 'error' && (
+                                        <div className="flex items-start gap-2 bg-red-50 border border-red-200 rounded-lg p-3">
+                                            <Mail className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
+                                            <div className="text-sm">
+                                                <p className="font-semibold text-red-900">❌ Email Failed</p>
+                                                <p className="text-red-700">{emailState.message}</p>
+                                                <p className="text-xs text-red-600 mt-1">Don't worry, your booking is confirmed. You can download invoice and ticket below.</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </>
+                        )}
 
                         <Separator />
 
@@ -256,19 +416,13 @@ const SuccessContent: React.FC = () => {
                                     <p className="text-blue-700">Booking details saved to database</p>
                                 </div>
                             </div>
-                            <div className="flex items-start gap-2 bg-purple-50 border border-purple-200 rounded-lg p-3">
-                                <CheckCircle className="w-5 h-5 text-purple-600 mt-0.5 flex-shrink-0" />
-                                <div className="text-sm">
-                                    <p className="font-semibold text-purple-900">Email Notification</p>
-                                    <p className="text-purple-700">Confirmation email will be sent shortly</p>
-                                </div>
-                            </div>
                         </div>
                     </CardContent>
                 </Card>
 
                 {/* Action Buttons */}
                 <div className="space-y-3">
+                    {/* Download Invoice Button */}
                     <Button
                         onClick={handleDownloadInvoice}
                         className="w-full py-6 text-lg bg-blue-600 hover:bg-blue-700 shadow-lg"
@@ -276,6 +430,16 @@ const SuccessContent: React.FC = () => {
                     >
                         <Download className="mr-2 h-5 w-5" />
                         Download Invoice PDF
+                    </Button>
+
+                    {/* Download Ticket Button */}
+                    <Button
+                        onClick={handleDownloadTicket}
+                        className="w-full py-6 text-lg bg-red-600 hover:bg-red-700 shadow-lg"
+                        size="lg"
+                    >
+                        <Ticket className="mr-2 h-5 w-5" />
+                        Download Cinema Ticket
                     </Button>
 
                     <div className="grid grid-cols-2 gap-3">

@@ -4,7 +4,7 @@ const QRCode = require('qrcode');
 const generateCinemaTicket = async (data) => {
     return new Promise(async (resolve, reject) => {
         try {
-            // ටිකට් පතේ ප්‍රමාණය සැකසීම
+           
             const doc = new PDFDocument({ size: [500, 200], margin: 0 });
             let buffers = [];
 
@@ -16,7 +16,7 @@ const generateCinemaTicket = async (data) => {
 
             // --- Background & Branding ---
             doc.rect(0, 0, 500, 200).fill('#121212'); 
-            doc.rect(0, 0, 15, 200).fill('#E50914'); // වම් පස රතු තීරුව
+            doc.rect(0, 0, 15, 200).fill('#E50914'); 
             
             doc.fillColor('#E50914').fontSize(10).font('Helvetica-Bold').text("CINEMAX PREMIUM", 40, 20);
             
@@ -31,16 +31,16 @@ const generateCinemaTicket = async (data) => {
             
             doc.fillColor('#FFFFFF').fontSize(11).font('Helvetica-Bold').text(`${data.showDate}  |  ${data.showTime}`, 40, 110);
 
-            // --- Seat Box (නිවැරදි කරන ලද කොටස) ---
+            
             doc.fillColor('#AAAAAA').fontSize(8).font('Helvetica').text("SEAT NUMBER(S)", 40, 135);
             
-            // රතු කොටුවේ ප්‍රමාණය වැඩි කර ඇත (පින්තූරයේ පරිදි)
+            
             doc.rect(40, 145, 145, 45).fill('#E50914'); 
             
-            // අසුන් අංක Array එකක් නම් String එකක් බවට පත් කිරීම
+            
             const seatDisplay = Array.isArray(data.seats) ? data.seats.join(', ') : String(data.seats || '');
 
-            // අකුරු කොටුව ඇතුළත මැදි වන ලෙස සහ පේළි කැඩෙන ලෙස (Line Wrap) සැකසීම
+            
             doc.fillColor('#FFFFFF')
                .fontSize(13)
                .font('Helvetica-Bold')
@@ -55,8 +55,8 @@ const generateCinemaTicket = async (data) => {
             doc.moveTo(340, 0).lineTo(340, 200).dash(5, { space: 5 }).stroke('#444444');
 
             try {
-                // සැබෑ QR Code එක ජෙනරේට් කිරීම
-                const qrDataURL = await QRCode.toDataURL(data.bookingId || "NO_DATA");
+               
+                const qrDataURL = await QRCode.toDataURL(data.ticketId || "NO_DATA");
                 doc.image(qrDataURL, 365, 25, { width: 110 }); 
             } catch (err) {
                 console.error("QR Generation Error:", err);
