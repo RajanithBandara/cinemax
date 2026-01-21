@@ -34,6 +34,10 @@ const PaymentSchema = new mongoose.Schema({
         unique: true,
         sparse: true
     },
+    ticketId: {  
+        type: String,
+       
+    },
     hash: {
         type: String,
         required: true
@@ -45,6 +49,9 @@ const PaymentSchema = new mongoose.Schema({
     customerEmail: {
         type: String,
         required: true
+    },
+    customerPhone: {  // ✅ ADD THIS FIELD (used in booking payload)
+        type: String
     },
     // Booking details
     movieName: {
@@ -85,5 +92,6 @@ const PaymentSchema = new mongoose.Schema({
 // Index for faster queries
 PaymentSchema.index({ bookingId: 1, status: 1 });
 PaymentSchema.index({ customerId: 1, createdAt: -1 });
+PaymentSchema.index({ ticketId: 1 });
 
 module.exports = mongoose.model('Payment', PaymentSchema);
