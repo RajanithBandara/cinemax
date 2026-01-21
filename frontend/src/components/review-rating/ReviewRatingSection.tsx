@@ -1,4 +1,3 @@
-// src/components/review-rating/ReviewRatingSection.tsx
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
