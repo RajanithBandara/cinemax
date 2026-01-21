@@ -184,31 +184,31 @@ export function ReviewRatingSection({ movieId, currentUserId }: ReviewRatingSect
   return (
     <div className="space-y-6">
       {/* Rating Summary */}
-      <Card className="border-slate-200">
+      <Card className="bg-black/50 border-gray-800">
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Star className="w-5 h-5 text-amber-500" />
+          <CardTitle className="text-lg flex items-center gap-2 text-white">
+            <Star className="w-5 h-5 text-yellow-500" />
             Ratings & Reviews
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Average Rating Display */}
-          <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-lg">
+          <div className="flex items-center gap-4 p-4 bg-gray-800/50 rounded-lg">
             <div className="text-center">
-              <div className="text-4xl font-bold text-slate-900">{averageRating.toFixed(1)}</div>
-              <div className="text-xs text-slate-500">out of 5</div>
+              <div className="text-4xl font-bold text-yellow-500">{averageRating.toFixed(1)}</div>
+              <div className="text-xs text-gray-400">out of 5</div>
             </div>
             <div className="flex-1">
               <StarRating rating={averageRating} readonly size="md" />
-              <p className="text-sm text-slate-600 mt-1">{ratingCount} rating{ratingCount !== 1 ? 's' : ''}</p>
+              <p className="text-sm text-gray-400 mt-1">{ratingCount} rating{ratingCount !== 1 ? 's' : ''}</p>
             </div>
           </div>
 
-          <Separator />
+          <Separator className="bg-gray-700" />
 
           {/* User Rating Section */}
           <div>
-            <h3 className="text-sm font-semibold mb-2">Your Rating</h3>
+            <h3 className="text-sm font-semibold mb-2 text-white">Your Rating</h3>
             {currentUserId ? (
               <div className="space-y-2">
                 <StarRating
@@ -217,49 +217,50 @@ export function ReviewRatingSection({ movieId, currentUserId }: ReviewRatingSect
                   size="lg"
                 />
                 {userRating > 0 && (
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-gray-400">
                     You rated this movie {userRating} out of 5 stars
                   </p>
                 )}
               </div>
             ) : (
-              <p className="text-sm text-slate-500">Login to rate this movie</p>
+              <p className="text-sm text-gray-400">Login to rate this movie</p>
             )}
           </div>
 
           {/* Messages */}
           {error && (
-            <Alert variant="destructive">
-              <AlertDescription>{error}</AlertDescription>
+            <Alert variant="destructive" className="bg-red-950/30 border-red-900">
+              <AlertDescription className="text-red-400">{error}</AlertDescription>
             </Alert>
           )}
           {success && (
-            <Alert className="bg-green-50 border-green-200">
-              <AlertDescription className="text-green-800">{success}</AlertDescription>
+            <Alert className="bg-green-950/30 border-green-900">
+              <AlertDescription className="text-green-400">{success}</AlertDescription>
             </Alert>
           )}
         </CardContent>
       </Card>
 
       {/* Review Section */}
-      <Card className="border-slate-200">
+      <Card className="bg-black/50 border-gray-800">
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <MessageSquare className="w-5 h-5 text-blue-500" />
+          <CardTitle className="text-lg flex items-center gap-2 text-white">
+            <MessageSquare className="w-5 h-5 text-blue-400" />
             Reviews
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Write Review Section */}
           {currentUserId && (
-            <div className="space-y-3 p-4 bg-slate-50 rounded-lg">
+            <div className="space-y-3 p-4 bg-gray-800/50 rounded-lg">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold">Your Review</h3>
+                <h3 className="text-sm font-semibold text-white">Your Review</h3>
                 {hasUserReview && !editingReview && (
                   <div className="flex gap-2">
                     <Button
                       size="sm"
                       variant="outline"
+                      className="border-gray-700 text-white hover:bg-gray-800"
                       onClick={() => setEditingReview(true)}
                     >
                       <Edit2 className="w-3 h-3 mr-1" />
@@ -268,6 +269,7 @@ export function ReviewRatingSection({ movieId, currentUserId }: ReviewRatingSect
                     <Button
                       size="sm"
                       variant="outline"
+                      className="border-gray-700 text-white hover:bg-gray-800"
                       onClick={handleDeleteReview}
                       disabled={loading}
                     >
@@ -281,7 +283,7 @@ export function ReviewRatingSection({ movieId, currentUserId }: ReviewRatingSect
               {(!hasUserReview || editingReview) ? (
                 <>
                   <textarea
-                    className="w-full p-3 border border-slate-200 rounded-lg text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full p-3 bg-black/50 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-500 resize-none focus:outline-none focus:ring-2 focus:ring-yellow-500"
                     rows={4}
                     placeholder="Share your thoughts about this movie..."
                     value={userReview}
@@ -290,6 +292,7 @@ export function ReviewRatingSection({ movieId, currentUserId }: ReviewRatingSect
                   <div className="flex gap-2">
                     <Button
                       size="sm"
+                      className="bg-yellow-500 hover:bg-yellow-600 text-black font-bold"
                       onClick={handleSubmitReview}
                       disabled={loading || !userReview.trim()}
                     >
@@ -299,6 +302,7 @@ export function ReviewRatingSection({ movieId, currentUserId }: ReviewRatingSect
                       <Button
                         size="sm"
                         variant="outline"
+                        className="border-gray-700 text-white hover:bg-gray-800"
                         onClick={() => {
                           setEditingReview(false);
                           fetchReviews(); // Reset to original review
@@ -310,7 +314,7 @@ export function ReviewRatingSection({ movieId, currentUserId }: ReviewRatingSect
                   </div>
                 </>
               ) : (
-                <div className="text-sm text-slate-700 p-3 bg-white rounded border border-slate-200">
+                <div className="text-sm text-gray-300 p-3 bg-black/50 rounded border border-gray-700">
                   {userReview}
                 </div>
               )}
@@ -318,21 +322,21 @@ export function ReviewRatingSection({ movieId, currentUserId }: ReviewRatingSect
           )}
 
           {!currentUserId && (
-            <div className="p-4 bg-slate-50 rounded-lg text-sm text-slate-600 text-center">
+            <div className="p-4 bg-gray-800/50 rounded-lg text-sm text-gray-400 text-center">
               Login to write a review
             </div>
           )}
 
-          <Separator />
+          <Separator className="bg-gray-700" />
 
           {/* Reviews List */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold">
+            <h3 className="text-sm font-semibold text-white">
               All Reviews ({reviews.length})
             </h3>
 
             {reviews.length === 0 ? (
-              <div className="text-center py-8 text-slate-500 text-sm">
+              <div className="text-center py-8 text-gray-400 text-sm">
                 No reviews yet. Be the first to review this movie!
               </div>
             ) : (
@@ -340,27 +344,27 @@ export function ReviewRatingSection({ movieId, currentUserId }: ReviewRatingSect
                 {reviews.map((review) => (
                   <div
                     key={review._id}
-                    className="p-4 bg-white border border-slate-200 rounded-lg space-y-2"
+                    className="p-4 bg-black/50 border border-gray-700 rounded-lg space-y-2"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
-                          <User className="w-4 h-4 text-primary" />
+                        <div className="w-8 h-8 bg-yellow-500/20 rounded-full flex items-center justify-center">
+                          <User className="w-4 h-4 text-yellow-500" />
                         </div>
                         <div>
-                          <p className="text-sm font-semibold">
+                          <p className="text-sm font-semibold text-white">
                             {review.userId === currentUserId ? 'You' : 'User'}
                           </p>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-gray-400">
                             {new Date(review.createdAt).toLocaleDateString()}
                           </p>
                         </div>
                       </div>
                       {review.userId === currentUserId && (
-                        <Badge variant="outline" className="text-xs">Your Review</Badge>
+                        <Badge variant="outline" className="text-xs border-yellow-500 text-yellow-500">Your Review</Badge>
                       )}
                     </div>
-                    <p className="text-sm text-slate-700">{review.review}</p>
+                    <p className="text-sm text-gray-300">{review.review}</p>
                   </div>
                 ))}
               </div>
