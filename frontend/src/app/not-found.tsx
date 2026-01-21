@@ -5,7 +5,7 @@ import { Film, Home, Ticket, ArrowLeft, Popcorn } from 'lucide-react';
 
 export default function NotFound() {
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-red-900 flex items-center justify-center p-4 relative overflow-hidden">
+        <div className="min-h-screen bg-linear-to-br from-slate-900 via-slate-800 to-red-900 flex items-center justify-center p-4 relative overflow-hidden">
             {/* Animated Background Elements */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
                 <div className="absolute top-20 left-10 w-72 h-72 bg-red-500/10 rounded-full blur-3xl animate-pulse"></div>
@@ -19,7 +19,7 @@ export default function NotFound() {
                     <CardContent className="p-0">
                         <div className="grid md:grid-cols-2 gap-0">
                             {/* Left Column - Visual */}
-                            <div className="bg-gradient-to-br from-red-600 to-red-800 p-12 flex flex-col items-center justify-center text-white relative overflow-hidden">
+                            <div className="bg-linear-to-br from-red-600 to-red-800 p-12 flex flex-col items-center justify-center text-white relative overflow-hidden">
                                 {/* Film Strip Decoration */}
                                 <div className="absolute top-0 left-0 right-0 h-8 bg-black/20 flex items-center justify-around px-2">
                                     {[...Array(8)].map((_, i) => (
@@ -63,7 +63,7 @@ export default function NotFound() {
                                         Oops!
                                     </h1>
                                     <p className="text-slate-400 text-lg leading-relaxed">
-                                        The page you're looking for seems to have left the theater. 
+                                        The page you&#39;re looking for seems to have left the theater. 
                                         It might have been moved, deleted, or never existed in the first place.
                                     </p>
                                 </div>
