@@ -27,36 +27,36 @@ export default function MovieInfoCard({
     hallNumber
 }: MovieInfoCardProps) {
     return (
-        <Card className="border-none shadow-lg bg-white">
+        <Card className="border border-gray-800 shadow-xl bg-gray-900">
             <CardContent className="p-6">
                 <div className="flex flex-col md:flex-row gap-6">
                     <div className="flex-1">
-                        <h1 className="text-3xl font-bold text-slate-900 mb-3">{title}</h1>
-                        <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600 mb-4">
+                        <h1 className="text-3xl font-bold text-white mb-3">{title}</h1>
+                        <div className="flex flex-wrap items-center gap-4 text-sm text-gray-400 mb-4">
                             <div className="flex items-center gap-2">
-                                <Film className="w-4 h-4" />
+                                <Film className="w-4 h-4 text-yellow-500" />
                                 <span>{language}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                                <Clock className="w-4 h-4" />
+                                <Clock className="w-4 h-4 text-yellow-500" />
                                 <span>{duration} min</span>
                             </div>
                             <div className="flex gap-2">
                                 {genre.map(g => (
-                                    <Badge key={g} variant="secondary" className="text-xs">
+                                    <Badge key={g} variant="secondary" className="text-xs bg-gray-800 text-gray-300 hover:bg-gray-700 border-gray-700">
                                         {g}
                                     </Badge>
                                 ))}
                             </div>
                         </div>
                         <div className="flex flex-wrap gap-2">
-                            <Badge className="bg-purple-100 text-purple-700 hover:bg-purple-200">
+                            <Badge className="bg-purple-900/40 text-purple-300 hover:bg-purple-900/60 border border-purple-700">
                                 {screenType}
                             </Badge>
-                            <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-200">
+                            <Badge className="bg-blue-900/40 text-blue-300 hover:bg-blue-900/60 border border-blue-700">
                                 {audioSystem}
                             </Badge>
-                            <Badge className="bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1">
+                            <Badge className="bg-yellow-500/10 text-yellow-400 hover:bg-yellow-500/20 border border-yellow-700 flex items-center gap-1">
                                 <MapPin className="w-3 h-3" />
                                 {hallName} • Hall #{hallNumber}
                             </Badge>

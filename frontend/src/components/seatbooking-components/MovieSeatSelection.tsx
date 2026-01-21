@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -74,24 +75,24 @@ export default function MovieSeatSelection({
         const baseClass = 'w-9 h-9 text-[10px] font-semibold rounded transition-all duration-150 flex items-center justify-center relative will-change-transform';
 
         if (seat.status === 'booked' || seat.status === 'blocked') {
-            return `${baseClass} bg-neutral-200 text-neutral-400 cursor-not-allowed opacity-50`;
+            return `${baseClass} bg-gray-800 text-gray-600 cursor-not-allowed opacity-50`;
         }
         if (seat.status === 'reserved' || isReserved) {
-            return `${baseClass} bg-neutral-300 text-neutral-500 cursor-not-allowed`;
+            return `${baseClass} bg-gray-700 text-gray-500 cursor-not-allowed`;
         }
         if (isSelected) {
-            return `${baseClass} bg-emerald-600 text-white shadow-md ring-2 ring-emerald-500 ring-offset-2`;
+            return `${baseClass} bg-yellow-500 text-black shadow-md ring-2 ring-yellow-400 ring-offset-2 ring-offset-gray-900`;
         }
 
         switch (seat.category) {
             case 'VIP':
-                return `${baseClass} bg-gradient-to-br from-amber-50 to-amber-100 text-amber-900 border-2 border-amber-300 hover:border-amber-500 hover:shadow-md cursor-pointer`;
+                return `${baseClass} bg-gradient-to-br from-amber-900/40 to-amber-800/40 text-amber-300 border-2 border-amber-700 hover:border-amber-500 hover:shadow-md cursor-pointer`;
             case 'PREMIUM':
-                return `${baseClass} bg-gradient-to-br from-violet-50 to-violet-100 text-violet-900 border-2 border-violet-300 hover:border-violet-500 hover:shadow-md cursor-pointer`;
+                return `${baseClass} bg-gradient-to-br from-violet-900/40 to-violet-800/40 text-violet-300 border-2 border-violet-700 hover:border-violet-500 hover:shadow-md cursor-pointer`;
             case 'ACCESSIBLE':
-                return `${baseClass} bg-gradient-to-br from-blue-50 to-blue-100 text-blue-900 border-2 border-blue-300 hover:border-blue-500 hover:shadow-md cursor-pointer`;
+                return `${baseClass} bg-gradient-to-br from-blue-900/40 to-blue-800/40 text-blue-300 border-2 border-blue-700 hover:border-blue-500 hover:shadow-md cursor-pointer`;
             default:
-                return `${baseClass} bg-white text-neutral-700 border-2 border-neutral-200 hover:border-emerald-400 hover:shadow-sm cursor-pointer`;
+                return `${baseClass} bg-gray-800 text-gray-300 border-2 border-gray-700 hover:border-yellow-500 hover:shadow-sm cursor-pointer`;
         }
     };
 
@@ -134,18 +135,18 @@ export default function MovieSeatSelection({
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="max-w-[90vw] h-[95vh] bg-white border-emerald-200 p-0 flex flex-col data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-90 data-[state=open]:duration-300 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-90 data-[state=closed]:duration-200">
-                <DialogHeader className="border-b border-emerald-100 pb-4 px-6 pt-6 shrink-0">
+            <DialogContent className="max-w-[90vw] h-[95vh] bg-gray-900 border-gray-800 p-0 flex flex-col data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-90 data-[state=open]:duration-300 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-90 data-[state=closed]:duration-200">
+                <DialogHeader className="border-b border-gray-800 pb-4 px-6 pt-6 shrink-0">
                     <div className="flex items-center justify-between">
                         <div>
-                            <DialogTitle className="text-xl font-semibold text-slate-900">
+                            <DialogTitle className="text-xl font-semibold text-white">
                                 Select Seats
                             </DialogTitle>
-                            <DialogDescription className="text-sm text-slate-600 mt-1">
+                            <DialogDescription className="text-sm text-gray-400 mt-1">
                                 {hallName} • {capacity} seats
                             </DialogDescription>
                         </div>
-                        <Badge variant="outline" className="text-sm font-medium border-emerald-300 text-emerald-700 bg-emerald-50">
+                        <Badge variant="outline" className="text-sm font-medium border-yellow-700 text-yellow-400 bg-yellow-500/20">
                             {selectedSeats.size} Selected
                         </Badge>
                     </div>
@@ -154,13 +155,13 @@ export default function MovieSeatSelection({
                 <div className="space-y-6 py-4 overflow-y-auto flex-1">
                     {/* Screen */}
                     <div className="relative px-8">
-                        <div className="w-full bg-gradient-to-b from-emerald-800 to-emerald-900 text-white text-center py-3 rounded-t-2xl shadow-lg">
+                        <div className="w-full bg-gradient-to-b from-gray-700 to-gray-800 text-white text-center py-3 rounded-t-2xl shadow-lg">
                             <div className="flex items-center justify-center gap-2">
-                                <Monitor className="w-4 h-4" />
+                                <Monitor className="w-4 h-4 text-yellow-500" />
                                 <span className="text-xs font-semibold tracking-wider uppercase">Screen</span>
                             </div>
                         </div>
-                        <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-emerald-400 to-transparent"></div>
+                        <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-yellow-500 to-transparent"></div>
                     </div>
 
                     {/* Seat Grid */}
@@ -179,7 +180,7 @@ export default function MovieSeatSelection({
                                         className="flex gap-2 justify-center items-center"
                                     >
                                         {/* Row Label */}
-                                        <div className="w-7 h-9 flex items-center justify-center text-xs font-bold text-neutral-400">
+                                        <div className="w-7 h-9 flex items-center justify-center text-xs font-bold text-gray-500">
                                             {String.fromCharCode(65 + rowIndex)}
                                         </div>
 
@@ -218,7 +219,7 @@ export default function MovieSeatSelection({
                                         ))}
 
                                         {/* Row Label (Right) */}
-                                        <div className="w-7 h-9 flex items-center justify-center text-xs font-bold text-neutral-400">
+                                        <div className="w-7 h-9 flex items-center justify-center text-xs font-bold text-gray-500">
                                             {String.fromCharCode(65 + rowIndex)}
                                         </div>
                                     </motion.div>
@@ -229,48 +230,48 @@ export default function MovieSeatSelection({
 
                     {/* Legend */}
                     <div className="px-8">
-                        <Separator className="bg-neutral-200 mb-4" />
+                        <Separator className="bg-gray-800 mb-4" />
                         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
                             <div className="flex items-center gap-2">
-                                <div className="w-7 h-7 bg-white border-2 border-neutral-200 rounded flex-shrink-0"></div>
+                                <div className="w-7 h-7 bg-gray-800 border-2 border-gray-700 rounded flex-shrink-0"></div>
                                 <div className="text-xs">
-                                    <div className="font-semibold text-neutral-900">Regular</div>
-                                    <div className="text-neutral-500">{currency}{getSeatPrice('REGULAR')}</div>
+                                    <div className="font-semibold text-white">Regular</div>
+                                    <div className="text-gray-400">{currency}{getSeatPrice('REGULAR')}</div>
                                 </div>
                             </div>
                             <div className="flex items-center gap-2">
-                                <div className="w-7 h-7 bg-gradient-to-br from-violet-50 to-violet-100 border-2 border-violet-300 rounded flex-shrink-0 relative">
+                                <div className="w-7 h-7 bg-gradient-to-br from-violet-900/40 to-violet-800/40 border-2 border-violet-700 rounded flex-shrink-0 relative">
                                     <Star className="w-3 h-3 absolute -top-1 -right-1 text-violet-600" />
                                 </div>
                                 <div className="text-xs">
-                                    <div className="font-semibold text-neutral-900">Premium</div>
-                                    <div className="text-neutral-500">{currency}{getSeatPrice('PREMIUM')}</div>
+                                    <div className="font-semibold text-white">Premium</div>
+                                    <div className="text-gray-400">{currency}{getSeatPrice('PREMIUM')}</div>
                                 </div>
                             </div>
                             <div className="flex items-center gap-2">
-                                <div className="w-7 h-7 bg-gradient-to-br from-amber-50 to-amber-100 border-2 border-amber-300 rounded flex-shrink-0 relative">
+                                <div className="w-7 h-7 bg-gradient-to-br from-amber-900/40 to-amber-800/40 border-2 border-amber-700 rounded flex-shrink-0 relative">
                                     <Crown className="w-3 h-3 absolute -top-1 -right-1 text-amber-600" />
                                 </div>
                                 <div className="text-xs">
-                                    <div className="font-semibold text-neutral-900">VIP</div>
-                                    <div className="text-neutral-500">{currency}{getSeatPrice('VIP')}</div>
+                                    <div className="font-semibold text-white">VIP</div>
+                                    <div className="text-gray-400">{currency}{getSeatPrice('VIP')}</div>
                                 </div>
                             </div>
                             <div className="flex items-center gap-2">
-                                <div className="w-7 h-7 bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-300 rounded flex-shrink-0 relative">
+                                <div className="w-7 h-7 bg-gradient-to-br from-blue-900/40 to-blue-800/40 border-2 border-blue-700 rounded flex-shrink-0 relative">
                                     <Accessibility className="w-3 h-3 absolute -top-1 -right-1 text-blue-600" />
                                 </div>
                                 <div className="text-xs">
-                                    <div className="font-semibold text-neutral-900">Accessible</div>
-                                    <div className="text-neutral-500">{currency}{getSeatPrice('ACCESSIBLE')}</div>
+                                    <div className="font-semibold text-white">Accessible</div>
+                                    <div className="text-gray-400">{currency}{getSeatPrice('ACCESSIBLE')}</div>
                                 </div>
                             </div>
                             <div className="flex items-center gap-2">
-                                <div className="w-7 h-7 bg-emerald-600 rounded shrink-0 flex items-center justify-center">
-                                    <Check className="w-4 h-4 text-white" />
+                                <div className="w-7 h-7 bg-yellow-500 rounded shrink-0 flex items-center justify-center">
+                                    <Check className="w-4 h-4 text-black" />
                                 </div>
                                 <div className="text-xs">
-                                    <div className="font-semibold text-neutral-900">Selected</div>
+                                    <div className="font-semibold text-white">Selected</div>
                                 </div>
                             </div>
                         </div>
@@ -285,21 +286,21 @@ export default function MovieSeatSelection({
                                 exit={{ opacity: 0, y: 20 }}
                                 className="px-8"
                             >
-                                <div className="bg-gradient-to-r from-emerald-50 to-green-50 border-2 border-emerald-200 rounded-lg p-4 shadow-sm">
+                                <div className="bg-yellow-500/10 border-2 border-yellow-700 rounded-lg p-4 shadow-sm">
                                     <div className="flex items-center justify-between">
                                         <div>
-                                            <div className="text-sm font-semibold text-emerald-900">
+                                            <div className="text-sm font-semibold text-white">
                                                 {selectedSeats.size} Seat{selectedSeats.size !== 1 ? 's' : ''} Selected
                                             </div>
-                                            <div className="text-xs text-emerald-700 mt-1 font-medium">
+                                            <div className="text-xs text-yellow-400 mt-1 font-medium">
                                                 {Array.from(selectedSeats).join(', ')}
                                             </div>
                                         </div>
                                         <div className="text-right">
-                                            <div className="text-xl font-bold text-emerald-900">
+                                            <div className="text-xl font-bold text-yellow-500">
                                                 {currency}{totalPrice.toFixed(2)}
                                             </div>
-                                            <div className="text-xs text-emerald-700 font-medium">Total</div>
+                                            <div className="text-xs text-yellow-400 font-medium">Total</div>
                                         </div>
                                     </div>
                                 </div>
@@ -309,18 +310,18 @@ export default function MovieSeatSelection({
                 </div>
 
                 {/* Footer */}
-                <div className="border-t border-emerald-100 pt-4 flex gap-3 px-6 pb-6 shrink-0">
+                <div className="border-t border-gray-800 pt-4 flex gap-3 px-6 pb-6 shrink-0">
                     <Button
                         variant="outline"
                         onClick={onClose}
-                        className="flex-1 border-neutral-300 text-neutral-700 hover:bg-neutral-100 font-semibold"
+                        className="flex-1 border-gray-700 text-gray-300 hover:bg-gray-800 font-semibold bg-transparent"
                     >
                         <X className="w-4 h-4 mr-2" />
                         Cancel
                     </Button>
                     <Button
                         onClick={onClose}
-                        className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm"
+                        className="flex-1 bg-yellow-500 hover:bg-yellow-600 text-black font-semibold shadow-sm"
                         disabled={selectedSeats.size === 0}
                     >
                         <Check className="w-4 h-4 mr-2" />

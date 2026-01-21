@@ -1,5 +1,6 @@
 // src/routes/movie.routes.js
 const express = require('express');
+const upload = require('../middlewares/upload.middleware');
 const router = express.Router();
 const movieController = require('../controllers/movie.controller');
 const {
@@ -30,7 +31,7 @@ router.delete('/:id/pricing/hall-override/:hallId', mongoIdValidator, movieContr
 router.get('/:id/pricing/calculate', calculatePriceValidator, movieController.calculatePrice);
 
 // Image management routes
-router.post('/:id/images', addImageValidator, movieController.addImage);
+router.post('/:id/images', upload.single('image'), movieController.addImage);
 router.delete('/:id/images/:imageId', deleteImageValidator, movieController.deleteImage);
 
 // Video management routes
@@ -42,5 +43,6 @@ router.get('/:id/showing-times', mongoIdValidator, movieController.getShowingTim
 router.post('/:id/showing-times', mongoIdValidator, movieController.addShowingTime);
 router.put('/:id/showing-times/:showingTimeId', mongoIdValidator, movieController.updateShowingTime);
 router.delete('/:id/showing-times/:showingTimeId', mongoIdValidator, movieController.deleteShowingTime);
+
 
 module.exports = router;

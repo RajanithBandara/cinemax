@@ -58,17 +58,17 @@ export default function DateTimeSelector({
     };
 
     return (
-        <Card className="border-none shadow-lg bg-white">
+        <Card className="border border-gray-800 shadow-xl bg-gray-900">
             <CardHeader className="pb-2 pt-4 px-4">
                 <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-emerald-600" />
-                    <CardTitle className="text-base font-semibold">Select Date & Time</CardTitle>
+                    <Calendar className="w-4 h-4 text-yellow-500" />
+                    <CardTitle className="text-base font-semibold text-white">Select Date & Time</CardTitle>
                 </div>
             </CardHeader>
             <CardContent className="space-y-3 px-4 pb-4">
                 {/* Date Selection */}
                 <div className="space-y-2">
-                    <label className="text-[10px] font-semibold text-neutral-600 uppercase tracking-wide">
+                    <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">
                         Date
                     </label>
                     {availableDates.length > 0 ? (
@@ -92,8 +92,8 @@ export default function DateTimeSelector({
                                             onClick={() => onDateSelect(date)}
                                             className={`w-full h-auto py-1.5 px-1 transition-all ${
                                                 isSelected
-                                                    ? 'bg-emerald-600 hover:bg-emerald-700 scale-105 shadow-sm'
-                                                    : 'hover:bg-emerald-50 hover:border-emerald-400 border-neutral-200'
+                                                    ? 'bg-yellow-500 hover:bg-yellow-600 text-black scale-105 shadow-sm border-yellow-500'
+                                                    : 'hover:bg-gray-800 hover:border-yellow-500/50 border-gray-700 bg-transparent text-gray-300'
                                             } ${isPast ? 'opacity-40' : ''}`}
                                         >
                                             <div className="flex flex-col items-center gap-0">
@@ -113,7 +113,7 @@ export default function DateTimeSelector({
                             })}
                         </motion.div>
                     ) : (
-                        <Alert className="py-2">
+                        <Alert className="py-2 bg-gray-800 border-gray-700 text-gray-300">
                             <Info className="h-4 w-4" />
                             <AlertDescription className="text-sm">No dates available</AlertDescription>
                         </Alert>
@@ -129,9 +129,9 @@ export default function DateTimeSelector({
                             exit={{ opacity: 0, height: 0 }}
                             transition={{ duration: 0.3 }}
                         >
-                            <Separator className="my-2" />
+                            <Separator className="my-2 bg-gray-800" />
                             <div className="space-y-2">
-                                <label className="text-[10px] font-semibold text-neutral-600 uppercase tracking-wide">
+                                <label className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">
                                     Showtime
                                 </label>
                                 {getTimeSlots().length > 0 ? (
@@ -151,8 +151,8 @@ export default function DateTimeSelector({
                                                         onClick={() => onTimeSelect(time)}
                                                         className={`w-full font-semibold text-xs py-2 transition-all ${
                                                             isSelected
-                                                                ? 'bg-emerald-600 hover:bg-emerald-700 scale-105 shadow-sm'
-                                                                : 'hover:bg-emerald-50 hover:border-emerald-400 border-neutral-200'
+                                                                ? 'bg-yellow-500 hover:bg-yellow-600 text-black scale-105 shadow-sm border-yellow-500'
+                                                                : 'hover:bg-gray-800 hover:border-yellow-500/50 border-gray-700 bg-transparent text-gray-300'
                                                         }`}
                                                     >
                                                         {time}
@@ -162,7 +162,7 @@ export default function DateTimeSelector({
                                         })}
                                     </motion.div>
                                 ) : (
-                                    <Alert className="py-2">
+                                    <Alert className="py-2 bg-gray-800 border-gray-700 text-gray-300">
                                         <Info className="h-4 w-4" />
                                         <AlertDescription className="text-sm">No showtimes available</AlertDescription>
                                     </Alert>
@@ -180,9 +180,9 @@ export default function DateTimeSelector({
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.95 }}
                             transition={{ duration: 0.2 }}
-                            className="bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-200 rounded-lg p-2.5"
+                            className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-2.5"
                         >
-                            <div className="flex items-center justify-center gap-2.5 text-emerald-800 text-xs">
+                            <div className="flex items-center justify-center gap-2.5 text-yellow-400 text-xs">
                                 <div className="flex items-center gap-1">
                                     <Calendar className="w-3.5 h-3.5" />
                                     <span className="font-semibold">
@@ -192,7 +192,7 @@ export default function DateTimeSelector({
                                             year: 'numeric'
                                         })}
                                     </span></div>
-                                <span className="text-neutral-400">•</span>
+                                <span className="text-gray-600">•</span>
                                 <div className="flex items-center gap-1">
                                     <Clock className="w-3.5 h-3.5" />
                                     <span className="font-semibold">{selectedTimeSlot}</span>

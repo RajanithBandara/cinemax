@@ -2,15 +2,16 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { Clock, Calendar } from "lucide-react";
+import { Clock } from "lucide-react";
 
 const MOVIES_BASE =
     process.env.NEXT_PUBLIC_MOVIES_SERVICE_URL || "http://localhost:4004";
 const MOVIES_PATH = "/api/v1/movies";
+
+const CDN_BASE =
+    process.env.NEXT_PUBLIC_CDN_BASE_URL || "https://store.epilanka.com";
 
 type MovieStatus = "upcoming" | "now-showing" | "ended";
 
@@ -22,6 +23,15 @@ type SeatCategoryPricing = {
 type Pricing = {
     currency?: string;
     basePricing?: SeatCategoryPricing[];
+};
+
+type MovieImage = {
+    _id?: string;
+    url?: string; // NOTE: make optional because sometimes API may omit
+    key?: string;
+    type: "poster" | "banner" | "thumbnail" | "gallery";
+    isPrimary?: boolean;
+    altText?: string;
 };
 
 type Movie = {
@@ -41,6 +51,7 @@ type Movie = {
     pricing?: Pricing;
     isActive?: boolean;
     createdAt?: string;
+    images?: MovieImage[];
     image?: string;
     poster?: string;
     posterUrl?: string;
@@ -72,12 +83,14 @@ function asNumber(v: unknown): number | undefined {
 }
 
 function asStringArray(v: unknown): string[] | undefined {
-    return Array.isArray(v) ? (v.filter((x) => typeof x === "string") as string[]) : undefined;
+    return Array.isArray(v)
+        ? (v.filter((x) => typeof x === "string") as string[])
+        : undefined;
 }
 
 function asPricing(v: unknown): Pricing | undefined {
     if (!isRecord(v)) return undefined;
-    
+
     const currency = asString(v.currency);
     const basePricing = Array.isArray(v.basePricing)
         ? v.basePricing
@@ -92,6 +105,35 @@ function asPricing(v: unknown): Pricing | undefined {
     return { currency, basePricing };
 }
 
+function asImages(v: unknown): MovieImage[] | undefined {
+    if (!Array.isArray(v)) return undefined;
+
+    const images = v
+        .filter(isRecord)
+        .map((img) => {
+            const url = asString(img.url); // may be missing sometimes
+            const key = asString(img.key);
+            const type = asString(img.type);
+
+            if (!type) return null;
+            if (!["poster", "banner", "thumbnail", "gallery"].includes(type))
+                return null;
+
+            return {
+                _id: asString(img._id),
+                url,
+                key,
+                type: type as "poster" | "banner" | "thumbnail" | "gallery",
+                isPrimary:
+                    typeof img.isPrimary === "boolean" ? (img.isPrimary as boolean) : undefined,
+                altText: asString(img.altText),
+            } as MovieImage;
+        })
+        .filter((img): img is MovieImage => img !== null);
+
+    return images.length > 0 ? images : undefined;
+}
+
 function pickMovie(u: unknown): Movie | null {
     if (!isRecord(u)) return null;
 
@@ -101,7 +143,8 @@ function pickMovie(u: unknown): Movie | null {
     const language = asString(u.language) ?? "";
     const releaseDate = asString(u.releaseDate) ?? "";
 
-    if (!title || duration < 1 || genre.length === 0 || !language || !releaseDate) return null;
+    if (!title || duration < 1 || genre.length === 0 || !language || !releaseDate)
+        return null;
 
     const statusRaw = asString(u.status);
     const status: MovieStatus | undefined =
@@ -126,29 +169,60 @@ function pickMovie(u: unknown): Movie | null {
         pricing: asPricing(u.pricing),
         isActive: typeof u.isActive === "boolean" ? (u.isActive as boolean) : undefined,
         createdAt: asString(u.createdAt),
+        images: asImages(u.images),
         image: asString(u.image),
         poster: asString(u.poster),
         posterUrl: asString(u.posterUrl),
     };
 }
 
-function statusBadgeVariant(s?: MovieStatus): "default" | "secondary" | "outline" {
-    if (s === "now-showing") return "default";
-    if (s === "upcoming") return "secondary";
-    return "outline";
-}
-
 function getLowestPrice(pricing?: Pricing): string | null {
     if (!pricing?.basePricing || pricing.basePricing.length === 0) return null;
-    
+
     const lowest = Math.min(...pricing.basePricing.map((p) => p.price));
     const currency = pricing.currency || "LKR";
-    
+
     return `From ${currency} ${lowest}`;
 }
 
+function buildImageUrl(img: MovieImage): string | null {
+    if (img.url && /^https?:\/\//i.test(img.url)) {
+        return img.url;
+    }
+
+    if (img.key) {
+        return `https://store.epilanka.com/${img.key.replace(/^\/+/, "")}`;
+    }
+
+    return null;
+}
+
 function getMovieImage(movie: Movie): string {
-    return movie.image || movie.poster || movie.posterUrl || "/placeholder-movie.jpg";
+    if (movie.images && movie.images.length > 0) {
+        const primaryPoster = movie.images.find(
+            (img) => img.type === "poster" && img.isPrimary
+        );
+        const primaryPosterUrl = primaryPoster ? buildImageUrl(primaryPoster) : null;
+        if (primaryPosterUrl) return primaryPosterUrl;
+
+        const anyPoster = movie.images.find((img) => img.type === "poster");
+        const anyPosterUrl = anyPoster ? buildImageUrl(anyPoster) : null;
+        if (anyPosterUrl) return anyPosterUrl;
+
+        const primaryThumb = movie.images.find(
+            (img) => img.type === "thumbnail" && img.isPrimary
+        );
+        const primaryThumbUrl = primaryThumb ? buildImageUrl(primaryThumb) : null;
+        if (primaryThumbUrl) return primaryThumbUrl;
+
+        const anyImgUrl = buildImageUrl(movie.images[0]);
+        if (anyImgUrl) return anyImgUrl;
+    }
+
+    const legacy =
+        movie.image || movie.poster || movie.posterUrl || "/placeholder-movie.jpg";
+
+    return legacy;
 }
 
 export default function MoviesListing() {
@@ -157,6 +231,7 @@ export default function MoviesListing() {
     const [pagination, setPagination] = useState<MoviesApiResponse["pagination"]>();
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
 
     async function load() {
         setLoading(true);
@@ -165,6 +240,7 @@ export default function MoviesListing() {
         try {
             const res = await fetch(`${MOVIES_BASE}${MOVIES_PATH}`, {
                 headers: { "Content-Type": "application/json" },
+                cache: "no-store",
             });
 
             if (!res.ok) {
@@ -206,12 +282,14 @@ export default function MoviesListing() {
                         <div className="h-1 w-20 bg-yellow-500"></div>
                         {pagination && (
                             <p className="text-sm text-gray-400 mt-4">
-                                Showing <span className="text-white font-semibold">{movies.length} movies</span> currently in cinemas
+                                Showing{" "}
+                                <span className="text-white font-semibold">{movies.length} movies</span>{" "}
+                                currently in cinemas
                             </p>
                         )}
                     </div>
-                    <Button 
-                        onClick={load} 
+                    <Button
+                        onClick={load}
                         disabled={loading}
                         className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6"
                     >
@@ -243,11 +321,21 @@ export default function MoviesListing() {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                        {movies.map((m) => {
+                        {movies.map((m, idx) => {
                             const key = m.id || m._id || `${m.title}-${m.releaseDate}`;
                             const lowestPrice = getLowestPrice(m.pricing);
                             const imageUrl = getMovieImage(m);
-                            
+
+                            // Debug log first movie only
+                            if (idx === 0) {
+                                console.log("🎬 First Movie Debug:", {
+                                    title: m.title,
+                                    images: m.images,
+                                    selectedImageUrl: imageUrl,
+                                    CDN_BASE,
+                                });
+                            }
+
                             return (
                                 <div
                                     key={key}
@@ -256,21 +344,34 @@ export default function MoviesListing() {
                                 >
                                     {/* Movie Poster */}
                                     <div className="relative overflow-hidden rounded-lg mb-3 aspect-[2/3] bg-gray-900">
-                                        <img
-                                            src={imageUrl}
-                                            alt={m.title}
-                                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                            onError={(e) => {
-                                                (e.target as HTMLImageElement).src = "/placeholder-movie.jpg";
-                                            }}
-                                        />
-                                        
-                                        {/* Format Badges */}
+                                        {imageErrors.has(key) || imageUrl === "/placeholder-movie.jpg" ? (
+                                            <div className="w-full h-full flex items-center justify-center bg-gray-800">
+                                                <div className="text-center p-4">
+                                                    <p className="text-gray-400 text-sm mb-2">📽️</p>
+                                                    <p className="text-gray-500 text-xs">{m.title}</p>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <Image
+                                                src={imageUrl}
+                                                alt={m.title}
+                                                fill
+                                                unoptimized
+                                                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+                                                className="object-cover transition-transform duration-300 group-hover:scale-105"
+                                                onError={() => {
+                                                    console.error(`❌ Failed to load image for ${m.title}:`, imageUrl);
+                                                    setImageErrors((prev) => new Set(prev).add(key));
+                                                }}
+                                            />
+                                        )}
+
+                                        {/* Hall Badge */}
                                         <div className="absolute top-3 left-3 flex flex-col gap-2">
                                             {m.hallcode && (
                                                 <span className="bg-black/80 text-white text-xs font-bold px-2 py-1 rounded">
-                                                    {m.hallcode}
-                                                </span>
+                          {m.hallcode}
+                        </span>
                                             )}
                                         </div>
 
@@ -299,14 +400,15 @@ export default function MoviesListing() {
                                                 <div className="flex items-center gap-2 mb-1">
                                                     {m.genre.slice(0, 2).map((g) => (
                                                         <span key={g} className="text-xs text-gray-400 uppercase">
-                                                            {g}
-                                                        </span>
+                              {g}
+                            </span>
                                                     ))}
                                                 </div>
                                                 <h3 className="font-bold text-base leading-tight group-hover:text-yellow-500 transition-colors">
                                                     {m.title}
                                                 </h3>
                                             </div>
+
                                             {typeof m.rating === "number" && (
                                                 <div className="flex items-center gap-1 text-yellow-500 text-sm font-semibold">
                                                     <span>⭐</span>
@@ -337,8 +439,8 @@ export default function MoviesListing() {
                 {/* Load More Button */}
                 {!loading && movies.length > 0 && (
                     <div className="flex justify-center mt-12">
-                        <Button 
-                            variant="outline" 
+                        <Button
+                            variant="outline"
                             className="border-gray-700 text-white hover:bg-gray-800 px-8 py-6 text-base"
                         >
                             LOAD MORE MOVIES

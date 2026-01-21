@@ -90,10 +90,6 @@ export default function AdminLayout({
 
             {/* ================= MAIN ================= */}
             <main className="flex-1 flex flex-col overflow-hidden">
-                {/* Top Bar */}
-                <header className="bg-white border-b border-gray-200 px-8 py-4">
-                    <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
-                </header>
 
                 {/* Content */}
                 <div className="flex-1 overflow-auto p-8 bg-gray-50">

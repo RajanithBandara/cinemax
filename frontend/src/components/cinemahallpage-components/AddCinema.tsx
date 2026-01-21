@@ -97,6 +97,10 @@ type MovieForm = {
     accessiblePrice: number;
     convenienceFee: number;
     tax: number;
+// Image fields
+    imageFile: File | null;
+    imageType: "poster" | "banner" | "thumbnail" | "gallery";
+    isPrimaryImage: boolean;
 };
 
 type ShowingTimeForm = {
@@ -262,6 +266,9 @@ export default function MovieManagerLight() {
         accessiblePrice: 500,
         convenienceFee: 50,
         tax: 10,
+        imageFile: null,
+        imageType: "poster",
+        isPrimaryImage: true,
     });
 
     const isEditing = Boolean(editingId);
@@ -323,6 +330,9 @@ export default function MovieManagerLight() {
             accessiblePrice: 500,
             convenienceFee: 50,
             tax: 10,
+            imageFile: null,
+            imageType: "poster",
+            isPrimaryImage: true,
         });
     }
 
@@ -370,6 +380,9 @@ export default function MovieManagerLight() {
             accessiblePrice,
             convenienceFee: pricing.convenienceFee || 50,
             tax: pricing.tax || 10,
+            imageFile: null,
+            imageType: "poster",
+            isPrimaryImage: true,
         });
     }
 
@@ -408,16 +421,30 @@ export default function MovieManagerLight() {
         try {
             const payload = buildPayload(form);
 
+            let movieId: string;
             if (editingId) {
                 await api(`${MOVIES_PATH}/${editingId}`, {
                     method: "PUT",
                     body: JSON.stringify(payload),
                 });
+                movieId = editingId;
             } else {
-                await api(`${MOVIES_PATH}`, {
+                const result = await api(`${MOVIES_PATH}`, {
                     method: "POST",
                     body: JSON.stringify(payload),
                 });
+                // Extract movie ID from response
+                movieId = result?.data?._id || result?.data?.id;
+            }
+
+            // Upload image if a file was selected
+            if (form.imageFile && movieId) {
+                const formData = new FormData();
+                formData.append('image', form.imageFile);
+                formData.append('type', form.imageType);
+                formData.append('isPrimary', String(form.isPrimaryImage));
+
+                await axios.post(`${MOVIES_BASE}${MOVIES_PATH}/${movieId}/images`, formData);
             }
 
             clearForm();
@@ -715,6 +742,66 @@ return (
                                     value={form.tax}
                                     onChange={(e) => setForm((p) => ({ ...p, tax: Number(e.target.value) }))}
                                 />
+                            </Field>
+                        </div>
+                    </div>
+
+                    <Separator />
+
+                    {/* Image Upload Section */}
+                    <div className="space-y-3">
+                        <div className="space-y-1">
+                            <h3 className="text-sm font-medium">Movie Image</h3>
+                            <p className="text-xs text-muted-foreground">Upload an image for the movie (optional)</p>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                            <Field label="Image File" full>
+                                <Input
+                                    type="file"
+                                    accept="image/jpeg,image/jpg,image/png,image/webp"
+                                    onChange={(e) => {
+                                        const file = e.target.files?.[0] || null;
+                                        setForm((p) => ({ ...p, imageFile: file }));
+                                    }}
+                                />
+                                {form.imageFile && (
+                                    <p className="text-xs text-muted-foreground mt-1">
+                                        Selected: {form.imageFile.name} ({(form.imageFile.size / 1024).toFixed(2)} KB)
+                                    </p>
+                                )}
+                            </Field>
+
+                            <Field label="Image Type">
+                                <Select
+                                    value={form.imageType}
+                                    onValueChange={(v) => setForm((p) => ({ ...p, imageType: v as "poster" | "banner" | "thumbnail" | "gallery" }))}
+                                >
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select type" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="poster">Poster</SelectItem>
+                                        <SelectItem value="banner">Banner</SelectItem>
+                                        <SelectItem value="thumbnail">Thumbnail</SelectItem>
+                                        <SelectItem value="gallery">Gallery</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </Field>
+
+                            <Field label="Primary Image">
+                                <div className="flex items-center h-10">
+                                    <input
+                                        type="checkbox"
+                                        id="isPrimaryImage"
+                                        checked={form.isPrimaryImage}
+                                        onChange={(e) => setForm((p) => ({ ...p, isPrimaryImage: e.target.checked }))}
+                                        className="h-4 w-4 rounded border-gray-300"
+                                    />
+                                    <label htmlFor="isPrimaryImage" className="ml-2 text-sm">
+                                        Set as primary image
+                                    </label>
+                                </div>
                             </Field>
                         </div>
                     </div>
