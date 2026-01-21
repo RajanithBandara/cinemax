@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { ReviewRatingSection } from "@/components/review-rating/ReviewRatingSection";
 
 const MOVIES_BASE =
     process.env.NEXT_PUBLIC_MOVIES_SERVICE_URL || "http://localhost:4004";
@@ -75,6 +76,20 @@ function SingleMoviePage() {
     const [movie, setMovie] = useState<Movie | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [currentUserId, setCurrentUserId] = useState<string>("");
+
+    // Get current user from localStorage
+    useEffect(() => {
+        const userData = localStorage.getItem('user');
+        if (userData) {
+            try {
+                const user = JSON.parse(userData);
+                setCurrentUserId(user.userId || user.id || user._id || '');
+            } catch (e) {
+                console.error('Error parsing user data:', e);
+            }
+        }
+    }, []);
 
     useEffect(() => {
         async function loadMovie() {
@@ -128,7 +143,6 @@ function SingleMoviePage() {
     const currency = movie.pricing?.currency || "LKR";
 
     return (
-        /* ✅ h-screen සහ overflow-hidden මගින් scroll වීම වළක්වා ඇත */
         <div className="h-screen w-full bg-background text-foreground overflow-hidden flex flex-col">
             <div className="mx-auto max-w-6xl p-4 w-full flex flex-col h-full space-y-3">
                 
@@ -139,7 +153,6 @@ function SingleMoviePage() {
                     </Button>
                 </div>
 
-                {/* ✅ Main Content Card - මුළු තිරයටම ගැලපෙන සේ සැකසූ කොටස */}
                 <Card className="flex-1 overflow-hidden flex flex-col border-slate-200 shadow-lg">
                     <CardHeader className="pb-2 shrink-0 border-b bg-slate-50/50">
                         <div className="flex items-start justify-between gap-4">
@@ -163,7 +176,6 @@ function SingleMoviePage() {
                         </div>
                     </CardHeader>
 
-                    {/* ✅ Scrollable Content Area - තොරතුරු වැඩි වුවහොත් මෙහි පමණක් scroll වේ */}
                     <CardContent className="flex-1 overflow-y-auto p-6 space-y-5 custom-scrollbar">
                         
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -260,6 +272,14 @@ function SingleMoviePage() {
                                 </div>
                             </div>
                         </div>
+
+                        <Separator />
+
+                        {/* Reviews and Ratings Section */}
+                        <ReviewRatingSection
+                            movieId={movie._id || movie.id || movieId}
+                            currentUserId={currentUserId}
+                        />
 
                         <Separator />
 

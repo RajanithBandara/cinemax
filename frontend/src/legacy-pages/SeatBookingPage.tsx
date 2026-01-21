@@ -1,15 +1,16 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import axios from 'axios';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { ArrowLeft, Users } from 'lucide-react';
+import { ArrowLeft, Users, Wifi, WifiOff } from 'lucide-react';
 import MovieInfoCard from '@/components/seatbooking-components/MovieInfoCard';
 import DateTimeSelector from '@/components/seatbooking-components/DateTimeSelector';
 import MovieSeatSelection from '@/components/seatbooking-components/MovieSeatSelection';
 import BookingSummary from '@/components/seatbooking-components/BookingSummary';
+import { useSocketSeats } from '@/hooks/useSocketSeats';
 
 const MOVIES_BASE = process.env.NEXT_PUBLIC_MOVIES_SERVICE_URL || 'http://localhost:4004';
 const HALL_BASE = process.env.NEXT_PUBLIC_CINEMAHALL_SERVICE_URL || 'http://localhost:4003';
@@ -80,13 +81,28 @@ export default function SeatBookingPage() {
     const [movie, setMovie] = useState<Movie | null>(null);
     const [hall, setHall] = useState<Hall | null>(null);
     const [selectedSeats, setSelectedSeats] = useState<Set<string>>(new Set());
-    const [reservedSeats, setReservedSeats] = useState<Set<string>>(new Set());
     const [selectedDate, setSelectedDate] = useState<string>('');
     const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>('');
     const [availableDates, setAvailableDates] = useState<string[]>([]);
     const [isSeatModalOpen, setIsSeatModalOpen] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+
+    // Use Socket.IO for real-time seat updates
+    const {
+        bookedSeats: socketBookedSeats,
+        isConnected: socketConnected,
+        error: socketError
+    } = useSocketSeats({
+        movieId,
+        cinemaHall: hall?.hallName || '',
+        showDate: selectedDate,
+        showTime: selectedTimeSlot,
+        enabled: !!(movie && hall && selectedDate && selectedTimeSlot)
+    });
+
+    // Convert booked seats array to Set for easier checking
+    const reservedSeats = new Set(socketBookedSeats);
 
     // Fetch movie details
     useEffect(() => {
@@ -168,35 +184,8 @@ export default function SeatBookingPage() {
     // Reset seats when date/time changes
     useEffect(() => {
         setSelectedSeats(new Set());
-        setReservedSeats(new Set());
     }, [selectedDate, selectedTimeSlot]);
 
-    // Load reserved seats
-    const loadReservedSeats = useCallback(async () => {
-        if (!movie || !hall || !selectedDate || !selectedTimeSlot) return;
-
-        try {
-            const res = await axios.get("/api/seat-hold", {
-                params: {
-                    showKey: `${movieId}-${selectedDate}-${selectedTimeSlot}`,
-                    hallKey: hall.hallName
-                }
-            });
-
-            const seats: string[] = res.data?.reservedSeats || [];
-            setReservedSeats(new Set(seats));
-        } catch (err) {
-            console.error("Error loading reserved seats:", err);
-        }
-    }, [movie, hall, movieId, selectedDate, selectedTimeSlot]);
-
-    useEffect(() => {
-        if (!movie || !hall) return;
-        loadReservedSeats();
-
-        const interval = setInterval(loadReservedSeats, 2000);
-        return () => clearInterval(interval);
-    }, [movie, hall, loadReservedSeats]);
 
     const toggleSeat = (seatLabel: string, status?: SeatStatus) => {
         if (status && status !== 'available') return;
@@ -333,14 +322,46 @@ export default function SeatBookingPage() {
         <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
             <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
                 {/* Header */}
-                <Button
-                    variant="outline"
-                    onClick={() => router.push(`/movies/${movieId}`)}
-                    className="gap-2"
-                >
-                    <ArrowLeft className="w-4 h-4" />
-                    Back to Movie Details
-                </Button>
+                <div className="flex items-center justify-between gap-4">
+                    <Button
+                        variant="outline"
+                        onClick={() => router.push(`/movies/${movieId}`)}
+                        className="gap-2"
+                    >
+                        <ArrowLeft className="w-4 h-4" />
+                        Back to Movie Details
+                    </Button>
+
+                    {/* Socket Connection Status */}
+                    {selectedDate && selectedTimeSlot && (
+                        <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium ${
+                            socketConnected 
+                                ? 'bg-green-100 text-green-700' 
+                                : 'bg-red-100 text-red-700'
+                        }`}>
+                            {socketConnected ? (
+                                <>
+                                    <Wifi className="w-3.5 h-3.5" />
+                                    Live Updates Active
+                                </>
+                            ) : (
+                                <>
+                                    <WifiOff className="w-3.5 h-3.5" />
+                                    Connecting...
+                                </>
+                            )}
+                        </div>
+                    )}
+                </div>
+
+                {/* Socket Error Alert */}
+                {socketError && (
+                    <Alert variant="destructive">
+                        <AlertDescription>
+                            Real-time updates error: {socketError}
+                        </AlertDescription>
+                    </Alert>
+                )}
 
                 {/* Movie Info */}
                 <MovieInfoCard
