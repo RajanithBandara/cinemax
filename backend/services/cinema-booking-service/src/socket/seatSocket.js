@@ -1,19 +1,9 @@
-// src/socket/seatSocket.js
 const SeatBooking = require('../models/SimpleBooking');
 
-/**
- * Socket.IO handler for real-time seat availability
- * @param {Object} io - Socket.IO server instance
- */
 function setupSeatSocket(io) {
   io.on('connection', (socket) => {
-    console.log('🔌 Client connected:', socket.id);
+    console.log('Client connected:', socket.id);
 
-    /**
-     * Join a specific show room for real-time updates
-     * Event: 'join-show'
-     * Payload: { movieId, cinemaHall, showDate, showTime }
-     */
     socket.on('join-show', async (data) => {
       try {
         const { movieId, cinemaHall, showDate, showTime } = data;
@@ -33,7 +23,7 @@ function setupSeatSocket(io) {
         socket.join(roomId);
         socket.currentRoom = roomId;
 
-        console.log(`✅ Client ${socket.id} joined room: ${roomId}`);
+        console.log(`Client ${socket.id} joined room: ${roomId}`);
 
         // Fetch and send current booked seats
         const bookedSeats = await getBookedSeatsForShow({
@@ -54,30 +44,21 @@ function setupSeatSocket(io) {
         });
 
       } catch (error) {
-        console.error('❌ Error joining show:', error);
+        console.error('Error joining show:', error);
         socket.emit('error', {
           message: error.message || 'Failed to join show'
         });
       }
     });
 
-    /**
-     * Leave the current show room
-     * Event: 'leave-show'
-     */
     socket.on('leave-show', () => {
       if (socket.currentRoom) {
         socket.leave(socket.currentRoom);
-        console.log(`🚪 Client ${socket.id} left room: ${socket.currentRoom}`);
+        console.log(`Client ${socket.id} left room: ${socket.currentRoom}`);
         socket.currentRoom = null;
       }
     });
 
-    /**
-     * Request current seat availability
-     * Event: 'request-seats'
-     * Payload: { movieId, cinemaHall, showDate, showTime }
-     */
     socket.on('request-seats', async (data) => {
       try {
         const { movieId, cinemaHall, showDate, showTime } = data;
@@ -107,7 +88,7 @@ function setupSeatSocket(io) {
         });
 
       } catch (error) {
-        console.error('❌ Error fetching seats:', error);
+        console.error('Error fetching seats:', error);
         socket.emit('error', {
           message: error.message || 'Failed to fetch seats'
         });
@@ -118,7 +99,7 @@ function setupSeatSocket(io) {
      * Handle disconnection
      */
     socket.on('disconnect', () => {
-      console.log('🔌 Client disconnected:', socket.id);
+      console.log('Client disconnected:', socket.id);
       if (socket.currentRoom) {
         socket.leave(socket.currentRoom);
         socket.currentRoom = null;
@@ -127,11 +108,7 @@ function setupSeatSocket(io) {
   });
 }
 
-/**
- * Helper function to get booked seats for a specific show
- * @param {Object} params - Show parameters
- * @returns {Promise<Array>} - Array of booked seat labels
- */
+
 async function getBookedSeatsForShow({ movieId, cinemaHall, showDate, showTime }) {
   try {
     const result = await SeatBooking.aggregate([
@@ -157,18 +134,13 @@ async function getBookedSeatsForShow({ movieId, cinemaHall, showDate, showTime }
   }
 }
 
-/**
- * Broadcast seat update to all clients in a show room
- * Call this function when a new booking is created
- * @param {Object} io - Socket.IO server instance
- * @param {Object} bookingData - Booking data
- */
+
 async function broadcastSeatUpdate(io, bookingData) {
   try {
     const { movieId, cinemaHall, showDate, showTime } = bookingData;
 
     if (!movieId || !cinemaHall || !showDate || !showTime) {
-      console.warn('⚠️ Missing data for broadcast, skipping');
+      console.warn('Missing data for broadcast, skipping');
       return;
     }
 
@@ -193,9 +165,9 @@ async function broadcastSeatUpdate(io, bookingData) {
       timestamp: new Date().toISOString()
     });
 
-    console.log(`📢 Broadcasted seat update to room: ${roomId}, total booked: ${bookedSeats.length}`);
+    console.log(`Broadcasted seat update to room: ${roomId}, total booked: ${bookedSeats.length}`);
   } catch (error) {
-    console.error('❌ Error broadcasting seat update:', error);
+    console.error('Error broadcasting seat update:', error);
   }
 }
 
