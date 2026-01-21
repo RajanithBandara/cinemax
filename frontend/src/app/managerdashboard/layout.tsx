@@ -30,9 +30,14 @@ export default function AdminLayout({
     const router = useRouter();
 
     const handleLogout = () => {
-        localStorage.clear();
-        document.cookie = "token=; path=/; max-age=0";
-        router.push("/login");
+        localStorage.removeItem("auth-token");
+        localStorage.removeItem("role");
+        localStorage.removeItem("user");
+
+        document.cookie = "auth-token=; path=/; max-age=0; SameSite=Strict";
+
+        router.push("/signin");
+        router.refresh();
     };
 
     return (
