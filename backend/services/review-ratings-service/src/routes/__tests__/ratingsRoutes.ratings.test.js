@@ -4,11 +4,11 @@ const express = require('express');
 jest.mock('../../controllers/ratingsController', () => ({
   createRating: jest.fn((req, res) => res.status(201).json({ id: 'r1' })),
   getRatingsByMovie: jest.fn((req, res) =>
-    res.status(200).json({ movieId: req.params.movieId, count: 0, averageRating: 0, ratings: [] })
+      res.status(200).json({ movieId: req.params.movieId, count: 0, averageRating: 0, ratings: [] })
   ),
   deleteUserRating: jest.fn((req, res) => res.status(200).json({ message: 'User rating deleted successfully' })),
   deleteAllRatingsByMovie: jest.fn((req, res) =>
-    res.status(200).json({ message: 'All ratings for the movie deleted successfully' })
+      res.status(200).json({ message: 'All ratings for the movie deleted successfully' })
   ),
 }));
 
@@ -31,8 +31,8 @@ describe('ratingsRoute', () => {
     const app = makeApp();
 
     const res = await request(app)
-      .post('/ratings')
-      .send({ userId: 'u1', movieId: 'm1', rating: 5 });
+        .post('/ratings')
+        .send({ userId: 'u1', movieId: 'm1', rating: 5 });
 
     expect(res.status).toBe(201);
     expect(ratingsController.createRating).toHaveBeenCalledTimes(1);
