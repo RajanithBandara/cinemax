@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Clock, Film, Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { useRouter } from "next/navigation";
 
 const MOVIES_BASE = "http://localhost:4004";
 const MOVIES_PATH = "/api/v1/movies";
@@ -205,6 +206,8 @@ export default function MoviesListing() {
     const [selectedLanguage, setSelectedLanguage] = useState<string>("ALL");
     const [selectedStatus, setSelectedStatus] = useState<MovieStatus | "ALL">("ALL");
 
+    const router = useRouter();
+
     async function load() {
         setLoading(true);
         setError("");
@@ -236,7 +239,13 @@ export default function MoviesListing() {
 
     function handleMovieClick(movie: Movie) {
         const movieId = movie.id || movie._id;
-        console.log("Navigating to movie:", movieId);
+        if (movieId) {
+            // Use router.push with absolute path and check for correct id
+            router.push(`/movies/${movieId}`);
+        } else {
+            // Optionally, log or handle missing id
+            console.warn('No movie id found for navigation:', movie);
+        }
     }
 
     const allGenres = useMemo(() => {
@@ -433,8 +442,12 @@ export default function MoviesListing() {
                             return (
                                 <div
                                     key={key}
-                                    className="group cursor-pointer bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:border-slate-300 transition-all duration-300 p-4 flex flex-col h-full"
+                                    className="group cursor-pointer bg-white rounded-2xl border border-border shadow-sm hover:shadow-lg hover:border-slate-300 transition-all duration-300 p-4 flex flex-col h-full"
                                     onClick={() => handleMovieClick(m)}
+                                    tabIndex={0}
+                                    role="button"
+                                    onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') handleMovieClick(m); }}
+                                    style={{ outline: 'none' }}
                                 >
                                     <div className="relative overflow-hidden rounded-xl mb-4 aspect-[2/3] bg-slate-100 border border-slate-100">
                                         {imageErrors.has(key) || imageUrl === "/placeholder-movie.jpg" ? (
