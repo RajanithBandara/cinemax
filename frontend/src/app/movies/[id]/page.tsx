@@ -371,7 +371,7 @@ function SingleMoviePage() {
                                 <div className="mt-2 pt-2">
                                     <Button
                                         size="lg"
-                                        className="w-full h-16 text-lg font-black uppercase tracking-wide bg-yellow-300 hover:bg-yellow-400 text-slate-900 shadow-lg shadow-yellow-500/25 rounded-2xl transition-all hover:scale-[1.01] active:scale-[0.98]"
+                                        className="w-full h-16 text-lg font-black uppercase tracking-wide bg-slate-900 hover:bg-slate-800 text-white shadow-lg shadow-slate-500/25 rounded-2xl transition-all hover:scale-[1.01] active:scale-[0.98]"
                                         onClick={() => router.push(`/movies/seatbooking/${movie._id || movie.id}`)}
                                         disabled={movie.status === 'ended'}
                                     >
