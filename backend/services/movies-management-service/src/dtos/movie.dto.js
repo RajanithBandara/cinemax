@@ -40,6 +40,7 @@ class MovieListResponseDTO {
     this.rating = movie.rating;
     this.status = movie.status;
     this.hallcode = movie.hallcode;
+    this.images = movie.images;
     this.primaryPoster = movie.primaryPoster;
     this.createdAt = movie.createdAt;
     // Include base pricing summary for list view

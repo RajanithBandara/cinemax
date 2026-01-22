@@ -1,5 +1,5 @@
-import CinemaLanding from "../legacy-pages/LandingPage";
+import LandingPage from "@/legacy-pages/LandingPage";
 
 export default function Page() {
-  return <CinemaLanding />;
+  return <LandingPage />;
 }

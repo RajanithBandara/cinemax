@@ -10,14 +10,14 @@ api_key = os.getenv("GEMINI_API_KEY")
 genai.configure(api_key=api_key)
 model = genai.GenerativeModel('gemini-flash-latest')
 
-# 2. JSON ෆයිල් එකෙන් Data ගන්න Function එක
+
 def get_movie_context():
     json_file = "movies_cache.json"
     if os.path.exists(json_file):
         try:
             with open(json_file, "r", encoding="utf-8") as f:
                 data = json.load(f)
-                # මුළු JSON එකම Text එකක් විදියට හරවනවා AI එකට තේරුම් ගන්න
+            
                 return json.dumps(data) 
         except Exception:
             return "No movie data available."
@@ -25,11 +25,10 @@ def get_movie_context():
 
 def get_chat_response(user_message):
     try:
-        # 3. Context එක ලබා ගැනීම
+        
         movie_data = get_movie_context()
 
-        # 4. AI එකට උපදෙස් (System Prompt)
-        # මෙතන අපි කියනවා "ඔයා Cinema Assistant කෙනෙක්. මේ දත්ත (Context) පාවිච්චි කරලා උත්තර දෙන්න" කියලා.
+       
         prompt = f"""
         You are a smart Cinema Assistant for a movie booking system.
         Here is the current movie database in JSON format:

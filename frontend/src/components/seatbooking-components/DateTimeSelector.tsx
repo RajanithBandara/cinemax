@@ -58,25 +58,21 @@ export default function DateTimeSelector({
     };
 
     return (
-        <Card className="border-none shadow-lg bg-white">
-            <CardHeader className="pb-2 pt-4 px-4">
-                <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-emerald-600" />
-                    <CardTitle className="text-base font-semibold">Select Date & Time</CardTitle>
-                </div>
-            </CardHeader>
-            <CardContent className="space-y-3 px-4 pb-4">
+        <div className="bg-transparent">
+            {/* Header part is usually handled by the parent layout, so we just focus on content */}
+            
+            <div className="space-y-6">
                 {/* Date Selection */}
-                <div className="space-y-2">
-                    <label className="text-[10px] font-semibold text-neutral-600 uppercase tracking-wide">
-                        Date
+                <div className="space-y-3">
+                    <label className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                        <Calendar className="w-3 h-3" /> Select Date
                     </label>
                     {availableDates.length > 0 ? (
                         <motion.div
                             variants={containerVariants}
                             initial="hidden"
                             animate="visible"
-                            className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-7 gap-1.5"
+                            className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-7 gap-2"
                         >
                             {availableDates.map((date) => {
                                 const dateObj = new Date(date);
@@ -90,32 +86,30 @@ export default function DateTimeSelector({
                                             size="sm"
                                             disabled={isPast}
                                             onClick={() => onDateSelect(date)}
-                                            className={`w-full h-auto py-1.5 px-1 transition-all ${
+                                            className={`w-full h-auto py-2 px-1 transition-all rounded-xl border flex flex-col items-center gap-0.5 ${
                                                 isSelected
-                                                    ? 'bg-emerald-600 hover:bg-emerald-700 scale-105 shadow-sm'
-                                                    : 'hover:bg-emerald-50 hover:border-emerald-400 border-neutral-200'
-                                            } ${isPast ? 'opacity-40' : ''}`}
+                                                    ? 'bg-slate-900 hover:bg-slate-800 text-white border-slate-900 shadow-md ring-2 ring-slate-200'
+                                                    : 'bg-white hover:bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300 shadow-sm'
+                                            } ${isPast ? 'opacity-40 cursor-not-allowed' : ''}`}
                                         >
-                                            <div className="flex flex-col items-center gap-0">
-                                                <span className="text-[9px] font-medium opacity-70">
-                                                    {dateObj.toLocaleDateString('en-US', { weekday: 'short' })}
-                                                </span>
-                                                <span className="text-base font-bold leading-none my-0.5">
-                                                    {dateObj.getDate()}
-                                                </span>
-                                                <span className="text-[9px] font-medium opacity-70">
-                                                    {dateObj.toLocaleDateString('en-US', { month: 'short' })}
-                                                </span>
-                                            </div>
+                                            <span className="text-[10px] font-bold uppercase opacity-80">
+                                                {dateObj.toLocaleDateString('en-US', { weekday: 'short' })}
+                                            </span>
+                                            <span className="text-lg font-black leading-none my-0.5">
+                                                {dateObj.getDate()}
+                                            </span>
+                                            <span className="text-[10px] font-bold uppercase opacity-80">
+                                                {dateObj.toLocaleDateString('en-US', { month: 'short' })}
+                                            </span>
                                         </Button>
                                     </motion.div>
                                 );
                             })}
                         </motion.div>
                     ) : (
-                        <Alert className="py-2">
-                            <Info className="h-4 w-4" />
-                            <AlertDescription className="text-sm">No dates available</AlertDescription>
+                        <Alert className="bg-slate-50 border-slate-200 text-slate-600 rounded-xl">
+                            <Info className="h-4 w-4 text-slate-400" />
+                            <AlertDescription className="text-sm font-medium">No dates available</AlertDescription>
                         </Alert>
                     )}
                 </div>
@@ -129,17 +123,18 @@ export default function DateTimeSelector({
                             exit={{ opacity: 0, height: 0 }}
                             transition={{ duration: 0.3 }}
                         >
-                            <Separator className="my-2" />
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-semibold text-neutral-600 uppercase tracking-wide">
-                                    Showtime
+                            <Separator className="my-6 bg-slate-100" />
+                            
+                            <div className="space-y-3">
+                                <label className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                                    <Clock className="w-3 h-3" /> Select Showtime
                                 </label>
                                 {getTimeSlots().length > 0 ? (
                                     <motion.div
                                         variants={containerVariants}
                                         initial="hidden"
                                         animate="visible"
-                                        className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-4 gap-1.5"
+                                        className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-4 gap-2"
                                     >
                                         {getTimeSlots().map((time) => {
                                             const isSelected = selectedTimeSlot === time;
@@ -149,10 +144,10 @@ export default function DateTimeSelector({
                                                         variant={isSelected ? "default" : "outline"}
                                                         size="sm"
                                                         onClick={() => onTimeSelect(time)}
-                                                        className={`w-full font-semibold text-xs py-2 transition-all ${
+                                                        className={`w-full font-bold text-sm py-2.5 rounded-xl border transition-all ${
                                                             isSelected
-                                                                ? 'bg-emerald-600 hover:bg-emerald-700 scale-105 shadow-sm'
-                                                                : 'hover:bg-emerald-50 hover:border-emerald-400 border-neutral-200'
+                                                                ? 'bg-slate-900 hover:bg-slate-800 text-white border-slate-900 shadow-md ring-2 ring-slate-200'
+                                                                : 'bg-white hover:bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300 shadow-sm'
                                                         }`}
                                                     >
                                                         {time}
@@ -162,9 +157,9 @@ export default function DateTimeSelector({
                                         })}
                                     </motion.div>
                                 ) : (
-                                    <Alert className="py-2">
-                                        <Info className="h-4 w-4" />
-                                        <AlertDescription className="text-sm">No showtimes available</AlertDescription>
+                                    <Alert className="bg-slate-50 border-slate-200 text-slate-600 rounded-xl">
+                                        <Info className="h-4 w-4 text-slate-400" />
+                                        <AlertDescription className="text-sm font-medium">No showtimes available</AlertDescription>
                                     </Alert>
                                 )}
                             </div>
@@ -176,32 +171,34 @@ export default function DateTimeSelector({
                 <AnimatePresence mode="wait">
                     {selectedDate && selectedTimeSlot && (
                         <motion.div
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.95 }}
+                            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: 10 }}
                             transition={{ duration: 0.2 }}
-                            className="bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-200 rounded-lg p-2.5"
+                            className="mt-6 bg-slate-50 border border-slate-200 rounded-xl p-3 shadow-sm"
                         >
-                            <div className="flex items-center justify-center gap-2.5 text-emerald-800 text-xs">
-                                <div className="flex items-center gap-1">
-                                    <Calendar className="w-3.5 h-3.5" />
-                                    <span className="font-semibold">
+                            <div className="flex items-center justify-center gap-3 text-sm">
+                                <div className="flex items-center gap-1.5 text-slate-600">
+                                    <Calendar className="w-4 h-4 text-slate-400" />
+                                    <span className="font-bold text-slate-800">
                                         {new Date(selectedDate).toLocaleDateString('en-US', {
+                                            weekday: 'short',
                                             month: 'short',
                                             day: 'numeric',
                                             year: 'numeric'
                                         })}
-                                    </span></div>
-                                <span className="text-neutral-400">•</span>
-                                <div className="flex items-center gap-1">
-                                    <Clock className="w-3.5 h-3.5" />
-                                    <span className="font-semibold">{selectedTimeSlot}</span>
+                                    </span>
+                                </div>
+                                <div className="h-4 w-px bg-slate-300"></div>
+                                <div className="flex items-center gap-1.5 text-slate-600">
+                                    <Clock className="w-4 h-4 text-slate-400" />
+                                    <span className="font-bold text-slate-800">{selectedTimeSlot}</span>
                                 </div>
                             </div>
                         </motion.div>
                     )}
                 </AnimatePresence>
-            </CardContent>
-        </Card>
+            </div>
+        </div>
     );
 }

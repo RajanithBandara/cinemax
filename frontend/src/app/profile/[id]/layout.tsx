@@ -23,6 +23,12 @@ const sidebarItems = [
     href: "/profile/[id]/Security",
     icon: Lock,
     description: "Password & security"
+  },
+  {
+    label: "My Bookings",
+    href: "/profile/[id]/Mybookings",
+    icon: Settings,
+    description: "View your bookings"
   }
 ];
 
