@@ -6,11 +6,11 @@ import Footer from "@/components/Footer"; // adjust path
 export default function FooterHandler() {
     const pathname = usePathname();
 
-    // Routes where header SHOULD be visible
     const allowedPaths = [
         '/',
         '/movies',
         '/dashboard',
+        '/cinemahall'
     ];
 
     // Dynamic route checks
