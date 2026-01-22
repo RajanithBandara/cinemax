@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Clock, Film, Search, X, SlidersHorizontal } from "lucide-react";
+import { Clock, Film, Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 
@@ -302,32 +302,6 @@ export default function MoviesListing() {
         });
     }
 
-    function clearFilters() {
-        setQuery("");
-        setSelectedGenres(new Set());
-        setSelectedLanguage("ALL");
-        setSelectedStatus("ALL");
-    }
-  }
-
-  return (
-    <div className="min-h-screen bg-background text-foreground">
-      <div className="mx-auto max-w-5xl p-6 space-y-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold">Movies</h1>
-            
-            {/* (5) Preferences Display */}
-            <p className="text-sm text-muted-foreground">
-               Recommended based on: <span className="text-primary font-medium">{userPreferences.join(", ")}</span>
-            </p>
-          </div>
-
-          <Button variant="outline" onClick={load} disabled={loading}>
-            Refresh
-          </Button>
-        </div>
-
     const filtersActive =
         query.trim().length > 0 ||
         selectedGenres.size > 0 ||
@@ -390,17 +364,6 @@ export default function MoviesListing() {
                                     ))}
                                 </select>
 
-                                {/* Clear */}
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={clearFilters}
-                                    disabled={!filtersActive}
-                                    className="h-10 rounded-2xl bg-white border-border text-slate-700 font-semibold shadow-sm"
-                                >
-                                    <SlidersHorizontal className="w-4 h-4 mr-2" />
-                                    Clear
-                                </Button>
                             </div>
                         </div>
 
@@ -484,15 +447,6 @@ export default function MoviesListing() {
                         <p className="text-muted-foreground text-lg font-medium">
                             No movies match your filters.
                         </p>
-                        {filtersActive && (
-                            <Button
-                                variant="outline"
-                                className="mt-4 rounded-2xl bg-white border-border"
-                                onClick={clearFilters}
-                            >
-                                Clear Filters
-                            </Button>
-                        )}
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
