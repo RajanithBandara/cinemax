@@ -16,6 +16,7 @@ jest.unstable_mockModule('../../controller/userController.js', () => ({
   updatePreferredMovieCategories: jest.fn((req, res) => res.status(200).json({ preferredMovieCategories: [] })),
   changePassword: jest.fn((req, res) => res.status(200).json({ message: 'Password updated successfully' })),
   updateMyProfile: jest.fn((req, res) => res.status(200).json({ user: { id: 'u1' } })),
+  userCount: jest.fn((req, res) => res.status(200).json({ count: 42 })),
 
   // Auth middlewares (default: reject unless header is "Bearer good")
   verifyToken: jest.fn((req, res, next) => {

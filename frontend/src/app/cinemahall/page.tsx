@@ -1,9 +1,9 @@
-import CinemaHallPage from "@/legacy-pages/CinemaHallPage";
+import CinemaHallDetailsPage from "@/legacy-pages/CinemaHallDetailsPage";
 
 function CinemaHall(){
     return(
         <>
-            <CinemaHallPage/>
+            <CinemaHallDetailsPage/>
         </>
     )
 }
