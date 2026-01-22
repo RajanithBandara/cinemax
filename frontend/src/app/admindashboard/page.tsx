@@ -1,11 +1,13 @@
 'use client';
 
-function AdminHomePage(){
+import AddCinemaManagerPage from "@/components/admin-dashboard/CinemaManagersAdd";
+
+function AddManagersPage(){
     return(
         <>
-            <p>Admin home Page</p>
+            <AddCinemaManagerPage/>
         </>
     )
 }
 
-export default AdminHomePage;
+export default AddManagersPage;
