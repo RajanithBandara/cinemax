@@ -384,15 +384,6 @@ function CheckoutPage() {
                     }
                 }
 
-                alert(
-                    `✅ Payment Record Created!\n\n` +
-                    `Booking ID: ${paymentData.bookingId}\n` +
-                    `Transaction ID: ${paymentData.transactionId}\n` +
-                    `Amount: ${paymentData.currency} ${paymentData.amount}\n\n` +
-                    `Data saved to MongoDB!\n\n` +
-                    `Click OK to proceed to PayHere payment gateway...`
-                );
-
                 // Prepare PayHere payment object
                 const payment = {
                     sandbox: true, // Sandbox mode
@@ -431,8 +422,6 @@ function CheckoutPage() {
                     payhere: { onCompleted: (orderId: string) => void };
                 }).payhere.onCompleted = function (orderId: string) {
                     console.log('✅ Payment completed for:', orderId);
-
-                    alert(`✅ Payment Successful!\n\nBooking ID: ${orderId}\n\nRedirecting...`);
 
                     // Clear localStorage
                     localStorage.removeItem('pendingBooking');

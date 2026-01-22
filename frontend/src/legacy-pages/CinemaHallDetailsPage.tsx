@@ -57,54 +57,6 @@ const halls: Hall[] = [
 export default function CinemaHallDetailsPage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="flex h-16 items-center justify-between">
-            {/* Logo */}
-            <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 shadow-lg shadow-slate-200">
-                <Film className="h-5 w-5 text-white" />
-              </div>
-              <span className="text-xl font-black tracking-tight text-slate-900">
-                CinemaX
-              </span>
-            </Link>
-
-            {/* Nav links */}
-            <nav className="hidden md:flex items-center gap-8 text-sm font-bold tracking-wide">
-              <Link
-                href="/"
-                className="text-slate-600 hover:text-slate-900 transition-colors"
-              >
-                Home
-              </Link>
-              <Link
-                href="/movies"
-                className="text-slate-600 hover:text-slate-900 transition-colors"
-              >
-                Movies
-              </Link>
-              <Link
-                href="/cinemas"
-                className="text-slate-600 hover:text-slate-900 transition-colors"
-              >
-                Cinema
-              </Link>
-            </nav>
-
-            {/* Right actions */}
-            <div className="flex items-center gap-3">
-              <Link href="/signin">
-                <Button className="bg-slate-900 text-white hover:bg-slate-800 rounded-xl px-6 font-bold shadow-lg shadow-slate-200 transition-all active:scale-95">
-                  Sign In
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
-
       {/* Page Content */}
       <main className="mx-auto max-w-6xl px-6 py-10">
         {/* Heading */}

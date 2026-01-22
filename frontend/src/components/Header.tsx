@@ -10,7 +10,7 @@ import { motion } from "framer-motion";
 const navItems = [
     { label: "Home", href: "/" },
     { label: "Movies", href: "/movies" },
-    { label: "Cinema", href: "/cinema" },
+    { label: "Cinema", href: "/cinemahall" },
 ];
 
 function isActivePath(pathname: string, href: string) {
