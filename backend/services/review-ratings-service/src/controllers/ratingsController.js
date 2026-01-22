@@ -20,12 +20,29 @@ async function createRating(req, res) {
 
         if (existingRating) {
             existingRating.rating = rating;
+            // Reset moderation status when updated
+            existingRating.isApproved = false;
+            existingRating.isRejected = false;
             await existingRating.save();
-            return res.status(200).json(existingRating);
+            return res.status(200).json({ 
+                ...existingRating.toObject(),
+                message: 'Rating updated and pending approval'
+            });
         }
 
-        const newRating = await Rating.create({ userId, movieId, rating });
-        return res.status(201).json(newRating);
+        const newRating = await Rating.create({ 
+            userId, 
+            movieId, 
+            rating,
+            isApproved: false,  // Requires admin approval
+            isRejected: false,
+            createdAt: new Date()
+        });
+        
+        return res.status(201).json({ 
+            ...newRating.toObject(),
+            message: 'Rating submitted for approval'
+        });
     } catch (err) {
         return res.status(400).json({ error: err.message });
     }
@@ -35,7 +52,12 @@ async function getRatingsByMovie(req, res) {
     try {
         const { movieId } = req.params;
 
-        const ratings = await Rating.find({ movieId });
+        // Only show APPROVED ratings to regular users
+        const ratings = await Rating.find({ 
+            movieId,
+            isApproved: true,
+            isRejected: false
+        });
 
         const count = ratings.length;
         const averageRating =
@@ -53,6 +75,81 @@ async function getRatingsByMovie(req, res) {
             count,
             averageRating,
             ratings,
+        });
+    } catch (err) {
+        return res.status(500).json({ error: err.message });
+    }
+}
+
+// 🆕 Admin: Get pending reviews
+async function getPendingRatings(req, res) {
+    try {
+        const pendingRatings = await Rating.find({ 
+            isApproved: false,
+            isRejected: false
+        }).sort({ createdAt: -1 });
+
+        return res.json({
+            count: pendingRatings.length,
+            ratings: pendingRatings
+        });
+    } catch (err) {
+        return res.status(500).json({ error: err.message });
+    }
+}
+
+// 🆕 Admin: Approve review
+async function approveRating(req, res) {
+    try {
+        const { ratingId } = req.params;
+
+        const rating = await Rating.findByIdAndUpdate(
+            ratingId,
+            { 
+                isApproved: true,
+                isRejected: false,
+                approvedAt: new Date()
+            },
+            { new: true }
+        );
+
+        if (!rating) {
+            return res.status(404).json({ error: 'Rating not found' });
+        }
+
+        return res.json({ 
+            message: 'Rating approved successfully',
+            rating 
+        });
+    } catch (err) {
+        return res.status(500).json({ error: err.message });
+    }
+}
+
+// 🆕 Admin: Reject/Block review
+async function rejectRating(req, res) {
+    try {
+        const { ratingId } = req.params;
+        const { reason } = req.body;
+
+        const rating = await Rating.findByIdAndUpdate(
+            ratingId,
+            { 
+                isApproved: false,
+                isRejected: true,
+                rejectionReason: reason || 'Inappropriate content',
+                rejectedAt: new Date()
+            },
+            { new: true }
+        );
+
+        if (!rating) {
+            return res.status(404).json({ error: 'Rating not found' });
+        }
+
+        return res.json({ 
+            message: 'Rating rejected successfully',
+            rating 
         });
     } catch (err) {
         return res.status(500).json({ error: err.message });
@@ -96,6 +193,9 @@ async function deleteAllRatingsByMovie(req, res) {
 module.exports = {
     createRating,
     getRatingsByMovie,
+    getPendingRatings,    // 🆕 NEW
+    approveRating,        // 🆕 NEW
+    rejectRating,         // 🆕 NEW
     deleteUserRating,
     deleteAllRatingsByMovie,
 };
