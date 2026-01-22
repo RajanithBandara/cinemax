@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Clock, Film, RefreshCcw, Search, X, SlidersHorizontal } from "lucide-react";
+import { Clock, Film, Search, X, SlidersHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 
@@ -202,7 +202,6 @@ function norm(s: string) {
 export default function MoviesListing() {
     const router = useRouter();
     const [movies, setMovies] = useState<Movie[]>([]);
-    const [pagination, setPagination] = useState<MoviesApiResponse["pagination"]>();
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
@@ -230,7 +229,6 @@ export default function MoviesListing() {
             const parsed = arr.map(pickMovie).filter(Boolean) as Movie[];
 
             setMovies(parsed);
-            setPagination(body.pagination);
         } catch (e: unknown) {
             const msg = e instanceof Error ? e.message : "Failed to load";
             setError(msg);
@@ -474,7 +472,7 @@ export default function MoviesListing() {
                                 key={i}
                                 className="bg-white rounded-2xl p-4 border border-border shadow-sm animate-pulse"
                             >
-                                <div className="bg-slate-200 rounded-xl aspect-[2/3] mb-4"></div>
+                                <div className="bg-slate-200 rounded-xl aspect-2/3 mb-4"></div>
                                 <div className="h-4 bg-slate-200 rounded-full w-3/4 mb-2"></div>
                                 <div className="h-3 bg-slate-200 rounded-full w-1/2"></div>
                             </div>
@@ -510,7 +508,7 @@ export default function MoviesListing() {
                                     onClick={() => handleMovieClick(m)}
                                 >
                                     {/* Movie Poster */}
-                                    <div className="relative overflow-hidden rounded-xl mb-4 aspect-[2/3] bg-slate-100 border border-slate-100">
+                                    <div className="relative overflow-hidden rounded-xl mb-4 aspect-2/3 bg-slate-100 border border-slate-100">
                                         {imageErrors.has(key) || imageUrl === "/placeholder-movie.jpg" ? (
                                             <div className="w-full h-full flex items-center justify-center bg-slate-50 text-slate-400">
                                                 <div className="text-center p-4">
@@ -561,7 +559,7 @@ export default function MoviesListing() {
                                     </div>
 
                                     {/* Movie Info */}
-                                    <div className="flex flex-col flex-grow space-y-2">
+                                    <div className="flex flex-col grow space-y-2">
                                         <div className="flex-1">
                                             <div className="flex flex-wrap gap-1 mb-2">
                                                 {m.genre.slice(0, 2).map((g) => (
