@@ -1,5 +1,5 @@
-import CinemaLanding from "../legacy-pages/LandingPage";
+import CinemaHallDetailsPage from "@/legacy-pages/CinemaHallDetailsPage";
 
 export default function Page() {
-  return <CinemaLanding />;
+  return <CinemaHallDetailsPage />;
 }
