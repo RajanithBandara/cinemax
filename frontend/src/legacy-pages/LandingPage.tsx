@@ -1,8 +1,5 @@
 "use client";
-import { Film } from "lucide-react";
-import { Facebook, Instagram, Twitter, Youtube } from "lucide-react";
 import Link from "next/link";
-import Header from "@/components/Header";
 
 export default function LandingPage() {
   return (
@@ -46,7 +43,7 @@ export default function LandingPage() {
                 <div className="relative w-full max-w-sm lg:max-w-md aspect-[4/5] rounded-[40px] overflow-hidden border-8 border-white shadow-2xl shadow-slate-300 rotate-2 hover:rotate-0 transition-transform duration-500">
                   <div className="absolute inset-0">
                     <img
-                      src="/Landing.jpg"
+                      src="/landing.jpg"
                       alt="Cinematic Shark"
                       className="h-full w-full object-cover"
                     />
