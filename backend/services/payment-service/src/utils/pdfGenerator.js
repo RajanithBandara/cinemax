@@ -200,8 +200,9 @@ const generateInvoicePDF = async (paymentData) => {
         doc.setFont("helvetica", "normal");
         doc.setFontSize(8.5);
         doc.setTextColor(...white);
-        doc.text("support@cinemax.lk", 105, pageHeight - 10, { align: "center" });
+        doc.text("123 Cinema Plaza, Film District | +94 11 234 5678 | support@cinemax.lk", 105, pageHeight - 10, { align: "center" });
         
+
         doc.setFontSize(7.5);
         doc.setTextColor(150, 150, 150);
         doc.text("This is a computer-generated invoice. No signature required.", 105, pageHeight - 5, { align: "center" });
