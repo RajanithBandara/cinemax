@@ -13,8 +13,10 @@ const hallCommunicateRoutes = require("./routes/hall.communicate");
 const app = express();
 const port = process.env.PORT || 4003;
 
-// Connect DB once on startup
-connectDB();
+// Connect DB once on startup (skip in tests)
+if (process.env.NODE_ENV !== "test" && process.env.DISABLE_DB !== "true") {
+  connectDB();
+}
 
 // Middlewares
 app.use(helmet());

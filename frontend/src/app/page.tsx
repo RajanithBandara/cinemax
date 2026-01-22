@@ -1,11 +1,5 @@
-'use client';
+import LandingPage from "@/legacy-pages/LandingPage";
 
-function LandingHome(){
-  return(
-        <div>
-            <p>Landing Home</p>
-        </div>
-    )
+export default function Page() {
+  return <LandingPage />;
 }
-
-export default LandingHome;

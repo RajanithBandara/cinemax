@@ -91,7 +91,7 @@
             "Cynthia Erivo"
         ],
         "status": "now-showing",
-        "hallcode": "Hall B",
+        "hallcode": "Hall C",
         "showingTimes": [
             {
                 "date": "2026-01-01T00:00:00",
@@ -558,6 +558,329 @@
         "videos": [],
         "createdAt": "2026-01-16T11:54:24.655000",
         "updatedAt": "2026-01-16T11:54:24.655000",
+        "__v": 0
+    },
+    {
+        "_id": "69707d9d52af3e81f02a05c0",
+        "title": "Predator: Badlands",
+        "description": "In this thrilling sci-fi action adventure, a young outcast Predator named Dek teams up with android Thia to survive on a hostile planet and face the ultimate adversary.",
+        "duration": 107,
+        "genre": [
+            "Action"
+        ],
+        "language": "English",
+        "releaseDate": "2025-11-07T00:00:00",
+        "rating": 8.6,
+        "director": "Dan Trachtenberg",
+        "cast": [
+            "Elle Fanning",
+            "Dimitrius Schuster-Koloamatangi"
+        ],
+        "status": "now-showing",
+        "hallcode": "Hall D",
+        "showingTimes": [],
+        "pricing": {
+            "currency": "LKR",
+            "basePricing": [
+                {
+                    "category": "REGULAR",
+                    "price": 700
+                },
+                {
+                    "category": "VIP",
+                    "price": 1200
+                },
+                {
+                    "category": "PREMIUM",
+                    "price": 1800
+                },
+                {
+                    "category": "ACCESSIBLE",
+                    "price": 500
+                }
+            ],
+            "timeSlotPricing": [],
+            "hallOverrides": [],
+            "convenienceFee": 100,
+            "tax": 10
+        },
+        "isActive": true,
+        "images": [],
+        "videos": [],
+        "createdAt": "2026-01-21T07:17:49.924000",
+        "updatedAt": "2026-01-21T07:17:49.924000",
+        "__v": 0
+    },
+    {
+        "_id": "6970804752af3e81f02a0602",
+        "title": "Frankenstein",
+        "description": "A fresh, emotionally powerful adaptation of Mary Shelley\u2019s classic tale, following scientist Victor Frankenstein as he creates life, leading to dramatic consequences and moral conflict.",
+        "duration": 150,
+        "genre": [
+            "Gothic",
+            "Drama",
+            "Fantasy"
+        ],
+        "language": "English",
+        "releaseDate": "2025-11-07T00:00:00",
+        "rating": 7.9,
+        "director": "Guillermo del Toro",
+        "cast": [
+            "Oscar Isaac",
+            "Jacob Elordi",
+            "Mia Goth"
+        ],
+        "status": "now-showing",
+        "hallcode": "Hall A",
+        "showingTimes": [
+            {
+                "date": "2026-01-22T00:00:00",
+                "time": "18:30",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970804752af3e81f02a0603"
+            },
+            {
+                "date": "2026-01-23T00:00:00",
+                "time": "18:30",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970804752af3e81f02a0604"
+            },
+            {
+                "date": "2026-01-24T00:00:00",
+                "time": "18:30",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970804752af3e81f02a0605"
+            },
+            {
+                "date": "2026-01-25T00:00:00",
+                "time": "18:30",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970804752af3e81f02a0606"
+            },
+            {
+                "date": "2026-01-26T00:00:00",
+                "time": "18:30",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970804752af3e81f02a0607"
+            },
+            {
+                "date": "2026-01-27T00:00:00",
+                "time": "18:30",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970804752af3e81f02a0608"
+            },
+            {
+                "date": "2026-01-28T00:00:00",
+                "time": "18:30",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970804752af3e81f02a0609"
+            },
+            {
+                "date": "2026-01-29T00:00:00",
+                "time": "18:30",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970804752af3e81f02a060a"
+            }
+        ],
+        "pricing": {
+            "currency": "LKR",
+            "basePricing": [
+                {
+                    "category": "REGULAR",
+                    "price": 500
+                },
+                {
+                    "category": "VIP",
+                    "price": 1000
+                },
+                {
+                    "category": "PREMIUM",
+                    "price": 1500
+                },
+                {
+                    "category": "ACCESSIBLE",
+                    "price": 500
+                }
+            ],
+            "timeSlotPricing": [],
+            "hallOverrides": [],
+            "convenienceFee": 50,
+            "tax": 10
+        },
+        "isActive": true,
+        "images": [],
+        "videos": [],
+        "createdAt": "2026-01-21T07:29:11.624000",
+        "updatedAt": "2026-01-21T07:29:11.624000",
+        "__v": 0
+    },
+    {
+        "_id": "6970810552af3e81f02a0654",
+        "title": "28 Years Later: The Bone Temple",
+        "description": "The latest installment in the cult zombie horror series, where a violent cult and rage virus mutations bring terror and surreal chaos to the survivors.",
+        "duration": 110,
+        "genre": [
+            "Horror",
+            "Thriller"
+        ],
+        "language": "English",
+        "releaseDate": "2026-01-16T00:00:00",
+        "rating": 9.4,
+        "director": "Franchise continuation",
+        "cast": [
+            "Ralph Fiennes",
+            "Jack O\u2019Connell",
+            "Chi Lewis-Parry"
+        ],
+        "status": "now-showing",
+        "hallcode": "Hall B",
+        "showingTimes": [],
+        "pricing": {
+            "currency": "LKR",
+            "basePricing": [
+                {
+                    "category": "REGULAR",
+                    "price": 650
+                },
+                {
+                    "category": "VIP",
+                    "price": 1200
+                },
+                {
+                    "category": "PREMIUM",
+                    "price": 1500
+                },
+                {
+                    "category": "ACCESSIBLE",
+                    "price": 500
+                }
+            ],
+            "timeSlotPricing": [],
+            "hallOverrides": [],
+            "convenienceFee": 50,
+            "tax": 10
+        },
+        "isActive": true,
+        "images": [],
+        "videos": [],
+        "createdAt": "2026-01-21T07:32:21.059000",
+        "updatedAt": "2026-01-21T07:32:21.059000",
+        "__v": 0
+    },
+    {
+        "_id": "697081d152af3e81f02a069e",
+        "title": "The Gorge",
+        "description": "Two elite snipers posted at the edge of a mysterious gorge must survive unknown horrors while their relationship and survival instincts are tested.",
+        "duration": 127,
+        "genre": [
+            "Sci-Fi",
+            "Action",
+            "Romance"
+        ],
+        "language": "English",
+        "releaseDate": "2025-02-14T00:00:00",
+        "rating": 0,
+        "director": "Scott Derrickson",
+        "cast": [
+            "Miles Teller",
+            "Anya Taylor-Joy",
+            "Sigourney Weaver"
+        ],
+        "status": "now-showing",
+        "hallcode": "Hall C",
+        "showingTimes": [],
+        "pricing": {
+            "currency": "LKR",
+            "basePricing": [
+                {
+                    "category": "REGULAR",
+                    "price": 500
+                },
+                {
+                    "category": "VIP",
+                    "price": 1000
+                },
+                {
+                    "category": "PREMIUM",
+                    "price": 1500
+                },
+                {
+                    "category": "ACCESSIBLE",
+                    "price": 500
+                }
+            ],
+            "timeSlotPricing": [],
+            "hallOverrides": [],
+            "convenienceFee": 50,
+            "tax": 10
+        },
+        "isActive": true,
+        "images": [],
+        "videos": [],
+        "createdAt": "2026-01-21T07:35:45.837000",
+        "updatedAt": "2026-01-21T07:35:45.837000",
+        "__v": 0
+    },
+    {
+        "_id": "6970830a52af3e81f02a06e8",
+        "title": "Pillion",
+        "description": "A tender, unconventional romantic story of connection between two very different souls that defies expectations and celebrates human vulnerability.",
+        "duration": 105,
+        "genre": [
+            "Romance",
+            "Indie",
+            "Drama"
+        ],
+        "language": "English",
+        "releaseDate": "2025-11-28T00:00:00",
+        "rating": 9.5,
+        "director": "Harry Lighton",
+        "cast": [
+            "Alexander Skarsg\u00e5rd",
+            "Harry Melling",
+            "Lesley Sharp"
+        ],
+        "status": "now-showing",
+        "hallcode": "Hall A",
+        "showingTimes": [],
+        "pricing": {
+            "currency": "LKR",
+            "basePricing": [
+                {
+                    "category": "REGULAR",
+                    "price": 550
+                },
+                {
+                    "category": "VIP",
+                    "price": 1000
+                },
+                {
+                    "category": "PREMIUM",
+                    "price": 1500
+                },
+                {
+                    "category": "ACCESSIBLE",
+                    "price": 500
+                }
+            ],
+            "timeSlotPricing": [],
+            "hallOverrides": [],
+            "convenienceFee": 100,
+            "tax": 10
+        },
+        "isActive": true,
+        "images": [],
+        "videos": [],
+        "createdAt": "2026-01-21T07:40:58.676000",
+        "updatedAt": "2026-01-21T07:40:58.676000",
         "__v": 0
     }
 ]

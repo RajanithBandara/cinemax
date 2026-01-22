@@ -193,3 +193,140 @@ export async function deleteUser(req, res) {
     }
 }
 
+export async function updatePreferredMovieCategories(req, res) {
+    try {
+        const userId = req.user?.id;
+        if (!userId) {
+            return res.status(401).json({ error: "Unauthorized" });
+        }
+
+        const { preferredMovieCategories } = req.body;
+
+        if (!Array.isArray(preferredMovieCategories)) {
+            return res.status(400).json({ error: "preferredMovieCategories must be an array" });
+        }
+
+        const cleaned = preferredMovieCategories
+            .map((x) => (typeof x === 'string' ? x.trim() : ''))
+            .filter((x) => x.length > 0);
+
+        // Must select exactly 3 categories
+        const unique = Array.from(new Set(cleaned));
+        if (unique.length !== 3) {
+            return res.status(400).json({ error: "Please select exactly 3 preferred movie categories" });
+        }
+
+        const user = await User.findByIdAndUpdate(
+            userId,
+            { preferredMovieCategories: unique },
+            { new: true }
+        ).select('-password');
+
+        if (!user) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        return res.status(200).json({
+            message: "Preferred movie categories updated",
+            preferredMovieCategories: user.preferredMovieCategories,
+        });
+    } catch (error) {
+        console.error("Update preferred categories error:", error);
+        return res.status(500).json({ error: "Server error" });
+    }
+}
+
+export async function changePassword(req, res) {
+    try {
+        const userId = req.user?.id;
+        if (!userId) {
+            return res.status(401).json({ error: "Unauthorized" });
+        }
+
+        const { currentPassword, newPassword } = req.body;
+
+        if (!currentPassword || !newPassword) {
+            return res.status(400).json({ error: "currentPassword and newPassword are required" });
+        }
+
+        if (typeof newPassword !== 'string' || newPassword.length < 6) {
+            return res.status(400).json({ error: "New password must be at least 6 characters" });
+        }
+
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        const ok = bcrypt.compareSync(currentPassword, user.password);
+        if (!ok) {
+            return res.status(401).json({ error: "Current password is incorrect" });
+        }
+
+        const hashedPassword = bcrypt.hashSync(newPassword, 10);
+        user.password = hashedPassword;
+        await user.save();
+
+        return res.status(200).json({ message: "Password updated successfully" });
+    } catch (error) {
+        console.error("Change password error:", error);
+        return res.status(500).json({ error: "Server error" });
+    }
+}
+
+export async function updateMyProfile(req, res) {
+    try {
+        const userId = req.user?.id;
+        if (!userId) {
+            return res.status(401).json({ error: "Unauthorized" });
+        }
+
+        const { firstName, lastName, email } = req.body;
+
+        const updates = {};
+        if (typeof firstName === 'string') updates.firstName = firstName.trim();
+        if (typeof lastName === 'string') updates.lastName = lastName.trim();
+        if (typeof email === 'string') updates.email = email.trim().toLowerCase();
+
+        if (Object.keys(updates).length === 0) {
+            return res.status(400).json({ error: "No valid fields to update" });
+        }
+
+        if (updates.email) {
+            const existing = await User.findOne({ email: updates.email, _id: { $ne: userId } });
+            if (existing) {
+                return res.status(400).json({ error: "Email already in use!" });
+            }
+        }
+
+        const user = await User.findByIdAndUpdate(userId, updates, { new: true }).select('-password');
+        if (!user) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        return res.status(200).json({
+            message: "Profile updated successfully",
+            user: {
+                id: user._id,
+                email: user.email,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                role: user.role,
+                preferredMovieCategories: user.preferredMovieCategories,
+            }
+        });
+    } catch (error) {
+        console.error("Update profile error:", error);
+        return res.status(500).json({ error: "Server error" });
+    }
+}
+
+export async function userCount(req, res) {
+    try {
+        const count = await User.estimatedDocumentCount();
+        res.status(200).json({ count });
+    } catch (error) {
+        console.error("Error fetching user count:", error);
+        res.status(500).json({ error: "Failed to fetch user count" });
+    }
+}
