@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import Script from "next/script";
+import HeaderHandler from "@/components/HeaderHandler";
+import FooterHandler from "@/components/FooterHandler";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,7 +38,9 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <Toaster position="top-right" reverseOrder={false}/>
+        <HeaderHandler/>
         {children}
+      <FooterHandler/>
       </body>
     </html>
   );
