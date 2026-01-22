@@ -87,7 +87,7 @@ export default function CinemaHallDetailsPage() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10" />
 
               {/* Content on image */}
-              <div className="absolute bottom-0 left-0 right-0 p-6">
+              <div className="absolute bottom-0 left-0 right-0 p-7">
                 <h2 className="text-2xl font-bold text-white">{hall.name}</h2>
 
                 <div className="mt-3 flex flex-wrap gap-2">

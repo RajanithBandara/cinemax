@@ -6,6 +6,7 @@ import Script from "next/script";
 import HeaderHandler from "@/components/HeaderHandler";
 import FooterHandler from "@/components/FooterHandler";
 
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -40,7 +41,8 @@ export default function RootLayout({
         <Toaster position="top-right" reverseOrder={false}/>
         <HeaderHandler/>
         {children}
-      <FooterHandler/>
+        <FooterHandler/>
+        
       </body>
     </html>
   );

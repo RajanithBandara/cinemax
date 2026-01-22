@@ -2,10 +2,14 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Clock, Film, Search, X } from "lucide-react";
+import { Clock, Film, Search, X, Sparkles } from "lucide-react"; // 🔥 Added Sparkles
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
+import ChatWidget from "@/components/chatbot/ChatWidget";
+
+
+import { sortMoviesByPreference } from "@/utils/recommendationAlgo";
 
 const MOVIES_BASE = "http://localhost:4004";
 const MOVIES_PATH = "/api/v1/movies";
@@ -44,6 +48,8 @@ type Movie = {
     image?: string;
     poster?: string;
     posterUrl?: string;
+
+    score?: number; // 🔥 (2) Added Score Field
 };
 
 type MoviesApiResponse = {
@@ -58,142 +64,37 @@ type MoviesApiResponse = {
     };
 };
 
-function isRecord(x: unknown): x is Record<string, unknown> {
-    return typeof x === "object" && x !== null;
-}
-function asString(v: unknown): string | undefined {
-    return typeof v === "string" ? v : undefined;
-}
-function asNumber(v: unknown): number | undefined {
-    const n = typeof v === "number" ? v : Number(v);
-    return Number.isFinite(n) ? n : undefined;
-}
-function asStringArray(v: unknown): string[] | undefined {
-    return Array.isArray(v)
-        ? (v.filter((x) => typeof x === "string") as string[])
-        : undefined;
-}
+// --- Helper Functions (No changes) ---
+function isRecord(x: unknown): x is Record<string, unknown> { return typeof x === "object" && x !== null; }
+function asString(v: unknown): string | undefined { return typeof v === "string" ? v : undefined; }
+function asNumber(v: unknown): number | undefined { const n = typeof v === "number" ? v : Number(v); return Number.isFinite(n) ? n : undefined; }
+function asStringArray(v: unknown): string[] | undefined { return Array.isArray(v) ? (v.filter((x) => typeof x === "string") as string[]) : undefined; }
 function asPricing(v: unknown): Pricing | undefined {
     if (!isRecord(v)) return undefined;
-
     const currency = asString(v.currency);
-    const basePricing = Array.isArray(v.basePricing)
-        ? v.basePricing
-            .filter(isRecord)
-            .map((item) => ({
-                category: asString(item.category) ?? "",
-                price: asNumber(item.price) ?? 0,
-            }))
-            .filter((item) => item.category && item.price > 0)
-        : undefined;
-
+    const basePricing = Array.isArray(v.basePricing) ? v.basePricing.filter(isRecord).map((item) => ({ category: asString(item.category) ?? "", price: asNumber(item.price) ?? 0, })).filter((item) => item.category && item.price > 0) : undefined;
     return { currency, basePricing };
 }
 function asImages(v: unknown): MovieImage[] | undefined {
     if (!Array.isArray(v)) return undefined;
-
-    const images = v
-        .filter(isRecord)
-        .map((img) => {
-            const url = asString(img.url);
-            const key = asString(img.key);
-            const type = asString(img.type);
-
-            if (!type) return null;
-            if (!["poster", "banner", "thumbnail", "gallery"].includes(type)) return null;
-
-            return {
-                _id: asString(img._id),
-                url,
-                key,
-                type: type as "poster" | "banner" | "thumbnail" | "gallery",
-                isPrimary: typeof img.isPrimary === "boolean" ? (img.isPrimary as boolean) : undefined,
-                altText: asString(img.altText),
-            } as MovieImage;
-        })
-        .filter((img): img is MovieImage => img !== null);
-
+    const images = v.filter(isRecord).map((img) => {
+        const url = asString(img.url); const key = asString(img.key); const type = asString(img.type);
+        if (!type) return null; if (!["poster", "banner", "thumbnail", "gallery"].includes(type)) return null;
+        return { _id: asString(img._id), url, key, type: type as "poster" | "banner" | "thumbnail" | "gallery", isPrimary: typeof img.isPrimary === "boolean" ? (img.isPrimary as boolean) : undefined, altText: asString(img.altText), } as MovieImage;
+    }).filter((img): img is MovieImage => img !== null);
     return images.length > 0 ? images : undefined;
 }
 function pickMovie(u: unknown): Movie | null {
     if (!isRecord(u)) return null;
-
-    const title = asString(u.title) ?? "";
-    const duration = asNumber(u.duration) ?? 0;
-    const genre = asStringArray(u.genre) ?? [];
-    const language = asString(u.language) ?? "";
-    const releaseDate = asString(u.releaseDate) ?? "";
-
-    if (!title || duration < 1 || genre.length === 0 || !language || !releaseDate)
-        return null;
-
-    const statusRaw = asString(u.status);
-    const status: MovieStatus | undefined =
-        statusRaw === "upcoming" || statusRaw === "now-showing" || statusRaw === "ended"
-            ? statusRaw
-            : undefined;
-
-    return {
-        id: asString(u.id),
-        _id: asString(u._id),
-        title,
-        duration,
-        genre,
-        language,
-        releaseDate,
-        rating: asNumber(u.rating),
-        status,
-        description: asString(u.description),
-        director: asString(u.director),
-        cast: asStringArray(u.cast),
-        hallcode: asString(u.hallcode),
-        pricing: asPricing(u.pricing),
-        isActive: typeof u.isActive === "boolean" ? (u.isActive as boolean) : undefined,
-        createdAt: asString(u.createdAt),
-        images: asImages(u.images),
-        image: asString(u.image),
-        poster: asString(u.poster),
-        posterUrl: asString(u.posterUrl),
-    };
+    const title = asString(u.title) ?? ""; const duration = asNumber(u.duration) ?? 0; const genre = asStringArray(u.genre) ?? []; const language = asString(u.language) ?? ""; const releaseDate = asString(u.releaseDate) ?? "";
+    if (!title || duration < 1 || genre.length === 0 || !language || !releaseDate) return null;
+    const statusRaw = asString(u.status); const status: MovieStatus | undefined = statusRaw === "upcoming" || statusRaw === "now-showing" || statusRaw === "ended" ? statusRaw : undefined;
+    return { id: asString(u.id), _id: asString(u._id), title, duration, genre, language, releaseDate, rating: asNumber(u.rating), status, description: asString(u.description), director: asString(u.director), cast: asStringArray(u.cast), hallcode: asString(u.hallcode), pricing: asPricing(u.pricing), isActive: typeof u.isActive === "boolean" ? (u.isActive as boolean) : undefined, createdAt: asString(u.createdAt), images: asImages(u.images), image: asString(u.image), poster: asString(u.poster), posterUrl: asString(u.posterUrl), };
 }
-
-function getLowestPrice(pricing?: Pricing): string | null {
-    if (!pricing?.basePricing || pricing.basePricing.length === 0) return null;
-    const lowest = Math.min(...pricing.basePricing.map((p) => p.price));
-    const currency = pricing.currency || "LKR";
-    return `From ${currency} ${lowest}`;
-}
-
-function buildImageUrl(img: MovieImage): string | null {
-    if (img.url && /^https?:\/\//i.test(img.url)) return img.url;
-    if (img.key) return `https://store.epilanka.com/${img.key.replace(/^\/+/, "")}`;
-    return null;
-}
-
-function getMovieImage(movie: Movie): string {
-    if (movie.images && movie.images.length > 0) {
-        const primaryPoster = movie.images.find((img) => img.type === "poster" && img.isPrimary);
-        const primaryPosterUrl = primaryPoster ? buildImageUrl(primaryPoster) : null;
-        if (primaryPosterUrl) return primaryPosterUrl;
-
-        const anyPoster = movie.images.find((img) => img.type === "poster");
-        const anyPosterUrl = anyPoster ? buildImageUrl(anyPoster) : null;
-        if (anyPosterUrl) return anyPosterUrl;
-
-        const primaryThumb = movie.images.find((img) => img.type === "thumbnail" && img.isPrimary);
-        const primaryThumbUrl = primaryThumb ? buildImageUrl(primaryThumb) : null;
-        if (primaryThumbUrl) return primaryThumbUrl;
-
-        const anyImgUrl = buildImageUrl(movie.images[0]);
-        if (anyImgUrl) return anyImgUrl;
-    }
-
-    return movie.image || movie.poster || movie.posterUrl || "/placeholder-movie.jpg";
-}
-
-function norm(s: string) {
-    return s.trim().toLowerCase();
-}
+function getLowestPrice(pricing?: Pricing): string | null { if (!pricing?.basePricing || pricing.basePricing.length === 0) return null; const lowest = Math.min(...pricing.basePricing.map((p) => p.price)); const currency = pricing.currency || "LKR"; return `From ${currency} ${lowest}`; }
+function buildImageUrl(img: MovieImage): string | null { if (img.url && /^https?:\/\//i.test(img.url)) return img.url; if (img.key) return `https://store.epilanka.com/${img.key.replace(/^\/+/, "")}`; return null; }
+function getMovieImage(movie: Movie): string { if (movie.images && movie.images.length > 0) { const primaryPoster = movie.images.find((img) => img.type === "poster" && img.isPrimary); const primaryPosterUrl = primaryPoster ? buildImageUrl(primaryPoster) : null; if (primaryPosterUrl) return primaryPosterUrl; const anyPoster = movie.images.find((img) => img.type === "poster"); const anyPosterUrl = anyPoster ? buildImageUrl(anyPoster) : null; if (anyPosterUrl) return anyPosterUrl; const primaryThumb = movie.images.find((img) => img.type === "thumbnail" && img.isPrimary); const primaryThumbUrl = primaryThumb ? buildImageUrl(primaryThumb) : null; if (primaryThumbUrl) return primaryThumbUrl; const anyImgUrl = buildImageUrl(movie.images[0]); if (anyImgUrl) return anyImgUrl; } return movie.image || movie.poster || movie.posterUrl || "/placeholder-movie.jpg"; }
+function norm(s: string) { return s.trim().toLowerCase(); }
 
 export default function MoviesListing() {
     const [movies, setMovies] = useState<Movie[]>([]);
@@ -206,9 +107,36 @@ export default function MoviesListing() {
     const [selectedLanguage, setSelectedLanguage] = useState<string>("ALL");
     const [selectedStatus, setSelectedStatus] = useState<MovieStatus | "ALL">("ALL");
 
+    // 🔥 (3) User Preferences State
+    const [userPreferences, setUserPreferences] = useState<string[]>([]);
+
     const router = useRouter();
 
-    async function load() {
+    // 🔥 (4) Updated useEffect to load user preferences first
+    useEffect(() => {
+        // Load user from localStorage
+        const storedUser = localStorage.getItem("user");
+        let currentPrefs: string[] = [];
+
+        if (storedUser) {
+            try {
+                const userObj = JSON.parse(storedUser);
+                // "preferredMovieCategories" is the field in your MongoDB
+                if (userObj.preferredMovieCategories && Array.isArray(userObj.preferredMovieCategories)) {
+                    currentPrefs = userObj.preferredMovieCategories;
+                    setUserPreferences(currentPrefs);
+                    console.log("✅ Loaded User Prefs:", currentPrefs);
+                }
+            } catch (e) {
+                console.error("Error loading user prefs:", e);
+            }
+        }
+
+        loadMovies(currentPrefs);
+    }, []);
+
+    // 🔥 (5) Updated load function to accept preferences & sort
+    async function loadMovies(prefs: string[]) {
         setLoading(true);
         setError("");
 
@@ -224,7 +152,16 @@ export default function MoviesListing() {
             const arr = Array.isArray(body.data) ? body.data : [];
             const parsed = arr.map(pickMovie).filter(Boolean) as Movie[];
 
-            setMovies(parsed);
+            // Apply Algorithm Here
+            const sortedMovies = sortMoviesByPreference(parsed, prefs);
+
+            // Map back to ensure all Movie properties are present
+            const mappedMovies = sortedMovies.map((sortedMovie) => {
+                const originalMovie = parsed.find((m) => (m.id || m._id) === (sortedMovie.id || sortedMovie._id));
+                return originalMovie ? { ...originalMovie, score: sortedMovie.score } : sortedMovie;
+            }) as Movie[];
+
+            setMovies(mappedMovies);
         } catch (e: unknown) {
             const msg = e instanceof Error ? e.message : "Failed to load";
             setError(msg);
@@ -233,17 +170,11 @@ export default function MoviesListing() {
         }
     }
 
-    useEffect(() => {
-        load();
-    }, []);
-
     function handleMovieClick(movie: Movie) {
         const movieId = movie.id || movie._id;
         if (movieId) {
-            // Use router.push with absolute path and check for correct id
             router.push(`/movies/${movieId}`);
         } else {
-            // Optionally, log or handle missing id
             console.warn('No movie id found for navigation:', movie);
         }
     }
@@ -264,24 +195,11 @@ export default function MoviesListing() {
         const q = norm(query);
 
         return movies.filter((m) => {
-            const searchHaystack = [
-                m.title,
-                m.director ?? "",
-                (m.cast ?? []).join(" "),
-                m.hallcode ?? "",
-                (m.genre ?? []).join(" "),
-                m.language ?? "",
-            ]
-                .join(" ")
-                .toLowerCase();
-
+            const searchHaystack = [m.title, m.director ?? "", (m.cast ?? []).join(" "), m.hallcode ?? "", (m.genre ?? []).join(" "), m.language ?? "",].join(" ").toLowerCase();
             const matchesQuery = q.length === 0 || searchHaystack.includes(q);
             const matchesStatus = selectedStatus === "ALL" || m.status === selectedStatus;
             const matchesLang = selectedLanguage === "ALL" || m.language === selectedLanguage;
-            const matchesGenres =
-                selectedGenres.size === 0 ||
-                (m.genre ?? []).some((g) => selectedGenres.has(g));
-
+            const matchesGenres = selectedGenres.size === 0 || (m.genre ?? []).some((g) => selectedGenres.has(g));
             return matchesQuery && matchesStatus && matchesLang && matchesGenres;
         });
     }, [movies, query, selectedGenres, selectedLanguage, selectedStatus]);
@@ -289,149 +207,81 @@ export default function MoviesListing() {
     function toggleGenre(g: string) {
         setSelectedGenres((prev) => {
             const next = new Set(prev);
-            if (next.has(g)) next.delete(g);
-            else next.add(g);
+            if (next.has(g)) next.delete(g); else next.add(g);
             return next;
         });
     }
 
-    const filtersActive =
-        query.trim().length > 0 ||
-        selectedGenres.size > 0 ||
-        selectedLanguage !== "ALL" ||
-        selectedStatus !== "ALL";
+    function clearFilters() {
+        setQuery(""); setSelectedGenres(new Set()); setSelectedLanguage("ALL"); setSelectedStatus("ALL");
+    }
+
+    const filtersActive = query.trim().length > 0 || selectedGenres.size > 0 || selectedLanguage !== "ALL" || selectedStatus !== "ALL";
 
     return (
         <div className="w-full min-h-screen bg-slate-50 p-4 md:p-10 flex flex-col font-sans">
             <div className="max-w-7xl mx-auto w-full flex flex-col h-full space-y-6">
+                
+                {/* Header Section */}
                 <div className="border-b border-slate-200 pb-4 flex flex-col gap-4 shrink-0">
+                    <div className="flex flex-col gap-1">
+                        {/* Title & Preferences Info */}
+                        <div className="flex justify-between items-end">
+                            <h1 className="text-2xl font-bold text-slate-800">Movies</h1>
+                        </div>
+                        {userPreferences.length > 0 && (
+                            <p className="text-sm text-slate-500">
+                                Customized for you: <span className="text-blue-600 font-medium">{userPreferences.join(", ")}</span>
+                            </p>
+                        )}
+                    </div>
+
                     <div className="flex flex-col gap-3">
+                        {/* Search & Selectors (Existing Code) */}
                         <div className="flex flex-col md:flex-row gap-3 items-stretch">
                             <div className="relative flex-1">
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                <Input
-                                    value={query}
-                                    onChange={(e) => setQuery(e.target.value)}
-                                    placeholder="Search by title, director, cast, hall, genre..."
-                                    className="pl-9 pr-10 rounded-2xl bg-white border-slate-200 shadow-sm"
-                                />
+                                <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by title, director, cast..." className="pl-9 pr-10 rounded-2xl bg-white border-slate-200 shadow-sm" />
                                 {query.trim().length > 0 && (
-                                    <button
-                                        type="button"
-                                        onClick={() => setQuery("")}
-                                        className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full hover:bg-slate-100"
-                                        aria-label="Clear search"
-                                    >
+                                    <button type="button" onClick={() => setQuery("")} className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full hover:bg-slate-100">
                                         <X className="w-4 h-4 text-slate-500" />
                                     </button>
                                 )}
                             </div>
-
                             <div className="flex gap-3">
-                                <select
-                                    value={selectedStatus}
-                                    onChange={(e) => setSelectedStatus(e.target.value as MovieStatus | "ALL")}
-                                    className="h-10 rounded-2xl bg-white border border-slate-200 px-3 text-sm font-semibold text-slate-700 shadow-sm"
-                                >
-                                    <option value="ALL">All Status</option>
-                                    <option value="now-showing">Now Showing</option>
-                                    <option value="upcoming">Upcoming</option>
-                                    <option value="ended">Ended</option>
+                                <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value as MovieStatus | "ALL")} className="h-10 rounded-2xl bg-white border border-slate-200 px-3 text-sm font-semibold text-slate-700 shadow-sm">
+                                    <option value="ALL">All Status</option><option value="now-showing">Now Showing</option><option value="upcoming">Upcoming</option><option value="ended">Ended</option>
                                 </select>
-
-                                <select
-                                    value={selectedLanguage}
-                                    onChange={(e) => setSelectedLanguage(e.target.value)}
-                                    className="h-10 rounded-2xl bg-white border border-slate-200 px-3 text-sm font-semibold text-slate-700 shadow-sm"
-                                >
+                                <select value={selectedLanguage} onChange={(e) => setSelectedLanguage(e.target.value)} className="h-10 rounded-2xl bg-white border border-slate-200 px-3 text-sm font-semibold text-slate-700 shadow-sm">
                                     <option value="ALL">All Languages</option>
-                                    {allLanguages.map((l) => (
-                                        <option key={l} value={l}>
-                                            {l}
-                                        </option>
-                                    ))}
+                                    {allLanguages.map((l) => (<option key={l} value={l}>{l}</option>))}
                                 </select>
+                                
                             </div>
                         </div>
-
                         {allGenres.length > 0 && (
                             <div className="flex flex-wrap gap-2">
                                 {allGenres.map((g) => {
                                     const active = selectedGenres.has(g);
                                     return (
-                                        <button
-                                            key={g}
-                                            type="button"
-                                            onClick={() => toggleGenre(g)}
-                                            className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-all ${
-                                                active
-                                                    ? "bg-blue-600 text-white border-blue-600 shadow-sm"
-                                                    : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
-                                            }`}
-                                        >
+                                        <button key={g} type="button" onClick={() => toggleGenre(g)} className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-all ${active ? "bg-blue-600 text-white border-blue-600 shadow-sm" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}`}>
                                             {g}
                                         </button>
                                     );
                                 })}
                             </div>
                         )}
-
-                        {filtersActive && (
-                            <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-xs font-bold text-slate-600">Active:</span>
-                                {query.trim() && (
-                                    <Badge variant="secondary" className="rounded-full">
-                                        Search: {query.trim()}
-                                    </Badge>
-                                )}
-                                {selectedStatus !== "ALL" && (
-                                    <Badge variant="secondary" className="rounded-full">
-                                        Status: {selectedStatus}
-                                    </Badge>
-                                )}
-                                {selectedLanguage !== "ALL" && (
-                                    <Badge variant="secondary" className="rounded-full">
-                                        Language: {selectedLanguage}
-                                    </Badge>
-                                )}
-                                {selectedGenres.size > 0 && (
-                                    <Badge variant="secondary" className="rounded-full">
-                                        Genres: {Array.from(selectedGenres).join(", ")}
-                                    </Badge>
-                                )}
-                            </div>
-                        )}
                     </div>
                 </div>
 
-                {error && (
-                    <div className="rounded-2xl border border-red-200 bg-red-50 p-4">
-                        <p className="text-sm text-red-600 font-medium flex items-center gap-2">
-                            <span className="font-bold">Error:</span> {error}
-                        </p>
-                    </div>
-                )}
+                {error && (<div className="rounded-2xl border border-red-200 bg-red-50 p-4"><p className="text-sm text-red-600 font-medium flex items-center gap-2"><span className="font-bold">Error:</span> {error}</p></div>)}
 
                 {loading ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                        {[...Array(8)].map((_, i) => (
-                            <div
-                                key={i}
-                                className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm animate-pulse"
-                            >
-                                <div className="bg-slate-200 rounded-xl aspect-[2/3] mb-4"></div>
-                                <div className="h-4 bg-slate-200 rounded-full w-3/4 mb-2"></div>
-                                <div className="h-3 bg-slate-200 rounded-full w-1/2"></div>
-                            </div>
-                        ))}
+                        {[...Array(8)].map((_, i) => (<div key={i} className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm animate-pulse"><div className="bg-slate-200 rounded-xl aspect-[2/3] mb-4"></div><div className="h-4 bg-slate-200 rounded-full w-3/4 mb-2"></div><div className="h-3 bg-slate-200 rounded-full w-1/2"></div></div>))}
                     </div>
                 ) : filteredMovies.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-20 bg-white rounded-3xl border border-slate-200 border-dashed">
-                        <Film className="w-12 h-12 text-slate-300 mb-4" />
-                        <p className="text-slate-500 text-lg font-medium">
-                            No movies match your filters.
-                        </p>
-                    </div>
+                    <div className="flex flex-col items-center justify-center py-20 bg-white rounded-3xl border border-slate-200 border-dashed"><Film className="w-12 h-12 text-slate-300 mb-4" /><p className="text-slate-500 text-lg font-medium">No movies match your filters.</p></div>
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                         {filteredMovies.map((m) => {
@@ -439,10 +289,18 @@ export default function MoviesListing() {
                             const lowestPrice = getLowestPrice(m.pricing);
                             const imageUrl = getMovieImage(m);
 
+                            // 🔥 (6) Check Recommendation
+                            const isRecommended = m.score && m.score > 0;
+
                             return (
                                 <div
                                     key={key}
-                                    className="group cursor-pointer bg-white rounded-2xl border border-border shadow-sm hover:shadow-lg hover:border-slate-300 transition-all duration-300 p-4 flex flex-col h-full"
+                                    className={`group cursor-pointer bg-white rounded-2xl border shadow-sm hover:shadow-lg transition-all duration-300 p-4 flex flex-col h-full
+                                        ${isRecommended 
+                                            ? "border-green-500/60 ring-1 ring-green-500/20 bg-green-50/10" 
+                                            : "border-slate-200 hover:border-slate-300"
+                                        }
+                                    `}
                                     onClick={() => handleMovieClick(m)}
                                     tabIndex={0}
                                     role="button"
@@ -450,77 +308,36 @@ export default function MoviesListing() {
                                     style={{ outline: 'none' }}
                                 >
                                     <div className="relative overflow-hidden rounded-xl mb-4 aspect-[2/3] bg-slate-100 border border-slate-100">
-                                        {imageErrors.has(key) || imageUrl === "/placeholder-movie.jpg" ? (
-                                            <div className="w-full h-full flex items-center justify-center bg-slate-50 text-slate-400">
-                                                <div className="text-center p-4">
-                                                    <Film className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                                                    <p className="text-xs font-medium">{m.title}</p>
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <img
-                                                src={imageUrl}
-                                                alt={m.title}
-                                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                                onError={() => {
-                                                    console.error(`Failed to load image for ${m.title}:`, imageUrl);
-                                                    setImageErrors((prev) => new Set(prev).add(key));
-                                                }}
-                                            />
-                                        )}
-
-                                        <div className="absolute top-3 left-3 flex flex-col gap-2">
-                                            {m.hallcode && (
-                                                <span className="bg-slate-900/90 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-1 rounded-lg shadow-sm">
-                                                    {m.hallcode}
-                                                </span>
-                                            )}
-                                        </div>
-
-                                        {typeof m.rating === "number" && (
-                                            <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-sm text-slate-800 font-bold text-xs px-2 py-1 rounded-lg shadow-sm border border-slate-100 flex items-center gap-1">
-                                                <span className="text-yellow-500">⭐</span> {m.rating}
-                                            </div>
-                                        )}
-
+                                        <img src={imageUrl} alt={m.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" onError={() => setImageErrors((prev) => new Set(prev).add(key))} />
+                                        
+                                        {m.hallcode && <div className="absolute top-3 left-3 flex flex-col gap-2"><span className="bg-slate-900/90 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-1 rounded-lg shadow-sm">{m.hallcode}</span></div>}
+                                        {typeof m.rating === "number" && (<div className="absolute top-3 right-3 bg-white/95 backdrop-blur-sm text-slate-800 font-bold text-xs px-2 py-1 rounded-lg shadow-sm border border-slate-100 flex items-center gap-1"><span className="text-yellow-500">⭐</span> {m.rating}</div>)}
+                                        
                                         <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3 gap-2">
-                                            <Button className="w-full bg-white/95 hover:bg-white text-slate-900 font-bold rounded-xl h-10 shadow-lg border-0">
-                                                View Details
-                                            </Button>
-                                            <Button className="w-full bg-black hover:bg-gray-800 text-white font-bold rounded-xl h-10 shadow-lg border-0">
-                                                Book Now
-                                            </Button>
+                                            <Button className="w-full bg-white/95 hover:bg-white text-slate-900 font-bold rounded-xl h-10 shadow-lg border-0">View Details</Button>
+                                            <Button className="w-full bg-black hover:bg-gray-800 text-white font-bold rounded-xl h-10 shadow-lg border-0">Book Now</Button>
                                         </div>
                                     </div>
 
                                     <div className="flex flex-col grow space-y-2">
                                         <div className="flex-1">
-                                            <div className="flex flex-wrap gap-1 mb-2">
+                                            <div className="flex flex-wrap gap-1 mb-2 items-center">
+                                                {/* 🔥 (7) Show Recommendation Badge */}
+                                                {isRecommended && (
+                                                    <Badge className="bg-green-600 hover:bg-green-700 flex gap-1 items-center text-[10px] px-2 py-0.5 mb-1 mr-1">
+                                                        <Sparkles size={10} /> Match
+                                                    </Badge>
+                                                )}
                                                 {m.genre.slice(0, 2).map((g) => (
-                                                    <span
-                                                        key={g}
-                                                        className="text-[10px] font-semibold text-slate-500 uppercase bg-slate-100 px-2 py-0.5 rounded-md"
-                                                    >
-                                                        {g}
-                                                    </span>
+                                                    <span key={g} className="text-[10px] font-semibold text-slate-500 uppercase bg-slate-100 px-2 py-0.5 rounded-md">{g}</span>
                                                 ))}
                                             </div>
-                                            <h3 className="font-bold text-lg leading-tight text-slate-800 group-hover:text-blue-600 transition-colors line-clamp-2">
-                                                {m.title}
-                                            </h3>
+                                            <h3 className="font-bold text-lg leading-tight text-slate-800 group-hover:text-blue-600 transition-colors line-clamp-2">{m.title}</h3>
                                         </div>
 
                                         <div className="pt-2 border-t border-slate-100 flex items-center justify-between mt-auto">
-                                            <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                                                <Clock className="w-3.5 h-3.5" />
-                                                <span>{m.duration}m</span>
-                                            </div>
-
-                                            {lowestPrice && (
-                                                <div className="text-sm font-bold text-blue-600 bg-slate-50 px-2 py-1 rounded-lg">
-                                                    {lowestPrice}
-                                                </div>
-                                            )}
+                                            <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500"><Clock className="w-3.5 h-3.5" /><span>{m.duration}m</span></div>
+                                            {lowestPrice && (<div className="text-sm font-bold text-blue-600 bg-slate-50 px-2 py-1 rounded-lg">{lowestPrice}</div>)}
                                         </div>
                                     </div>
                                 </div>
@@ -529,17 +346,9 @@ export default function MoviesListing() {
                     </div>
                 )}
 
-                {!loading && filteredMovies.length > 0 && (
-                    <div className="flex justify-center pt-4 pb-8">
-                        <Button
-                            variant="outline"
-                            className="bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 px-8 py-6 text-base font-semibold rounded-2xl shadow-sm"
-                        >
-                            Load More Movies
-                        </Button>
-                    </div>
-                )}
+                {!loading && filteredMovies.length > 0 && (<div className="flex justify-center pt-4 pb-8"><Button variant="outline" className="bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 px-8 py-6 text-base font-semibold rounded-2xl shadow-sm">Load More Movies</Button></div>)}
             </div>
+            <ChatWidget />
         </div>
     );
 }

@@ -18,7 +18,15 @@
         "status": "upcoming",
         "hallcode": "Hall A",
         "isActive": true,
-        "images": [],
+        "images": [
+            {
+                "url": "https://store.epilanka.app/movies/jurassicpark.jpeg",
+                "key": "movies/jurassicpark.jpeg",
+                "type": "poster",
+                "isPrimary": true,
+                "altText": ""
+            }
+        ],
         "videos": [],
         "createdAt": "2026-01-15T05:37:38.810000",
         "updatedAt": "2026-01-15T05:37:38.810000",
@@ -68,7 +76,15 @@
             "tax": 10
         },
         "isActive": true,
-        "images": [],
+        "images": [
+            {
+                "url": "https://store.epilanka.app/movies/spiderman.jpeg",
+                "key": "movies/spiderman.jpeg",
+                "type": "poster",
+                "isPrimary": true,
+                "altText": ""
+            }
+        ],
         "videos": [],
         "createdAt": "2026-01-15T16:59:59.966000",
         "updatedAt": "2026-01-15T16:59:59.966000",
@@ -554,61 +570,18 @@
             "tax": 10
         },
         "isActive": true,
-        "images": [],
+        "images": [
+            {
+                "url": "https://store.epilanka.app/movies/wicked.jpeg",
+                "key": "movies/wicked.jpeg",
+                "type": "poster",
+                "isPrimary": true,
+                "altText": ""
+            }
+        ],
         "videos": [],
         "createdAt": "2026-01-16T11:54:24.655000",
         "updatedAt": "2026-01-16T11:54:24.655000",
-        "__v": 0
-    },
-    {
-        "_id": "69707d9d52af3e81f02a05c0",
-        "title": "Predator: Badlands",
-        "description": "In this thrilling sci-fi action adventure, a young outcast Predator named Dek teams up with android Thia to survive on a hostile planet and face the ultimate adversary.",
-        "duration": 107,
-        "genre": [
-            "Action"
-        ],
-        "language": "English",
-        "releaseDate": "2025-11-07T00:00:00",
-        "rating": 8.6,
-        "director": "Dan Trachtenberg",
-        "cast": [
-            "Elle Fanning",
-            "Dimitrius Schuster-Koloamatangi"
-        ],
-        "status": "now-showing",
-        "hallcode": "Hall D",
-        "showingTimes": [],
-        "pricing": {
-            "currency": "LKR",
-            "basePricing": [
-                {
-                    "category": "REGULAR",
-                    "price": 700
-                },
-                {
-                    "category": "VIP",
-                    "price": 1200
-                },
-                {
-                    "category": "PREMIUM",
-                    "price": 1800
-                },
-                {
-                    "category": "ACCESSIBLE",
-                    "price": 500
-                }
-            ],
-            "timeSlotPricing": [],
-            "hallOverrides": [],
-            "convenienceFee": 100,
-            "tax": 10
-        },
-        "isActive": true,
-        "images": [],
-        "videos": [],
-        "createdAt": "2026-01-21T07:17:49.924000",
-        "updatedAt": "2026-01-21T07:17:49.924000",
         "__v": 0
     },
     {
@@ -716,87 +689,2015 @@
             "tax": 10
         },
         "isActive": true,
-        "images": [],
+        "images": [
+            {
+                "url": "https://store.epilanka.app/movies/frankens.jpeg",
+                "key": "movies/frankens.jpeg",
+                "type": "poster",
+                "isPrimary": true,
+                "altText": ""
+            }
+        ],
         "videos": [],
         "createdAt": "2026-01-21T07:29:11.624000",
         "updatedAt": "2026-01-21T07:29:11.624000",
         "__v": 0
     },
     {
-        "_id": "6970810552af3e81f02a0654",
-        "title": "28 Years Later: The Bone Temple",
-        "description": "The latest installment in the cult zombie horror series, where a violent cult and rage virus mutations bring terror and surreal chaos to the survivors.",
-        "duration": 110,
+        "_id": "6970d7e57959e161e4a1b55c",
+        "title": "Dune",
+        "description": "Paul Atreides arrives on Arrakis after his father accepts the stewardship of the dangerous planet. However, chaos ensues after a betrayal as forces clash to control melange, a precious resource.",
+        "duration": 144,
+        "genre": [
+            "Adventure"
+        ],
+        "language": "English",
+        "releaseDate": "2021-01-21T00:00:00",
+        "rating": 9,
+        "director": "Denis Villeneuve",
+        "cast": [
+            "Timoth\u00e9e Chalamet",
+            "Zendaya"
+        ],
+        "status": "now-showing",
+        "hallcode": "Hall C",
+        "showingTimes": [
+            {
+                "date": "2026-01-01T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b55d"
+            },
+            {
+                "date": "2026-01-02T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b55e"
+            },
+            {
+                "date": "2026-01-03T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b55f"
+            },
+            {
+                "date": "2026-01-04T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b560"
+            },
+            {
+                "date": "2026-01-05T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b561"
+            },
+            {
+                "date": "2026-01-06T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b562"
+            },
+            {
+                "date": "2026-01-07T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b563"
+            },
+            {
+                "date": "2026-01-08T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b564"
+            },
+            {
+                "date": "2026-01-09T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b565"
+            },
+            {
+                "date": "2026-01-10T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b566"
+            },
+            {
+                "date": "2026-01-11T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b567"
+            },
+            {
+                "date": "2026-01-12T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b568"
+            },
+            {
+                "date": "2026-01-13T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b569"
+            },
+            {
+                "date": "2026-01-14T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b56a"
+            },
+            {
+                "date": "2026-01-15T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b56b"
+            },
+            {
+                "date": "2026-01-16T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b56c"
+            },
+            {
+                "date": "2026-01-17T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b56d"
+            },
+            {
+                "date": "2026-01-18T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b56e"
+            },
+            {
+                "date": "2026-01-19T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b56f"
+            },
+            {
+                "date": "2026-01-20T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b570"
+            },
+            {
+                "date": "2026-01-21T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b571"
+            },
+            {
+                "date": "2026-01-22T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b572"
+            },
+            {
+                "date": "2026-01-23T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b573"
+            },
+            {
+                "date": "2026-01-24T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b574"
+            },
+            {
+                "date": "2026-01-25T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b575"
+            },
+            {
+                "date": "2026-01-26T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b576"
+            },
+            {
+                "date": "2026-01-27T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b577"
+            },
+            {
+                "date": "2026-01-28T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b578"
+            },
+            {
+                "date": "2026-01-29T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b579"
+            },
+            {
+                "date": "2026-01-30T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b57a"
+            },
+            {
+                "date": "2026-01-31T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b57b"
+            },
+            {
+                "date": "2026-02-01T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b57c"
+            },
+            {
+                "date": "2026-02-02T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b57d"
+            },
+            {
+                "date": "2026-02-03T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b57e"
+            },
+            {
+                "date": "2026-02-04T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b57f"
+            },
+            {
+                "date": "2026-02-05T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b580"
+            },
+            {
+                "date": "2026-02-06T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b581"
+            },
+            {
+                "date": "2026-02-07T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b582"
+            },
+            {
+                "date": "2026-02-08T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b583"
+            },
+            {
+                "date": "2026-02-09T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b584"
+            },
+            {
+                "date": "2026-02-10T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b585"
+            },
+            {
+                "date": "2026-02-11T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b586"
+            },
+            {
+                "date": "2026-02-12T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b587"
+            },
+            {
+                "date": "2026-02-13T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b588"
+            },
+            {
+                "date": "2026-02-14T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b589"
+            },
+            {
+                "date": "2026-02-15T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b58a"
+            },
+            {
+                "date": "2026-02-16T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b58b"
+            },
+            {
+                "date": "2026-02-17T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b58c"
+            },
+            {
+                "date": "2026-02-18T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b58d"
+            },
+            {
+                "date": "2026-02-19T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b58e"
+            },
+            {
+                "date": "2026-02-20T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b58f"
+            },
+            {
+                "date": "2026-02-21T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b590"
+            },
+            {
+                "date": "2026-02-22T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b591"
+            },
+            {
+                "date": "2026-02-23T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b592"
+            },
+            {
+                "date": "2026-02-24T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b593"
+            },
+            {
+                "date": "2026-02-25T00:00:00",
+                "time": "21:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b594"
+            },
+            {
+                "date": "2026-01-22T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b595"
+            },
+            {
+                "date": "2026-01-23T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b596"
+            },
+            {
+                "date": "2026-01-24T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b597"
+            },
+            {
+                "date": "2026-01-25T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b598"
+            },
+            {
+                "date": "2026-01-26T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b599"
+            },
+            {
+                "date": "2026-01-27T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b59a"
+            },
+            {
+                "date": "2026-01-28T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b59b"
+            },
+            {
+                "date": "2026-01-29T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b59c"
+            },
+            {
+                "date": "2026-01-30T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b59d"
+            },
+            {
+                "date": "2026-01-31T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b59e"
+            },
+            {
+                "date": "2026-02-01T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b59f"
+            },
+            {
+                "date": "2026-02-02T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5a0"
+            },
+            {
+                "date": "2026-02-03T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5a1"
+            },
+            {
+                "date": "2026-02-04T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5a2"
+            },
+            {
+                "date": "2026-02-05T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5a3"
+            },
+            {
+                "date": "2026-02-06T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5a4"
+            },
+            {
+                "date": "2026-02-07T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5a5"
+            },
+            {
+                "date": "2026-02-08T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5a6"
+            },
+            {
+                "date": "2026-02-09T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5a7"
+            },
+            {
+                "date": "2026-02-10T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5a8"
+            },
+            {
+                "date": "2026-02-11T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5a9"
+            },
+            {
+                "date": "2026-02-12T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5aa"
+            },
+            {
+                "date": "2026-02-13T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5ab"
+            },
+            {
+                "date": "2026-02-14T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5ac"
+            },
+            {
+                "date": "2026-02-15T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5ad"
+            },
+            {
+                "date": "2026-02-16T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5ae"
+            },
+            {
+                "date": "2026-02-17T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5af"
+            },
+            {
+                "date": "2026-02-18T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5b0"
+            },
+            {
+                "date": "2026-02-19T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5b1"
+            },
+            {
+                "date": "2026-02-20T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5b2"
+            },
+            {
+                "date": "2026-02-21T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5b3"
+            },
+            {
+                "date": "2026-02-22T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5b4"
+            },
+            {
+                "date": "2026-02-23T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5b5"
+            },
+            {
+                "date": "2026-02-24T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5b6"
+            },
+            {
+                "date": "2026-02-25T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5b7"
+            },
+            {
+                "date": "2026-02-26T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5b8"
+            },
+            {
+                "date": "2026-02-27T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5b9"
+            },
+            {
+                "date": "2026-02-28T00:00:00",
+                "time": "08:00",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6970d7e57959e161e4a1b5ba"
+            }
+        ],
+        "pricing": {
+            "currency": "LKR",
+            "basePricing": [
+                {
+                    "category": "REGULAR",
+                    "price": 500
+                },
+                {
+                    "category": "VIP",
+                    "price": 1000
+                },
+                {
+                    "category": "PREMIUM",
+                    "price": 1500
+                },
+                {
+                    "category": "ACCESSIBLE",
+                    "price": 500
+                }
+            ],
+            "timeSlotPricing": [],
+            "hallOverrides": [],
+            "convenienceFee": 50,
+            "tax": 15
+        },
+        "isActive": true,
+        "images": [
+            {
+                "url": "https://store.epilanka.app/movies/dune.jpeg",
+                "key": "movies/dune.jpeg",
+                "type": "poster",
+                "isPrimary": true,
+                "altText": ""
+            }
+        ],
+        "videos": [],
+        "createdAt": "2026-01-21T13:43:01.506000",
+        "updatedAt": "2026-01-21T13:43:01.506000",
+        "__v": 0
+    },
+    {
+        "_id": "697125041833e09f9d6ba667",
+        "title": "Fast X",
+        "description": "Over many missions and against impossible odds, Dom Toretto and his family have outsmarted and outdriven every foe in their path. Now, they must confront the most lethal opponent they've ever faced.",
+        "duration": 120,
+        "genre": [
+            "Action",
+            "Adventure"
+        ],
+        "language": "English",
+        "releaseDate": "2021-01-12T00:00:00",
+        "rating": 6,
+        "director": "Louis Leterrier",
+        "cast": [
+            "Vin Diesel"
+        ],
+        "status": "now-showing",
+        "hallcode": "Hall C",
+        "showingTimes": [
+            {
+                "date": "2026-03-01T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba668"
+            },
+            {
+                "date": "2026-03-02T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba669"
+            },
+            {
+                "date": "2026-03-03T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba66a"
+            },
+            {
+                "date": "2026-03-04T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba66b"
+            },
+            {
+                "date": "2026-03-05T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba66c"
+            },
+            {
+                "date": "2026-03-06T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba66d"
+            },
+            {
+                "date": "2026-03-07T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba66e"
+            },
+            {
+                "date": "2026-03-08T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba66f"
+            },
+            {
+                "date": "2026-03-09T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba670"
+            },
+            {
+                "date": "2026-03-10T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba671"
+            },
+            {
+                "date": "2026-03-11T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba672"
+            },
+            {
+                "date": "2026-03-12T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba673"
+            },
+            {
+                "date": "2026-03-13T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba674"
+            },
+            {
+                "date": "2026-03-14T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba675"
+            },
+            {
+                "date": "2026-03-15T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba676"
+            },
+            {
+                "date": "2026-03-16T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba677"
+            },
+            {
+                "date": "2026-03-17T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba678"
+            },
+            {
+                "date": "2026-03-18T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba679"
+            },
+            {
+                "date": "2026-03-19T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba67a"
+            },
+            {
+                "date": "2026-03-20T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba67b"
+            },
+            {
+                "date": "2026-03-21T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba67c"
+            },
+            {
+                "date": "2026-03-22T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba67d"
+            },
+            {
+                "date": "2026-03-23T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba67e"
+            },
+            {
+                "date": "2026-03-24T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba67f"
+            },
+            {
+                "date": "2026-03-25T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba680"
+            },
+            {
+                "date": "2026-03-26T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba681"
+            },
+            {
+                "date": "2026-03-27T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba682"
+            },
+            {
+                "date": "2026-03-28T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba683"
+            },
+            {
+                "date": "2026-03-29T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba684"
+            },
+            {
+                "date": "2026-03-30T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba685"
+            },
+            {
+                "date": "2026-03-31T00:00:00",
+                "time": "15:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "697125041833e09f9d6ba686"
+            }
+        ],
+        "pricing": {
+            "currency": "LKR",
+            "basePricing": [
+                {
+                    "category": "REGULAR",
+                    "price": 500
+                },
+                {
+                    "category": "VIP",
+                    "price": 1000
+                },
+                {
+                    "category": "PREMIUM",
+                    "price": 1500
+                },
+                {
+                    "category": "ACCESSIBLE",
+                    "price": 500
+                }
+            ],
+            "timeSlotPricing": [],
+            "hallOverrides": [],
+            "convenienceFee": 50,
+            "tax": 10
+        },
+        "isActive": true,
+        "images": [
+            {
+                "url": "https://store.epilanka.app/movies/1769022724331-images.jpeg",
+                "key": "movies/1769022724331-images.jpeg",
+                "type": "poster",
+                "isPrimary": true,
+                "altText": "",
+                "_id": "697125051833e09f9d6ba6a8"
+            }
+        ],
+        "videos": [],
+        "createdAt": "2026-01-21T19:12:04.167000",
+        "updatedAt": "2026-01-21T19:12:05.909000",
+        "__v": 1
+    },
+    {
+        "_id": "6971364378eb580437c5cda0",
+        "title": "Need for Speed",
+        "description": "A street racer is framed by a rival who is also a wealthy business associate in a murder case. Upon his release, the street racer devises a plan with revenge in mind.",
+        "duration": 120,
+        "genre": [
+            "Crime",
+            "Action"
+        ],
+        "language": "English",
+        "releaseDate": "2014-02-11T00:00:00",
+        "rating": 7,
+        "director": "Scott Waugh",
+        "cast": [
+            "Aaron Paul"
+        ],
+        "status": "now-showing",
+        "hallcode": "Hall C",
+        "showingTimes": [
+            {
+                "date": "2026-03-31T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cda1"
+            },
+            {
+                "date": "2026-04-01T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cda2"
+            },
+            {
+                "date": "2026-04-02T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cda3"
+            },
+            {
+                "date": "2026-04-03T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cda4"
+            },
+            {
+                "date": "2026-04-04T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cda5"
+            },
+            {
+                "date": "2026-04-05T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cda6"
+            },
+            {
+                "date": "2026-04-06T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cda7"
+            },
+            {
+                "date": "2026-04-07T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cda8"
+            },
+            {
+                "date": "2026-04-08T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cda9"
+            },
+            {
+                "date": "2026-04-09T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdaa"
+            },
+            {
+                "date": "2026-04-10T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdab"
+            },
+            {
+                "date": "2026-04-11T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdac"
+            },
+            {
+                "date": "2026-04-12T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdad"
+            },
+            {
+                "date": "2026-04-13T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdae"
+            },
+            {
+                "date": "2026-04-14T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdaf"
+            },
+            {
+                "date": "2026-04-15T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdb0"
+            },
+            {
+                "date": "2026-04-16T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdb1"
+            },
+            {
+                "date": "2026-04-17T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdb2"
+            },
+            {
+                "date": "2026-04-18T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdb3"
+            },
+            {
+                "date": "2026-04-19T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdb4"
+            },
+            {
+                "date": "2026-04-20T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdb5"
+            },
+            {
+                "date": "2026-04-21T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdb6"
+            },
+            {
+                "date": "2026-04-22T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdb7"
+            },
+            {
+                "date": "2026-04-23T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdb8"
+            },
+            {
+                "date": "2026-04-24T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdb9"
+            },
+            {
+                "date": "2026-04-25T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdba"
+            },
+            {
+                "date": "2026-04-26T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdbb"
+            },
+            {
+                "date": "2026-04-27T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdbc"
+            },
+            {
+                "date": "2026-04-28T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdbd"
+            },
+            {
+                "date": "2026-04-29T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdbe"
+            },
+            {
+                "date": "2026-04-30T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdbf"
+            },
+            {
+                "date": "2026-05-01T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdc0"
+            },
+            {
+                "date": "2026-05-02T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdc1"
+            },
+            {
+                "date": "2026-05-03T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdc2"
+            },
+            {
+                "date": "2026-05-04T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdc3"
+            },
+            {
+                "date": "2026-05-05T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdc4"
+            },
+            {
+                "date": "2026-05-06T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdc5"
+            },
+            {
+                "date": "2026-05-07T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdc6"
+            },
+            {
+                "date": "2026-05-08T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdc7"
+            },
+            {
+                "date": "2026-05-09T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdc8"
+            },
+            {
+                "date": "2026-05-10T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdc9"
+            },
+            {
+                "date": "2026-05-11T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdca"
+            },
+            {
+                "date": "2026-05-12T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdcb"
+            },
+            {
+                "date": "2026-05-13T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdcc"
+            },
+            {
+                "date": "2026-05-14T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdcd"
+            },
+            {
+                "date": "2026-05-15T00:00:00",
+                "time": "10:45",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "6971364378eb580437c5cdce"
+            }
+        ],
+        "pricing": {
+            "currency": "LKR",
+            "basePricing": [
+                {
+                    "category": "REGULAR",
+                    "price": 500
+                },
+                {
+                    "category": "VIP",
+                    "price": 1000
+                },
+                {
+                    "category": "PREMIUM",
+                    "price": 1500
+                },
+                {
+                    "category": "ACCESSIBLE",
+                    "price": 500
+                }
+            ],
+            "timeSlotPricing": [],
+            "hallOverrides": [],
+            "convenienceFee": 50,
+            "tax": 10
+        },
+        "isActive": true,
+        "images": [
+            {
+                "url": "https://store.epilanka.app/movies/1769027140172-images%20(1).jpeg",
+                "key": "movies/1769027140172-images (1).jpeg",
+                "type": "poster",
+                "isPrimary": true,
+                "altText": "",
+                "_id": "6971364578eb580437c5cdff"
+            }
+        ],
+        "videos": [],
+        "createdAt": "2026-01-21T20:25:39.987000",
+        "updatedAt": "2026-01-21T20:25:41.835000",
+        "__v": 1
+    },
+    {
+        "_id": "69721b9cf7d3e24fa60d5d42",
+        "title": "Conjuring - Last Rites",
+        "description": "In 1986 paranormal investigators Ed and Lorraine Warren travel to Pennsylvania to vanquish a demon from a family's home.",
+        "duration": 120,
         "genre": [
             "Horror",
             "Thriller"
         ],
         "language": "English",
-        "releaseDate": "2026-01-16T00:00:00",
-        "rating": 9.4,
-        "director": "Franchise continuation",
+        "releaseDate": "2025-03-22T00:00:00",
+        "rating": 7,
+        "director": "Michael Chaves",
         "cast": [
-            "Ralph Fiennes",
-            "Jack O\u2019Connell",
-            "Chi Lewis-Parry"
+            "Mia Tomlinson",
+            "Ben Hardy"
         ],
         "status": "now-showing",
-        "hallcode": "Hall B",
-        "showingTimes": [],
-        "pricing": {
-            "currency": "LKR",
-            "basePricing": [
-                {
-                    "category": "REGULAR",
-                    "price": 650
-                },
-                {
-                    "category": "VIP",
-                    "price": 1200
-                },
-                {
-                    "category": "PREMIUM",
-                    "price": 1500
-                },
-                {
-                    "category": "ACCESSIBLE",
-                    "price": 500
-                }
-            ],
-            "timeSlotPricing": [],
-            "hallOverrides": [],
-            "convenienceFee": 50,
-            "tax": 10
-        },
-        "isActive": true,
-        "images": [],
-        "videos": [],
-        "createdAt": "2026-01-21T07:32:21.059000",
-        "updatedAt": "2026-01-21T07:32:21.059000",
-        "__v": 0
-    },
-    {
-        "_id": "697081d152af3e81f02a069e",
-        "title": "The Gorge",
-        "description": "Two elite snipers posted at the edge of a mysterious gorge must survive unknown horrors while their relationship and survival instincts are tested.",
-        "duration": 127,
-        "genre": [
-            "Sci-Fi",
-            "Action",
-            "Romance"
+        "hallcode": "Hall D",
+        "showingTimes": [
+            {
+                "date": "2026-01-01T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d43"
+            },
+            {
+                "date": "2026-01-02T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d44"
+            },
+            {
+                "date": "2026-01-03T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d45"
+            },
+            {
+                "date": "2026-01-04T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d46"
+            },
+            {
+                "date": "2026-01-05T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d47"
+            },
+            {
+                "date": "2026-01-06T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d48"
+            },
+            {
+                "date": "2026-01-07T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d49"
+            },
+            {
+                "date": "2026-01-08T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d4a"
+            },
+            {
+                "date": "2026-01-09T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d4b"
+            },
+            {
+                "date": "2026-01-10T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d4c"
+            },
+            {
+                "date": "2026-01-11T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d4d"
+            },
+            {
+                "date": "2026-01-12T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d4e"
+            },
+            {
+                "date": "2026-01-13T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d4f"
+            },
+            {
+                "date": "2026-01-14T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d50"
+            },
+            {
+                "date": "2026-01-15T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d51"
+            },
+            {
+                "date": "2026-01-16T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d52"
+            },
+            {
+                "date": "2026-01-17T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d53"
+            },
+            {
+                "date": "2026-01-18T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d54"
+            },
+            {
+                "date": "2026-01-19T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d55"
+            },
+            {
+                "date": "2026-01-20T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d56"
+            },
+            {
+                "date": "2026-01-21T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d57"
+            },
+            {
+                "date": "2026-01-22T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d58"
+            },
+            {
+                "date": "2026-01-23T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d59"
+            },
+            {
+                "date": "2026-01-24T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d5a"
+            },
+            {
+                "date": "2026-01-25T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d5b"
+            },
+            {
+                "date": "2026-01-26T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d5c"
+            },
+            {
+                "date": "2026-01-27T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d5d"
+            },
+            {
+                "date": "2026-01-28T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d5e"
+            },
+            {
+                "date": "2026-01-29T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d5f"
+            },
+            {
+                "date": "2026-01-30T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d60"
+            },
+            {
+                "date": "2026-01-31T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d61"
+            },
+            {
+                "date": "2026-02-01T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d62"
+            },
+            {
+                "date": "2026-02-02T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d63"
+            },
+            {
+                "date": "2026-02-03T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d64"
+            },
+            {
+                "date": "2026-02-04T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d65"
+            },
+            {
+                "date": "2026-02-05T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d66"
+            },
+            {
+                "date": "2026-02-06T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d67"
+            },
+            {
+                "date": "2026-02-07T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d68"
+            },
+            {
+                "date": "2026-02-08T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d69"
+            },
+            {
+                "date": "2026-02-09T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d6a"
+            },
+            {
+                "date": "2026-02-10T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d6b"
+            },
+            {
+                "date": "2026-02-11T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d6c"
+            },
+            {
+                "date": "2026-02-12T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d6d"
+            },
+            {
+                "date": "2026-02-13T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d6e"
+            },
+            {
+                "date": "2026-02-14T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d6f"
+            },
+            {
+                "date": "2026-02-15T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d70"
+            },
+            {
+                "date": "2026-02-16T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d71"
+            },
+            {
+                "date": "2026-02-17T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d72"
+            },
+            {
+                "date": "2026-02-18T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d73"
+            },
+            {
+                "date": "2026-02-19T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d74"
+            },
+            {
+                "date": "2026-02-20T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d75"
+            },
+            {
+                "date": "2026-02-21T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d76"
+            },
+            {
+                "date": "2026-02-22T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d77"
+            },
+            {
+                "date": "2026-02-23T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d78"
+            },
+            {
+                "date": "2026-02-24T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d79"
+            },
+            {
+                "date": "2026-02-25T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d7a"
+            },
+            {
+                "date": "2026-02-26T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d7b"
+            },
+            {
+                "date": "2026-02-27T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d7c"
+            },
+            {
+                "date": "2026-02-28T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d7d"
+            },
+            {
+                "date": "2026-03-01T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d7e"
+            },
+            {
+                "date": "2026-03-02T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d7f"
+            },
+            {
+                "date": "2026-03-03T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d80"
+            },
+            {
+                "date": "2026-03-04T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d81"
+            },
+            {
+                "date": "2026-03-05T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d82"
+            },
+            {
+                "date": "2026-03-06T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d83"
+            },
+            {
+                "date": "2026-03-07T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d84"
+            },
+            {
+                "date": "2026-03-08T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d85"
+            },
+            {
+                "date": "2026-03-09T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d86"
+            },
+            {
+                "date": "2026-03-10T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d87"
+            },
+            {
+                "date": "2026-03-11T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d88"
+            },
+            {
+                "date": "2026-03-12T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d89"
+            },
+            {
+                "date": "2026-03-13T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d8a"
+            },
+            {
+                "date": "2026-03-14T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d8b"
+            },
+            {
+                "date": "2026-03-15T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d8c"
+            },
+            {
+                "date": "2026-03-16T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d8d"
+            },
+            {
+                "date": "2026-03-17T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d8e"
+            },
+            {
+                "date": "2026-03-18T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d8f"
+            },
+            {
+                "date": "2026-03-19T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d90"
+            },
+            {
+                "date": "2026-03-20T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d91"
+            },
+            {
+                "date": "2026-03-21T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d92"
+            },
+            {
+                "date": "2026-03-22T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d93"
+            },
+            {
+                "date": "2026-03-23T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d94"
+            },
+            {
+                "date": "2026-03-24T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d95"
+            },
+            {
+                "date": "2026-03-25T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d96"
+            },
+            {
+                "date": "2026-03-26T00:00:00",
+                "time": "21:15",
+                "hallId": "",
+                "isAvailable": true,
+                "_id": "69721b9cf7d3e24fa60d5d97"
+            }
         ],
-        "language": "English",
-        "releaseDate": "2025-02-14T00:00:00",
-        "rating": 0,
-        "director": "Scott Derrickson",
-        "cast": [
-            "Miles Teller",
-            "Anya Taylor-Joy",
-            "Sigourney Weaver"
-        ],
-        "status": "now-showing",
-        "hallcode": "Hall C",
-        "showingTimes": [],
         "pricing": {
             "currency": "LKR",
             "basePricing": [
@@ -820,67 +2721,22 @@
             "timeSlotPricing": [],
             "hallOverrides": [],
             "convenienceFee": 50,
-            "tax": 10
+            "tax": 15
         },
         "isActive": true,
-        "images": [],
-        "videos": [],
-        "createdAt": "2026-01-21T07:35:45.837000",
-        "updatedAt": "2026-01-21T07:35:45.837000",
-        "__v": 0
-    },
-    {
-        "_id": "6970830a52af3e81f02a06e8",
-        "title": "Pillion",
-        "description": "A tender, unconventional romantic story of connection between two very different souls that defies expectations and celebrates human vulnerability.",
-        "duration": 105,
-        "genre": [
-            "Romance",
-            "Indie",
-            "Drama"
+        "images": [
+            {
+                "url": "https://store.epilanka.app/movies/1769085852573-conj.jpeg",
+                "key": "movies/1769085852573-conj.jpeg",
+                "type": "poster",
+                "isPrimary": true,
+                "altText": "",
+                "_id": "69721b9ef7d3e24fa60d5def"
+            }
         ],
-        "language": "English",
-        "releaseDate": "2025-11-28T00:00:00",
-        "rating": 9.5,
-        "director": "Harry Lighton",
-        "cast": [
-            "Alexander Skarsg\u00e5rd",
-            "Harry Melling",
-            "Lesley Sharp"
-        ],
-        "status": "now-showing",
-        "hallcode": "Hall A",
-        "showingTimes": [],
-        "pricing": {
-            "currency": "LKR",
-            "basePricing": [
-                {
-                    "category": "REGULAR",
-                    "price": 550
-                },
-                {
-                    "category": "VIP",
-                    "price": 1000
-                },
-                {
-                    "category": "PREMIUM",
-                    "price": 1500
-                },
-                {
-                    "category": "ACCESSIBLE",
-                    "price": 500
-                }
-            ],
-            "timeSlotPricing": [],
-            "hallOverrides": [],
-            "convenienceFee": 100,
-            "tax": 10
-        },
-        "isActive": true,
-        "images": [],
         "videos": [],
-        "createdAt": "2026-01-21T07:40:58.676000",
-        "updatedAt": "2026-01-21T07:40:58.676000",
-        "__v": 0
+        "createdAt": "2026-01-22T12:44:12.405000",
+        "updatedAt": "2026-01-22T12:44:14.557000",
+        "__v": 1
     }
 ]

@@ -12,6 +12,8 @@ import {
     RefreshCcw,
     Search,
     Filter,
+    Download,
+    Eye,
 } from 'lucide-react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -32,6 +34,8 @@ type Booking = {
     bookingStatus: BookingStatus;
 };
 
+const PAYMENT_BASE = process.env.NEXT_PUBLIC_PAYMENT_SERVICE_URL || 'http://localhost:4006';
+
 function decodeJwtPayload(token: string): any | null {
     try {
         const part = token.split('.')[1];
@@ -48,7 +52,6 @@ function decodeJwtPayload(token: string): any | null {
 }
 
 function formatMoney(amount: number) {
-    // You can switch to LKR if needed
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
 }
 
@@ -59,7 +62,6 @@ function formatDate(dateStr: string) {
 }
 
 function formatTime(timeStr: string) {
-    // expects "HH:mm" or "HH:mm:ss"
     const parts = timeStr?.split(':');
     if (!parts?.length) return timeStr;
     const h = Number(parts[0]);
@@ -74,7 +76,7 @@ function formatTime(timeStr: string) {
 function statusBadgeClass(status: string) {
     const s = (status || '').toLowerCase();
 
-    if (s.includes('confirm') || s.includes('paid') || s.includes('success')) {
+    if (s.includes('confirm') || s.includes('paid') || s.includes('success') || s.includes('completed')) {
         return 'bg-emerald-600 text-white hover:bg-emerald-600';
     }
     if (s.includes('pending') || s.includes('hold') || s.includes('processing')) {
@@ -93,6 +95,8 @@ export default function MyBookingsPage() {
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [downloadingTicket, setDownloadingTicket] = useState<string | null>(null);
+    const [downloadingInvoice, setDownloadingInvoice] = useState<string | null>(null);
 
     const [customerId, setCustomerId] = useState<string>('');
 
@@ -166,6 +170,78 @@ export default function MyBookingsPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [customerId]);
 
+    // Download Ticket Handler
+    const handleDownloadTicket = async (bookingNumber: string) => {
+        try {
+            setDownloadingTicket(bookingNumber);
+            console.log(`🎫 Downloading ticket for booking: ${bookingNumber}`);
+            
+            const response = await axios.get(
+                `${PAYMENT_BASE}/api/tickets/download/${bookingNumber}`,
+                { 
+                    responseType: 'blob',
+                    timeout: 30000
+                }
+            );
+
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `CinemaX_Ticket_${bookingNumber}.pdf`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+            
+            console.log('✅ Ticket downloaded successfully');
+        } catch (error: any) {
+            console.error('❌ Error downloading ticket:', error);
+            alert(
+                error.response?.data?.message || 
+                error.message || 
+                'Failed to download ticket. Please try again.'
+            );
+        } finally {
+            setDownloadingTicket(null);
+        }
+    };
+
+    // Download Invoice Handler
+    const handleDownloadInvoice = async (bookingNumber: string) => {
+        try {
+            setDownloadingInvoice(bookingNumber);
+            console.log(`📄 Downloading invoice for booking: ${bookingNumber}`);
+            
+            const response = await axios.get(
+                `${PAYMENT_BASE}/api/invoices/download/${bookingNumber}`,
+                { 
+                    responseType: 'blob',
+                    timeout: 30000
+                }
+            );
+
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `CinemaX_Invoice_${bookingNumber}.pdf`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+            
+            console.log('✅ Invoice downloaded successfully');
+        } catch (error: any) {
+            console.error('❌ Error downloading invoice:', error);
+            alert(
+                error.response?.data?.message || 
+                error.message || 
+                'Failed to download invoice. Please try again.'
+            );
+        } finally {
+            setDownloadingInvoice(null);
+        }
+    };
+
     const statuses = useMemo(() => {
         const s = new Set<string>();
         bookings.forEach((b) => {
@@ -237,7 +313,7 @@ export default function MyBookingsPage() {
                 <div className="max-w-4xl mx-auto space-y-4">
                     <Card className="rounded-2xl border border-rose-200 bg-rose-50">
                         <CardHeader>
-                            <CardTitle className="text-rose-800">Couldn’t load your bookings</CardTitle>
+                            <CardTitle className="text-rose-800">Couldn't load your bookings</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-3">
                             <p className="text-rose-700 text-sm">{error}</p>
@@ -267,7 +343,7 @@ export default function MyBookingsPage() {
                             My Bookings
                         </h1>
                         <p className="text-slate-600 mt-1 font-medium">
-                            View your tickets, show details, and booking status.
+                            View and download your tickets, invoices, and booking details.
                         </p>
                     </div>
 
@@ -431,28 +507,53 @@ export default function MyBookingsPage() {
                                         </div>
                                     </div>
 
-                                    <div className="pt-1 flex gap-2">
+                                    {/* Download Buttons */}
+                                    <div className="pt-2 space-y-2">
                                         <Button
-                                            variant="outline"
-                                            className="rounded-xl flex-1"
-                                            onClick={() => {
-                                                // If you have a booking details page, route there.
-                                                // Example: router.push(`/bookings/${b.bookingNumber}`)
-                                                navigator.clipboard?.writeText(b.bookingNumber).catch(() => {});
-                                            }}
+                                            className="rounded-xl bg-slate-900 hover:bg-slate-800 text-white w-full"
+                                            onClick={() => handleDownloadTicket(b.bookingNumber)}
+                                            disabled={downloadingTicket === b.bookingNumber}
                                         >
-                                            Copy Booking No
+                                            {downloadingTicket === b.bookingNumber ? (
+                                                <>
+                                                    <RefreshCcw className="w-4 h-4 mr-2 animate-spin" />
+                                                    Downloading...
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Ticket className="w-4 h-4 mr-2" />
+                                                    Download Ticket
+                                                </>
+                                            )}
                                         </Button>
 
-                                        <Button
-                                            className="rounded-xl bg-slate-900 hover:bg-slate-800 text-white flex-1"
-                                            onClick={() => {
-                                                // Example action: go to movie page if you have it
-                                                router.push('/movies');
-                                            }}
-                                        >
-                                            View Movies
-                                        </Button>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <Button
+                                                variant="outline"
+                                                className="rounded-xl"
+                                                onClick={() => handleDownloadInvoice(b.bookingNumber)}
+                                                disabled={downloadingInvoice === b.bookingNumber}
+                                            >
+                                                {downloadingInvoice === b.bookingNumber ? (
+                                                    <RefreshCcw className="w-4 h-4 animate-spin" />
+                                                ) : (
+                                                    <>
+                                                        <Download className="w-4 h-4 mr-1" />
+                                                        Invoice
+                                                    </>
+                                                )}
+                                            </Button>
+
+                                            <Button
+                                                variant="outline"
+                                                className="rounded-xl"
+                                                onClick={() => {
+                                                    navigator.clipboard?.writeText(b.bookingNumber).catch(() => {});
+                                                }}
+                                            >
+                                                Copy No
+                                            </Button>
+                                        </div>
                                     </div>
                                 </CardContent>
                             </Card>
