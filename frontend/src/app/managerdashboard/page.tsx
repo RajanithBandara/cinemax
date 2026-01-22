@@ -17,7 +17,6 @@ import {
 } from 'chart.js';
 import {Line, Bar, Doughnut, Pie} from 'react-chartjs-2';
 
-// Register ChartJS components
 ChartJS.register(
     CategoryScale,
     LinearScale,
