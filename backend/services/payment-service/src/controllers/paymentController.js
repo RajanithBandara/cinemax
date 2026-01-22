@@ -291,74 +291,76 @@ exports.paymentSuccess = async (req, res) => {
                 bookingId: order_id,
                 transactionId: payment.transactionId,
                 amount: payhere_amount || payment.amount,
+                currency: payment.currency || 'LKR',
+                customerId: payment.customerId,
                 customerName: payment.customerName || 'Valued Customer',
                 customerEmail: payment.customerEmail || '',
-                movieName: payment.movieName,
-                seatNumbers: normalizedSeats,
-                showTime: payment.showTime,
-                showDate: payment.showDate,
-                theaterName: payment.theaterName,
-                hallNumber: payment.hallNumber,
-                screenType: payment.screenType,
-                audioSystem: payment.audioSystem,
-                bookingDate: payment.createdAt
+                customerPhone: payment.customerPhone || 'N/A',
+                bookingDetails: {
+                    movieName: payment.movieName,
+                    seatNumbers: normalizedSeats,
+                    showTime: payment.showTime,
+                    showDate: payment.showDate,
+                    theaterName: payment.theaterName,
+                    hallNumber: payment.hallNumber,
+                    screenType: payment.screenType,
+                    audioSystem: payment.audioSystem
+                },
+                paymentDate: new Date()
             });
             console.log('✅ Invoice PDF generated successfully');
         } catch (invoiceErr) {
             console.error('⚠️ Invoice generation failed:', invoiceErr.message);
         }
 
-        // Send email with both ticket and invoice
-        if (payment.customerEmail && ticketPdfBase64 && invoicePdfBase64) {
+        // 🔄 AUTOMATICALLY SEND CONFIRMATION EMAIL WITH ATTACHMENTS
+        if (payment.customerEmail) {
             try {
-                console.log('📧 Sending email with ticket and invoice...');
-                await sendInvoiceEmail(payment.customerEmail, order_id, invoicePdfBase64, {
-                    movieName: payment.movieName,
-                    seatNumbers: normalizedSeats,
-                    showTime: payment.showTime,
-                    showDate: payment.showDate,
-                    theaterName: payment.theaterName,
+                console.log('📧 Automatically sending confirmation email to:', payment.customerEmail);
+                
+                const emailPayload = {
+                    customerEmail: payment.customerEmail,
+                    customerName: payment.customerName || 'Valued Customer',
+                    bookingId: order_id,
+                    transactionId: payment.transactionId || ticketId,
+                    movieName: payment.movieName || 'Movie',
+                    theaterName: payment.theaterName || 'CinemaX Theater',
+                    hallNumber: payment.hallNumber || 1,
+                    showDate: payment.showDate || 'N/A',
+                    showTime: payment.showTime || 'N/A',
+                    seats: normalizedSeats.join(', '),
+                    screenType: payment.screenType || 'Standard',
+                    audioSystem: payment.audioSystem || 'Stereo',
                     amount: payhere_amount || payment.amount,
-                    ticketPdfBase64: ticketPdfBase64
-                });
-                console.log('✅ Email sent successfully');
-            } catch (emailErr) {
-                console.error('⚠️ Email sending failed:', emailErr.message);
+                    currency: payment.currency || 'LKR',
+                    invoicePdf: invoicePdfBase64,
+                    ticketPdf: ticketPdfBase64
+                };
+
+                const { sendBookingConfirmationEmail } = require('../utils/emailService');
+                const emailResult = await sendBookingConfirmationEmail(emailPayload);
+                
+                if (emailResult.success) {
+                    console.log('✅ Confirmation email sent successfully!');
+                    console.log('📧 Message ID:', emailResult.messageId);
+                } else {
+                    console.error('⚠️ Email sending failed:', emailResult.error);
+                }
+            } catch (emailError) {
+                console.error('❌ Error sending confirmation email:', emailError.message);
+                // Don't fail the entire transaction if email fails
             }
         } else {
-            console.warn('⚠️ Email not sent - missing email or PDFs');
+            console.warn('⚠️ No customer email found, skipping email notification');
         }
 
-        // Redirect to frontend success page
-        const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
-        const redirectUrl = `${frontendUrl}/movies/seatbooking/checkout/success/${payment.customerId}?order_id=${order_id}&payhere_amount=${payhere_amount}`;
+        // Redirect to success page
+        console.log('✅ Payment processed successfully, redirecting...');
+        res.redirect(`${FRONTEND_URL}/movies/seatbooking/checkout/success/${order_id}?order_id=${order_id}&payhere_amount=${payhere_amount}`);
 
-        console.log('🔄 Redirecting to:', redirectUrl);
-        res.redirect(redirectUrl);
-
-    } catch (err) {
-        console.error('❌ Success Page Error:', err);
-        console.error('❌ Error stack:', err.stack);
-
-        const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
-        res.status(500).send(`
-            <html>
-            <head>
-                <title>Processing Error</title>
-                <meta http-equiv="refresh" content="5;url=${frontendUrl}/movies">
-            </head>
-            <body style="text-align: center; padding: 50px; font-family: Arial;">
-                <h1 style="color: #dc3545;">❌ Processing Error</h1>
-                <p>Your payment was successful, but there was an error processing your booking.</p>
-                <p><strong>Error:</strong> ${err.message}</p>
-                <p>Please contact support with this reference: <strong>${req.query.order_id}</strong></p>
-                <p style="color: #666; margin-top: 30px;">Redirecting to movies page in 5 seconds...</p>
-                <a href="${frontendUrl}/movies" style="display: inline-block; margin-top: 20px; padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 5px;">
-                    Back to Movies
-                </a>
-            </body>
-            </html>
-        `);
+    } catch (error) {
+        console.error('❌ Payment success error:', error);
+        res.status(500).send('<h1>Internal Server Error</h1>');
     }
 };
 
