@@ -1,29 +1,25 @@
 "use client";
-import { LayoutDashboard, UserPlus, Users, LogOut } from "lucide-react";
+
+import { LayoutDashboard, Users, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 const sidebarItems = [
-    { 
-      label: "Home", 
-      href: "/admindashboard", 
-      icon: LayoutDashboard
+    {
+        label: "Home",
+        href: "/admindashboard",
+        icon: LayoutDashboard
     },
-    { 
-      label: "Add Managers", 
-      href: "/admindashboard/addmanagers", 
-      icon: UserPlus
-    },
-    { 
-      label: "View Users", 
-      href: "/admindashboard/viewusers", 
-      icon: Users
+    {
+        label: "View Users",
+        href: "/admindashboard/viewusers",
+        icon: Users
     }
 ];
 
 export default function AdminLayout({
-    children,
-}: {
+                                        children,
+                                    }: {
     children: React.ReactNode;
 }) {
     const pathname = usePathname();
@@ -34,7 +30,6 @@ export default function AdminLayout({
         localStorage.removeItem("role");
         localStorage.removeItem("user");
 
-        // Clear the cookie used by the proxy
         document.cookie = "auth-token=; path=/; max-age=0; SameSite=Strict";
 
         router.push("/signin");
@@ -42,9 +37,9 @@ export default function AdminLayout({
     };
 
     return (
-        <div className="flex h-screen bg-gray-50">
+        <div className="flex h-screen bg-white text-gray-900">
             {/* ================= SIDEBAR ================= */}
-            <aside className="w-64 bg-white border-r border-gray-200 flex flex-col">
+            <aside className="w-64 bg-white border-r border-gray-300 flex flex-col">
                 {/* Logo */}
                 <div className="p-6 border-b border-gray-200">
                     <div className="flex items-center gap-3">
@@ -60,6 +55,7 @@ export default function AdminLayout({
                     {sidebarItems.map((item) => {
                         const Icon = item.icon;
                         const isActive = pathname === item.href;
+
                         return (
                             <Link
                                 key={item.href}
@@ -91,13 +87,13 @@ export default function AdminLayout({
 
             {/* ================= MAIN ================= */}
             <main className="flex-1 flex flex-col overflow-hidden">
-                {/* Top Bar */}
-                <header className="bg-white border-b border-gray-200 px-8 py-4">
-                    <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
+                {/* Header */}
+                <header className="border-b border-gray-300 px-8 py-4">
+                    <h1 className="text-2xl font-semibold">Admin Dashboard</h1>
                 </header>
 
                 {/* Content */}
-                <div className="flex-1 overflow-auto p-8 bg-gray-50">
+                <div className="flex-1 overflow-auto p-8 bg-white">
                     {children}
                 </div>
             </main>

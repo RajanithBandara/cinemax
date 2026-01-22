@@ -1,11 +1,15 @@
-import CinemaHallPage from "@/legacy-pages/CinemaHallPage";
+import ChatWidget from "@/components/chatbot/ChatWidget";
+import CinemaHallDetailsPage from "@/legacy-pages/CinemaHallDetailsPage";
 
 function CinemaHall(){
     return(
         <>
-            <CinemaHallPage/>
+            <CinemaHallDetailsPage/>
+            <ChatWidget/>
         </>
     )
+    
 }
+
 
 export default CinemaHall;

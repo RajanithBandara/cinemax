@@ -4,14 +4,14 @@ const express = require('express');
 jest.mock('../../controllers/reviewController', () => ({
   createReview: jest.fn((req, res) => res.status(201).json({ id: 'rev1' })),
   getReviewsByMovie: jest.fn((req, res) =>
-    res.status(200).json({ movieId: req.params.movieId, count: 0, reviews: [] })
+      res.status(200).json({ movieId: req.params.movieId, count: 0, reviews: [] })
   ),
   // reviewRoute.js uses deleteReview for DELETE /reviews/:movieId
   deleteReview: jest.fn((req, res) =>
-    res.status(200).json({ message: 'All reviews for the movie deleted successfully' })
+      res.status(200).json({ message: 'All reviews for the movie deleted successfully' })
   ),
   deleteUserReview: jest.fn((req, res) =>
-    res.status(200).json({ message: 'User review deleted successfully' })
+      res.status(200).json({ message: 'User review deleted successfully' })
   ),
 }));
 
@@ -34,8 +34,8 @@ describe('reviewRoute', () => {
     const app = makeApp();
 
     const res = await request(app)
-      .post('/reviews')
-      .send({ userId: 'u1', movieId: 'm1', review: 'Nice movie' });
+        .post('/reviews')
+        .send({ userId: 'u1', movieId: 'm1', review: 'Nice movie' });
 
     expect(res.status).toBe(201);
     expect(reviewController.createReview).toHaveBeenCalledTimes(1);

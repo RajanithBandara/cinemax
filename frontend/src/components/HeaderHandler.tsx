@@ -11,6 +11,7 @@ export default function HeaderHandler() {
         '/',
         '/movies',
         '/dashboard',
+        '/cinemahall'
     ];
 
     // Dynamic route checks
