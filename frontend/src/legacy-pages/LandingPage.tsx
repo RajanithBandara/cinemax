@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import Header from "@/components/Header";
+import ChatWidget from "@/components/chatbot/ChatWidget";
 
 export default function LandingPage() {
   return (
