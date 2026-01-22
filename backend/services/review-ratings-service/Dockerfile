@@ -1,13 +1,10 @@
-FROM node:20-alpine
+FROM node:18
 
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install --only=production
+RUN npm install
 
 COPY . .
 
-ENV NODE_ENV=production
-EXPOSE 4007
-
-CMD ["node", "server.js"]
+CMD ["npm", "test"]
