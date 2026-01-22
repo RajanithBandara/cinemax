@@ -3,6 +3,7 @@ import { Film } from "lucide-react";
 import { Facebook, Instagram, Twitter, Youtube } from "lucide-react";
 import Link from "next/link";
 import Header from "@/components/Header";
+import ChatWidget from "@/components/chatbot/ChatWidget";
 
 export default function LandingPage() {
   return (
@@ -56,7 +57,7 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
-
+          <ChatWidget/>
         {/* Footer */}
       </main>
     </div>
