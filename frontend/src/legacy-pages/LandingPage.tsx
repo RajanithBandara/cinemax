@@ -46,7 +46,7 @@ export default function LandingPage() {
                 <div className="relative w-full max-w-sm lg:max-w-md aspect-[4/5] rounded-[40px] overflow-hidden border-8 border-white shadow-2xl shadow-slate-300 rotate-2 hover:rotate-0 transition-transform duration-500">
                   <div className="absolute inset-0">
                     <img
-                      src="https://images.unsplash.com/photo-1560275619-4662e36fa65c?q=80&w=2000&auto=format&fit=crop"
+                      src="/Landing.jpg"
                       alt="Cinematic Shark"
                       className="h-full w-full object-cover"
                     />
