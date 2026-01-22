@@ -23,7 +23,7 @@ jest.unstable_mockModule('../../controller/userController.js', () => ({
   deleteUser: jest.fn((req, res) => res.status(204).send()),
   updatePreferredMovieCategories: jest.fn((req, res) => res.status(200).json({ preferredMovieCategories: [] })),
   updateMyProfile: jest.fn((req, res) => res.status(200).json({ user: { id: 'u1' } })),
-
+  userCount: jest.fn((req, res) => res.status(200).json({ count: 42 })),
   changePassword: jest.fn((req, res) => res.status(200).json({ message: 'Password updated successfully' })),
 }));
 
