@@ -6,6 +6,7 @@ import { Clock, Film, Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
+import ChatWidget from "@/components/chatbot/ChatWidget";
 
 const MOVIES_BASE = "http://localhost:4004";
 const MOVIES_PATH = "/api/v1/movies";
@@ -540,6 +541,8 @@ export default function MoviesListing() {
                     </div>
                 )}
             </div>
+            <ChatWidget/>
         </div>
     );
+    
 }
