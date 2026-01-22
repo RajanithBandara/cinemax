@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 
 const MOVIES_BASE =
-    process.env.NEXT_PUBLIC_MOVIES_SERVICE_URL || "http://localhost:4004";
+  process.env.NEXT_PUBLIC_MOVIES_SERVICE_URL || "http://localhost:4004";
 const MOVIES_PATH = "/api/v1/movies";
 
 type MovieStatus = "upcoming" | "now-showing" | "ended";
@@ -49,26 +49,27 @@ type Movie = {
 };
 
 type MoviesApiResponse = {
-    success: boolean;
-    message: string;
-    data: unknown;
-    pagination?: {
-        total: number;
-        page: number;
-        limit: number;
-        totalPages: number;
-    };
+  success: boolean;
+  message: string;
+  data: unknown;
+  pagination?: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
 };
 
+
 function isRecord(x: unknown): x is Record<string, unknown> {
-    return typeof x === "object" && x !== null;
+  return typeof x === "object" && x !== null;
 }
 function asString(v: unknown): string | undefined {
-    return typeof v === "string" ? v : undefined;
+  return typeof v === "string" ? v : undefined;
 }
 function asNumber(v: unknown): number | undefined {
-    const n = typeof v === "number" ? v : Number(v);
-    return Number.isFinite(n) ? n : undefined;
+  const n = typeof v === "number" ? v : Number(v);
+  return Number.isFinite(n) ? n : undefined;
 }
 function asStringArray(v: unknown): string[] | undefined {
     return Array.isArray(v)
@@ -235,10 +236,11 @@ export default function MoviesListing() {
             setLoading(false);
         }
     }
+  }
 
-    useEffect(() => {
-        load();
-    }, []);
+  useEffect(() => {
+    load();
+  }, []);
 
     function handleMovieClick(movie: Movie) {
         const movieId = movie.id || movie._id;
