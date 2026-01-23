@@ -67,7 +67,7 @@ A Python-based service providing intelligent features.
 4. **Install Backend Dependencies:**
    ```bash
    cd backend
-   npm install
+   npm run install-all
    # Note: Individual services may require their own npm install
    cd ..
    ```
