@@ -36,7 +36,6 @@ describe('Movie Routes', () => {
   });
 
   it('GET /movies/:id should return a movie by id', async () => {
-    // Use a valid MongoDB ObjectId
     const validId = '507f1f77bcf86cd799439011';
     const res = await request(app).get(`/movies/${validId}`);
     expect(res.statusCode).toBe(200);
@@ -44,7 +43,6 @@ describe('Movie Routes', () => {
   });
 
   it('POST /movies should create a movie', async () => {
-    // Provide all required fields for validation
     const movieData = {
       title: 'New Movie',
       description: 'A test movie',
